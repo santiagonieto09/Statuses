@@ -47,5 +47,11 @@ app.*.map.json
 # Java heap dumps
 *.hprof
 
+# Gradle/Kotlin build artifacts
+/android/build/
+**/.kotlin/
+
 # Corrupt local sonar config
 sonar-project.properties
+# Widget Preview related
+.widget_preview/

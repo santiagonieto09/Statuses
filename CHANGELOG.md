@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.9.0] - 2026-12-03
+
+### Added
+- Dependencias: `material_ui` 1.12.0 como nueva capa de widgets Material
+- Dependencias: `get_thumbnail_video` 0.7.3 para miniaturas de video
+
+### Changed
+- UI: migración de `package:flutter/material.dart` a `package:material_ui/material_ui.dart` en pantallas, temas, widgets y tests
+- Android: Gradle 8.14 → 9.5.0, AGP 8.11.1 → 9.3.1, Kotlin 2.2.20 → 2.4.20
+- Android: `compileOptions` y `jvmTarget` a Java 17; `kotlin.compilerOptions` reemplaza a `kotlinOptions` (eliminado en AGP 9)
+- Android: `android.builtInKotlin=false` y memoria de Gradle a `-Xmx4G` para compilar con AGP 9
+- Tooling: `analysis_options.yaml` excluye `build/**` y `android/**` del análisis estático
+
+### Fixed
+- `GlobalMaterialLocalizations` ambiguo en `app.dart` al eliminar el import duplicado de `flutter_localizations`
+- Video: adaptación a la API de `get_thumbnail_video` (bytes vacíos en lugar de nulos)
+
+### Removed
+- Dependencias: `video_thumbnail` (reemplazado por `get_thumbnail_video`)
+- Android: artefacto de sesión `android/.kotlin/sessions`
+
+---
+
 ## [1.8.0] - 2026-06-27
 
 ### Added

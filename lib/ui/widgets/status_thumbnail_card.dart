@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/status_file.dart';

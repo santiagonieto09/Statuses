@@ -2,7 +2,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
+import 'package:get_thumbnail_video/video_thumbnail.dart';
+import 'package:get_thumbnail_video/src/image_format.dart'; // ignore: implementation_imports
 
 class VideoThumbnailService {
   static final VideoThumbnailService _instance = VideoThumbnailService._();
@@ -78,7 +79,7 @@ class VideoThumbnailService {
       );
       sw.stop();
 
-      if (bytes == null || bytes.isEmpty) {
+      if (bytes.isEmpty) {
         _errors++;
         debugPrint('[PERF] VideoThumbnailService: sin datos para $videoPath');
         return null;

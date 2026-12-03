@@ -1,5 +1,5 @@
 import 'dart:developer' as developer;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:statuses/data/services/permission_service.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 

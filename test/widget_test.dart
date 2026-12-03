@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/ui/widgets/empty_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('EmptyState displays default message', (WidgetTester tester) async {

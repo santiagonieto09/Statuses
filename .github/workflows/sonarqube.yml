@@ -10,6 +10,8 @@ jobs:
   analyze:
     name: Analyze and scan
     runs-on: ubuntu-latest
+    # Los PRs desde forks no reciben secrets, así que el scan fallaría con 403
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
       - name: Checkout repository
@@ -33,10 +35,9 @@ jobs:
         run: flutter test --coverage
 
       - name: SonarQube scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           projectBaseDir: .
           args: >

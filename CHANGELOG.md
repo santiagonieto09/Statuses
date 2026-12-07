@@ -18,6 +18,7 @@
 
 ### Fixed
 - Theme: precarga del tema guardado antes del primer frame, eliminando el flash y la transición extra al arrancar
+- UI: la barra de selección de guardados y el subtítulo de la lista ya no desbordan en pantallas estrechas con textos largos
 - Videos: la caja del reproductor usa el aspecto real de la miniatura como referencia, así los videos con rotación 90°/270° ya no se encogen ni se estiran al pasar del thumbnail al reproductor
 
 ### Performance

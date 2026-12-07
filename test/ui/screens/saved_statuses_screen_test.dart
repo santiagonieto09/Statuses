@@ -86,6 +86,7 @@ void main() {
 
   setUpAll(() async {
     await initializeDateFormatting('en', null);
+    await initializeDateFormatting('es', null);
   });
 
   setUp(() {
@@ -169,6 +170,44 @@ void main() {
     expect(find.text(t.saved.selected_count(count: 1)), findsOneWidget);
     expect(find.text(t.saved.select_all), findsOneWidget);
     expect(find.text(t.saved.deselect_all), findsOneWidget);
+  });
+
+  testWidgets('la barra de selección no desborda en pantallas estrechas',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    LocaleSettings.setLocaleSync(AppLocale.es);
+
+    final notifier = _FakeDownloadNotifier(statuses: _savedFiles());
+
+    await tester.pumpWidget(_wrap(notifier, statusNotifier));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(StatusThumbnailCard).at(1));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('selectionBar')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('el subtítulo de la lista no desborda en pantallas estrechas',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    LocaleSettings.setLocaleSync(AppLocale.es);
+    statusNotifier.setViewMode(ViewMode.list);
+
+    final notifier = _FakeDownloadNotifier(statuses: _savedFiles());
+
+    await tester.pumpWidget(_wrap(notifier, statusNotifier));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StatusListItem), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('seleccionar todo y deseleccionar todo', (tester) async {

@@ -284,8 +284,16 @@ class StatusListItem extends StatelessWidget {
       ),
       subtitle: Row(
         children: [
-          Text(DateFormatter.formatRelative(
-              status.lastModified, Translations.of(context))),
+          Flexible(
+            child: Text(
+              DateFormatter.formatRelative(
+                status.lastModified,
+                Translations.of(context),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           const SizedBox(width: 8),
           Text(
             FileUtils.formatFileSize(status.fileSize),

@@ -205,15 +205,15 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
               ),
             ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
             children: [
               TextButton.icon(
                 onPressed: () => _deselectAll(),
                 icon: const Icon(Icons.deselect_rounded, size: 18),
                 label: Text(t.saved.deselect_all),
               ),
-              const SizedBox(width: 16),
               TextButton.icon(
                 onPressed: () {
                   final statuses =

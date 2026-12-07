@@ -100,6 +100,22 @@ void main() {
     expect(find.text(t.permission.privacy_note), findsOneWidget);
   });
 
+  testWidgets('no desborda en horizontal', (tester) async {
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    LocaleSettings.setLocaleSync(AppLocale.es);
+
+    await tester.pumpWidget(_wrap(const PermissionScreen(
+      initialState: PermissionState.denied,
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('conceder el permiso navega a home', (tester) async {
     final service = FakePermissionService()
       ..requestResult = PermissionState.granted;

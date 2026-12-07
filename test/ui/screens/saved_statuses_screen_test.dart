@@ -9,6 +9,8 @@ import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/ui/screens/saved_statuses_screen.dart';
 import 'package:statuses/ui/screens/status_detail_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/ui/theme/dark_theme.dart';
 import 'package:statuses/ui/widgets/empty_state.dart';
 import 'package:statuses/ui/widgets/shimmer_loading.dart';
 import 'package:statuses/ui/widgets/status_thumbnail_card.dart';
@@ -53,14 +55,18 @@ class _FakeDownloadNotifier extends DownloadNotifier {
 
 Widget _wrap(
   _FakeDownloadNotifier downloadNotifier,
-  StatusNotifier statusNotifier,
-) {
+  StatusNotifier statusNotifier, {
+  ThemeData? theme,
+}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<DownloadNotifier>.value(value: downloadNotifier),
       ChangeNotifierProvider<StatusNotifier>.value(value: statusNotifier),
     ],
-    child: localizedApp(const Scaffold(body: SavedStatusesScreen())),
+    child: localizedApp(
+      const Scaffold(body: SavedStatusesScreen()),
+      theme: theme,
+    ),
   );
 }
 
@@ -207,6 +213,62 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(StatusListItem), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('seleccionar en horizontal no desborda', (tester) async {
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    LocaleSettings.setLocaleSync(AppLocale.es);
+
+    final notifier = _FakeDownloadNotifier(statuses: _savedFiles());
+
+    await tester.pumpWidget(_wrap(notifier, statusNotifier));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(StatusThumbnailCard).at(1));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('selectionBar')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('en modo oscuro el borrado usa #BF1B1B y texto blanco',
+      (tester) async {
+    final notifier = _FakeDownloadNotifier(statuses: _savedFiles());
+
+    await tester.pumpWidget(
+      _wrap(notifier, statusNotifier, theme: DarkTheme.theme),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(StatusThumbnailCard).first);
+    await tester.pumpAndSettle();
+
+    final trashButton = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.delete_rounded).first,
+    );
+    expect(trashButton.color, AppColors.error);
+
+    await tester.tap(find.byIcon(Icons.delete_rounded).first);
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(
+      button.style!.backgroundColor!.resolve(<WidgetState>{}),
+      AppColors.error,
+    );
+    expect(
+      button.style!.foregroundColor!.resolve(<WidgetState>{}),
+      AppColors.onError,
+    );
+
+    final dialogIcon = tester.widget<Icon>(
+      find.byIcon(Icons.delete_forever_rounded),
+    );
+    expect(dialogIcon.color, AppColors.error);
     expect(tester.takeException(), isNull);
   });
 

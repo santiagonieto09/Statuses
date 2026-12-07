@@ -113,61 +113,73 @@ class _PermissionScreenState extends State<PermissionScreen>
   }
 
   Widget _buildContent(Translations t) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: LanguageSelector(compact: true),
-          ),
-          const Spacer(),
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              color: AppColors.accent(context).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(24),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: LanguageSelector(compact: true),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 100,
+                        height: 100,
+                        decoration: BoxDecoration(
+                          color: AppColors.accent(context).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Icon(
+                          Icons.folder_open_rounded,
+                          size: 50,
+                          color: AppColors.accent(context),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      Text(
+                        t.permission.title,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        t.permission.description,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.mutedText(context),
+                            ),
+                      ),
+                      const SizedBox(height: 32),
+                      if (_state == PermissionState.permanentlyDenied)
+                        _buildPermanentlyDenied(t)
+                      else
+                        _buildGrantButton(t),
+                    ],
+                  ),
+                  Text(
+                    t.permission.privacy_note,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.mutedText(context).withValues(alpha: 0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Icon(
-              Icons.folder_open_rounded,
-              size: 50,
-              color: AppColors.accent(context),
-            ),
           ),
-          const SizedBox(height: 32),
-          Text(
-            t.permission.title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            t.permission.description,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.mutedText(context),
-                ),
-          ),
-          const SizedBox(height: 32),
-          if (_state == PermissionState.permanentlyDenied)
-            _buildPermanentlyDenied(t)
-          else
-            _buildGrantButton(t),
-          const Spacer(),
-          Text(
-            t.permission.privacy_note,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.mutedText(context).withValues(alpha: 0.7),
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

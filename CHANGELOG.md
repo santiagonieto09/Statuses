@@ -16,6 +16,7 @@
 
 ### Fixed
 - Theme: precarga del tema guardado antes del primer frame, eliminando el flash y la transición extra al arrancar
+- Videos: la caja del reproductor ahora tiene en cuenta `rotationCorrection`, así los videos con rotación 90°/270° ya no se encogen al pasar del thumbnail al reproductor
 
 ### Performance
 - Theme: los `ThemeData` de ambos temas se construyen una sola vez en lugar de en cada rebuild de `MaterialApp`

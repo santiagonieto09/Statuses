@@ -9,6 +9,7 @@ import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/utils/date_formatter.dart';
 import 'package:statuses/utils/file_utils.dart';
+import 'package:statuses/utils/video_utils.dart';
 
 class StatusDetailScreen extends StatefulWidget {
   final List<StatusFile> statuses;
@@ -29,6 +30,10 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
   late int _currentIndex;
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
+
+  /// Se calcula una sola vez al inicializar el controlador para que la caja
+  /// del video no cambie de tamaño si el reproductor notifica más valores.
+  double _videoAspectRatio = 16 / 9;
 
   StatusFile get _current => widget.statuses[_currentIndex];
 
@@ -51,9 +56,19 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
       controller.dispose();
       return;
     }
+    // `value.aspectRatio` ignora `rotationCorrection`, que `VideoPlayer` sí
+    // aplica a la textura. Con videos rotados 90°/270° cuyo decodificador no
+    // aplica la rotación, usar el aspecto crudo hace que el video se encoja al
+    // reemplazar el thumbnail.
+    final aspectRatio = VideoUtils.effectiveAspectRatio(
+      width: controller.value.size.width,
+      height: controller.value.size.height,
+      rotationCorrection: controller.value.rotationCorrection,
+    );
     final old = _videoController;
     setState(() {
       _videoController = controller;
+      _videoAspectRatio = aspectRatio;
       _isVideoInitialized = true;
     });
     controller.play();
@@ -77,6 +92,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     setState(() {
       _currentIndex = index;
       _videoController = null;
+      _videoAspectRatio = 16 / 9;
       _isVideoInitialized = false;
     });
     old?.dispose();
@@ -228,7 +244,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
               alignment: Alignment.center,
               children: [
                 AspectRatio(
-                  aspectRatio: _videoController!.value.aspectRatio,
+                  aspectRatio: _videoAspectRatio,
                   child: VideoPlayer(_videoController!),
                 ),
                 if (!_videoController!.value.isPlaying)

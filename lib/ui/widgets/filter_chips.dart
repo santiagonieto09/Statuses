@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/status_notifier.dart';
-import 'package:statuses/ui/theme/app_theme.dart';
 
 class FilterChips extends StatelessWidget {
   const FilterChips({super.key});
@@ -53,14 +52,15 @@ class FilterChips extends StatelessWidget {
     required VoidCallback onSelected,
     required ColorScheme cs,
   }) {
+    final selectedColor = cs.onPrimary;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.accentGreen : cs.surfaceContainerHighest,
+        color: isSelected ? cs.primary : cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected ? selectedColor : Colors.transparent,
           width: 1.5,
         ),
       ),
@@ -77,13 +77,13 @@ class FilterChips extends StatelessWidget {
                 Icon(
                   isSelected ? Icons.check_circle_rounded : icon,
                   size: 16,
-                  color: isSelected ? Colors.white : null,
+                  color: isSelected ? selectedColor : null,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   label,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : null,
+                    color: isSelected ? selectedColor : null,
                     fontWeight: isSelected ? FontWeight.w600 : null,
                   ),
                 ),

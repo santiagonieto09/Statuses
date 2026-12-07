@@ -10,7 +10,6 @@ class AppColors {
   static const Color lightBg = Color(0xFFF0F2F5);
   static const Color darkBg = Color(0xFF171716);
   static const Color secondaryText = Color(0xFF667781);
-  static const Color accentGreen = Color(0xFF00A884);
   static const Color surfaceDark = Color(0xFF171716);
   static const Color surfaceLight = Color(0xFFFFFFFF);
   static const Color dividerDark = Color(0xFF3F3F3C);

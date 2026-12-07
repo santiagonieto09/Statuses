@@ -183,13 +183,15 @@ class _StatusRingIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color =
+        isActive ? AppColors.accent(context) : AppColors.mutedText(context);
     return Semantics(
-      label: 'Stories',
+      label: Translations.of(context).nav.statuses,
       child: SizedBox(
         width: 28,
         height: 28,
         child: CustomPaint(
-          painter: _StatusRingPainter(isActive: isActive),
+          painter: _StatusRingPainter(color: color, isActive: isActive),
         ),
       ),
     );
@@ -197,41 +199,40 @@ class _StatusRingIcon extends StatelessWidget {
 }
 
 class _StatusRingPainter extends CustomPainter {
+  final Color color;
   final bool isActive;
 
-  _StatusRingPainter({required this.isActive});
+  _StatusRingPainter({required this.color, required this.isActive});
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final outerRadius = size.width / 2 - 1;
-    final innerRadius = outerRadius * 0.55;
-    final strokeWidth = outerRadius - innerRadius;
+    final strokeWidth = size.width * 0.085;
+    final outerRadius = size.width / 2 - strokeWidth / 2 - 0.5;
+    final innerRadius = outerRadius * 0.6;
 
-    final color = isActive ? AppColors.accentGreen : AppColors.secondaryText;
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    final outerGap = 0.25 * math.pi;
-    final innerGap = 0.35 * math.pi;
-    final rotation = isActive ? 0.15 * math.pi : 0.0;
+    // Dos aros concéntricos abiertos, como el logo de Estados de WhatsApp.
+    const outerGap = 0.62;
+    const innerGap = 0.9;
+    final rotation = isActive ? 0.18 : 0.0;
 
     canvas.drawArc(
-      Rect.fromCircle(center: center, radius: outerRadius - strokeWidth / 2),
-      rotation + outerGap * 0.5,
+      Rect.fromCircle(center: center, radius: outerRadius),
+      -math.pi / 4 + outerGap / 2 + rotation,
       2 * math.pi - outerGap,
       false,
       paint,
     );
 
-    paint.strokeWidth = strokeWidth * 0.65;
-
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: innerRadius),
-      math.pi + rotation + innerGap * 0.3,
+      3 * math.pi / 4 + innerGap / 2 + rotation,
       2 * math.pi - innerGap,
       false,
       paint,
@@ -240,7 +241,7 @@ class _StatusRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StatusRingPainter oldDelegate) =>
-      oldDelegate.isActive != isActive;
+      oldDelegate.isActive != isActive || oldDelegate.color != color;
 }
 
 class _StatusView extends StatelessWidget {

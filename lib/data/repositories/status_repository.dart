@@ -8,9 +8,11 @@ import 'package:statuses/utils/file_utils.dart';
 
 class StatusRepository {
   final SafService _safService;
+  final List<String> _statusPaths;
 
-  StatusRepository({SafService? safService})
-      : _safService = safService ?? SafService();
+  StatusRepository({SafService? safService, List<String>? statusPaths})
+      : _safService = safService ?? SafService(),
+        _statusPaths = statusPaths ?? AppConstants.whatsappStatusPaths;
 
   List<StatusFile>? _metadataCache;
   DateTime? _cacheTime;
@@ -19,14 +21,14 @@ class StatusRepository {
   Future<List<String>> _discoverDirectories() async {
     final sw = Stopwatch()..start();
     final results = await Future.wait(
-      AppConstants.whatsappStatusPaths.map((path) async {
+      _statusPaths.map((path) async {
         final exists = await Directory(path).exists();
         return (path: path, exists: exists);
       }),
     );
     final dirs = results.where((r) => r.exists).map((r) => r.path).toList();
     debugPrint('[PERF] StatusRepository._discoverDirectories: ${sw.elapsedMilliseconds}ms, '
-        '${dirs.length} dirs encontrados de ${AppConstants.whatsappStatusPaths.length}');
+        '${dirs.length} dirs encontrados de ${_statusPaths.length}');
     return dirs;
   }
 

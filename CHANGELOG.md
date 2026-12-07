@@ -5,6 +5,7 @@
 ### Added
 - UI: fuente Montserrat ExtraBold (800) para el título de la app
 - Tests: cobertura para paleta/temas, filtros, skeleton de carga y notificador de tema
+- Tests: suites de servicios (descarga, SAF, miniaturas, permisos, notificaciones), repositorio, notificadores y pantallas principales; cobertura de líneas del 86,7 %
 
 ### Changed
 - Theme: paleta clara y oscura unificada con superficies oscuras `#171716`, títulos blancos en ambos temas y acento único `#21C063`

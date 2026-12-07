@@ -6,10 +6,18 @@ import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 class DownloadService {
+  /// Permite fijar la carpeta pública base (útil en tests, donde
+  /// `getExternalStorageDirectory` no está disponible fuera de Android).
+  DownloadService({String? publicBasePath}) : _publicBasePath = publicBasePath;
+
+  static const String _defaultPublicPath = '/storage/emulated/0/Pictures';
+
+  final String? _publicBasePath;
   final Map<String, String> _hashCache = {};
 
   Future<String> getDownloadDirectory() async {
-    final basePath = _derivedPublicPath(await getExternalStorageDirectory());
+    final basePath =
+        _publicBasePath ?? _derivedPublicPath(await getExternalStorageDirectory());
     final dir = Directory('$basePath/${AppConstants.savedDirName}');
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir.path;
@@ -53,7 +61,7 @@ class DownloadService {
   }
 
   String downloadStatusSync(StatusFile status) {
-    final basePath = '/storage/emulated/0/Pictures';
+    final basePath = _publicBasePath ?? _defaultPublicPath;
     final destDir = '$basePath/${AppConstants.savedDirName}';
     final dir = Directory(destDir);
     if (!dir.existsSync()) dir.createSync(recursive: true);
@@ -68,7 +76,7 @@ class DownloadService {
   }
 
   List<StatusFile> getSavedStatusesSync() {
-    const basePath = '/storage/emulated/0/Pictures';
+    final basePath = _publicBasePath ?? _defaultPublicPath;
     final destDir = '$basePath/${AppConstants.savedDirName}';
     final dir = Directory(destDir);
     if (!dir.existsSync()) return [];

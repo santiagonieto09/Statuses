@@ -1,0 +1,137 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:statuses/app.dart';
+import 'package:statuses/data/services/permission_service.dart';
+import 'package:statuses/i18n/translations.g.dart';
+import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/locale_notifier.dart';
+import 'package:statuses/providers/notification_notifier.dart';
+import 'package:statuses/providers/status_notifier.dart';
+import 'package:statuses/providers/theme_notifier.dart';
+import 'package:statuses/ui/screens/app_shell.dart';
+import 'package:statuses/ui/screens/help_screen.dart';
+import 'package:statuses/ui/screens/permission_screen.dart';
+import 'package:statuses/ui/screens/settings_screen.dart';
+
+import 'mocks.dart';
+
+class _AppHarness {
+  _AppHarness({ThemeMode themeMode = ThemeMode.light})
+      : themeNotifier = ThemeNotifier(initialMode: themeMode),
+        localeNotifier = LocaleNotifier(initialLocale: AppLocale.en),
+        statusNotifier = StatusNotifier(FakeStatusRepository());
+
+  final ThemeNotifier themeNotifier;
+  final LocaleNotifier localeNotifier;
+  final StatusNotifier statusNotifier;
+  late final DownloadNotifier downloadNotifier =
+      DownloadNotifier(service: FakeDownloadService());
+  late final NotificationNotifier notificationNotifier = NotificationNotifier(
+    statusNotifier,
+    service: FakeNotificationService(),
+  );
+
+  Widget build() {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<ThemeNotifier>.value(value: themeNotifier),
+        ChangeNotifierProvider<LocaleNotifier>.value(value: localeNotifier),
+        ChangeNotifierProvider<StatusNotifier>.value(value: statusNotifier),
+        ChangeNotifierProvider<DownloadNotifier>.value(value: downloadNotifier),
+        ChangeNotifierProvider<NotificationNotifier>.value(
+          value: notificationNotifier,
+        ),
+      ],
+      child: TranslationProvider(child: const StatusesApp()),
+    );
+  }
+
+  void dispose() {
+    downloadNotifier.dispose();
+    notificationNotifier.dispose();
+    statusNotifier.dispose();
+    localeNotifier.dispose();
+  }
+}
+
+void main() {
+  final t = AppLocale.en.translations;
+  late _AppHarness harness;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    LocaleSettings.setLocaleSync(AppLocale.en);
+    PackageInfo.setMockInitialValues(
+      appName: 'Statuses',
+      packageName: 'com.statuses.statuses',
+      version: '1.10.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+  });
+
+  tearDown(() {
+    harness.dispose();
+  });
+
+  testWidgets('arranca y navega a la pantalla principal', (tester) async {
+    harness = _AppHarness();
+
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.text(t.nav.statuses), findsWidgets);
+  });
+
+  testWidgets('usa el tema oscuro configurado', (tester) async {
+    harness = _AppHarness(themeMode: ThemeMode.dark);
+
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+    expect(app.themeAnimationDuration, Duration.zero);
+  });
+
+  testWidgets('la ruta de ajustes abre la pantalla', (tester) async {
+    harness = _AppHarness();
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushNamed('/settings');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('la ruta de ayuda abre la pantalla', (tester) async {
+    harness = _AppHarness();
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pushNamed('/help');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HelpScreen), findsOneWidget);
+  });
+
+  testWidgets('la ruta de permisos recibe el estado', (tester) async {
+    harness = _AppHarness();
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushNamed('/permission', arguments: PermissionState.denied);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PermissionScreen), findsOneWidget);
+  });
+}

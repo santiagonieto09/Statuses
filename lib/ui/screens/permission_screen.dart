@@ -5,9 +5,10 @@ import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/language_selector.dart';
 
 class PermissionScreen extends StatefulWidget {
-  const PermissionScreen({super.key, this.initialState});
+  const PermissionScreen({super.key, this.initialState, this.permissionService});
 
   final PermissionState? initialState;
+  final PermissionService? permissionService;
 
   @override
   State<PermissionScreen> createState() => _PermissionScreenState();
@@ -15,7 +16,7 @@ class PermissionScreen extends StatefulWidget {
 
 class _PermissionScreenState extends State<PermissionScreen>
     with WidgetsBindingObserver {
-  final PermissionService _permissionService = PermissionService();
+  late final PermissionService _permissionService;
   late PermissionState _state;
   late bool _isChecking;
   bool _isRequesting = false;
@@ -23,6 +24,7 @@ class _PermissionScreenState extends State<PermissionScreen>
   @override
   void initState() {
     super.initState();
+    _permissionService = widget.permissionService ?? PermissionService();
     WidgetsBinding.instance.addObserver(this);
 
     final knownState = widget.initialState;

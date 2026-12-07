@@ -4,19 +4,22 @@ import 'package:statuses/data/services/permission_service.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 
 class AppStartupScreen extends StatefulWidget {
-  const AppStartupScreen({super.key});
+  const AppStartupScreen({super.key, this.permissionService});
+
+  final PermissionService? permissionService;
 
   @override
   State<AppStartupScreen> createState() => _AppStartupScreenState();
 }
 
 class _AppStartupScreenState extends State<AppStartupScreen> {
-  final PermissionService _permissionService = PermissionService();
+  late final PermissionService _permissionService;
   late final developer.TimelineTask _startupTask;
 
   @override
   void initState() {
     super.initState();
+    _permissionService = widget.permissionService ?? PermissionService();
     _startupTask = developer.TimelineTask()..start('AppStartupScreen');
     debugPrint('[PERF] AppStartupScreen.initState');
     final sw = Stopwatch()..start();

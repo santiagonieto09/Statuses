@@ -12,7 +12,10 @@ class DownloadNotifier extends ChangeNotifier {
   static const String _autoSavePrefsKey = 'auto_save_enabled';
   static const String _autoSaveWarningKey = 'auto_save_warning_dismissed';
 
-  final DownloadService _service = DownloadService();
+  final DownloadService _service;
+
+  DownloadNotifier({DownloadService? service})
+      : _service = service ?? DownloadService();
 
   bool _isDownloading = false;
   String? _lastDownloadedPath;
@@ -49,8 +52,6 @@ class DownloadNotifier extends ChangeNotifier {
   bool get autoSaveEnabled => _autoSaveEnabled;
   bool get autoSaveWarningDismissed => _autoSaveWarningDismissed;
   String get autoSaveStorageInfo => _autoSaveStorageInfo;
-
-  DownloadNotifier();
 
   void attachStatusNotifier(StatusNotifier notifier) {
     _statusNotifier = notifier;

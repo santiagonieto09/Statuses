@@ -9,7 +9,7 @@ class NotificationNotifier extends ChangeNotifier {
   static const String _prefsKey = 'notification_service_enabled';
 
   final StatusNotifier _statusNotifier;
-  final NotificationService _service = NotificationService();
+  final NotificationService _service;
   Timer? _pollTimer;
 
   bool _isEnabled = false;
@@ -19,7 +19,10 @@ class NotificationNotifier extends ChangeNotifier {
   bool get isEnabled => _isEnabled;
   String? get errorMessage => _errorMessage;
 
-  NotificationNotifier(this._statusNotifier) {
+  NotificationNotifier(
+    this._statusNotifier, {
+    NotificationService? service,
+  }) : _service = service ?? NotificationService() {
     _loadPreference();
   }
 

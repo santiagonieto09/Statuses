@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/utils/file_utils.dart';
-import 'mocks.dart';
+import '../mocks.dart';
 
 void main() {
   group('Benchmark: FileUtils.computeFileHash', () {

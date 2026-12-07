@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
-import 'mocks.dart';
+import '../mocks.dart';
 
 void main() {
   late DownloadNotifier notifier;

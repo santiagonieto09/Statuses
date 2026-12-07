@@ -6,7 +6,7 @@ import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/ui/theme/dark_theme.dart';
 import 'package:statuses/ui/widgets/filter_chips.dart';
-import 'mocks.dart';
+import '../../mocks.dart';
 
 Widget _buildApp() {
   final repo = FakeStatusRepository();

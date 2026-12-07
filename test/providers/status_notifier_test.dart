@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/providers/status_notifier.dart';
-import 'mocks.dart';
+import '../mocks.dart';
 
 void main() {
   late StatusNotifier notifier;

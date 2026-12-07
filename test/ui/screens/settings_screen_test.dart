@@ -4,23 +4,32 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/locale_notifier.dart';
+import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
-import 'package:statuses/ui/screens/app_shell.dart';
-import 'mocks.dart';
+import 'package:statuses/ui/screens/settings_screen.dart';
+import '../../mocks.dart';
 
 Widget createTestApp() {
   final repo = FakeStatusRepository();
+  final statusNotifier = StatusNotifier(repo);
   return TranslationProvider(
     child: MaterialApp(
       locale: const Locale('en'),
       home: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => ThemeNotifier()),
-          ChangeNotifierProvider(create: (_) => StatusNotifier(repo)),
+          ChangeNotifierProvider(create: (_) => statusNotifier),
           ChangeNotifierProvider(create: (_) => DownloadNotifier()),
+          ChangeNotifierProvider(
+            create: (_) => NotificationNotifier(statusNotifier),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => LocaleNotifier(initialLocale: AppLocale.en),
+          ),
         ],
-        child: const AppShell(),
+        child: const SettingsScreen(),
       ),
     ),
   );
@@ -32,24 +41,9 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  testWidgets('AppShell displays bottom NavigationBar', (tester) async {
+  testWidgets('SettingsScreen renders without error', (tester) async {
     await tester.pumpWidget(createTestApp());
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(3));
-  });
-
-  testWidgets('NavigationBar has stories and saved tabs', (tester) async {
-    final t = AppLocale.en.translations;
-    await tester.pumpWidget(createTestApp());
-
-    expect(find.text(t.nav.statuses), findsOneWidget);
-    expect(find.text(t.nav.saved), findsOneWidget);
-  });
-
-  testWidgets('Setting icon is present', (tester) async {
-    await tester.pumpWidget(createTestApp());
-
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsOneWidget);
   });
 }

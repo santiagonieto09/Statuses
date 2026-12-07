@@ -50,4 +50,20 @@ void main() {
     );
     expect(icon.color, DarkTheme.theme.colorScheme.onPrimary);
   });
+
+  testWidgets('no desborda con texto grande en pantallas estrechas',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FilterChips), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

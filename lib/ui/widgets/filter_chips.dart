@@ -15,32 +15,40 @@ class FilterChips extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      child: Row(
-        children: [
-          _chip(
-            label: t.filter.all,
-            icon: Icons.apps_rounded,
-            isSelected: filterMode == FilterMode.all,
-            onSelected: () => context.read<StatusNotifier>().setFilterMode(FilterMode.all),
-            cs: cs,
-          ),
-          const SizedBox(width: 8),
-          _chip(
-            label: t.filter.photos,
-            icon: Icons.image_rounded,
-            isSelected: filterMode == FilterMode.photo,
-            onSelected: () => context.read<StatusNotifier>().setFilterMode(FilterMode.photo),
-            cs: cs,
-          ),
-          const SizedBox(width: 8),
-          _chip(
-            label: t.filter.videos,
-            icon: Icons.videocam_rounded,
-            isSelected: filterMode == FilterMode.video,
-            onSelected: () => context.read<StatusNotifier>().setFilterMode(FilterMode.video),
-            cs: cs,
-          ),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _chip(
+              label: t.filter.all,
+              icon: Icons.apps_rounded,
+              isSelected: filterMode == FilterMode.all,
+              onSelected: () =>
+                  context.read<StatusNotifier>().setFilterMode(FilterMode.all),
+              cs: cs,
+            ),
+            const SizedBox(width: 8),
+            _chip(
+              label: t.filter.photos,
+              icon: Icons.image_rounded,
+              isSelected: filterMode == FilterMode.photo,
+              onSelected: () => context
+                  .read<StatusNotifier>()
+                  .setFilterMode(FilterMode.photo),
+              cs: cs,
+            ),
+            const SizedBox(width: 8),
+            _chip(
+              label: t.filter.videos,
+              icon: Icons.videocam_rounded,
+              isSelected: filterMode == FilterMode.video,
+              onSelected: () => context
+                  .read<StatusNotifier>()
+                  .setFilterMode(FilterMode.video),
+              cs: cs,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -57,6 +57,7 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         icon: Icon(
           Icons.delete_forever_rounded,
           color: Theme.of(ctx).colorScheme.error,
@@ -106,7 +107,6 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
               ? _buildSelectionBar(context)
               : const SizedBox.shrink(),
         ),
-
         Expanded(
           child: Consumer2<StatusNotifier, DownloadNotifier>(
             builder: (context, statusNotifier, downloadNotifier, _) {

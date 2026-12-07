@@ -38,8 +38,7 @@ class _FakeDownloadNotifier extends DownloadNotifier {
   bool get hasSaved => statuses.isNotEmpty;
 
   @override
-  Set<String> get savedFilePaths =>
-      statuses.map((s) => s.fileName).toSet();
+  Set<String> get savedFilePaths => statuses.map((s) => s.fileName).toSet();
 
   @override
   Future<void> loadSavedStatuses() async {
@@ -103,7 +102,8 @@ void main() {
   });
 
   testWidgets('muestra el shimmer mientras carga', (tester) async {
-    final notifier = _FakeDownloadNotifier(statuses: _savedFiles(), loading: true);
+    final notifier =
+        _FakeDownloadNotifier(statuses: _savedFiles(), loading: true);
 
     await tester.pumpWidget(_wrap(notifier, statusNotifier));
     await tester.pump(const Duration(milliseconds: 100));
@@ -232,6 +232,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('selectionBar')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('seleccionar y abrir el diálogo no desborda en apaisado real',
+      (tester) async {
+    // Métricas del dispositivo: 1080x2460 @ 440 dpi (392,7 x 894,5 lógicos).
+    tester.view.physicalSize = const Size(894, 393);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    LocaleSettings.setLocaleSync(AppLocale.en);
+
+    final notifier = _FakeDownloadNotifier(statuses: _savedFiles());
+
+    await tester.pumpWidget(_wrap(notifier, statusNotifier));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(StatusThumbnailCard).at(1));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byIcon(Icons.delete_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.text(t.saved.delete_title), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

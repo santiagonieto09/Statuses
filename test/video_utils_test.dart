@@ -60,4 +60,57 @@ void main() {
       );
     });
   });
+
+  group('VideoUtils.resolveAspectRatio', () {
+    test('prioriza el aspecto de la miniatura sobre el del controlador', () {
+      // El controlador reporta 1024x576 (crudo) con rotación 0, pero la
+      // miniatura ya viene rotada como 300x533.
+      expect(
+        VideoUtils.resolveAspectRatio(
+          thumbnailAspectRatio: 300 / 533,
+          width: 1024,
+          height: 576,
+          rotationCorrection: 0,
+        ),
+        closeTo(300 / 533, 1e-9),
+      );
+    });
+
+    test('usa el tamaño del controlador si no hay miniatura', () {
+      expect(
+        VideoUtils.resolveAspectRatio(
+          width: 1280,
+          height: 720,
+          rotationCorrection: 90,
+        ),
+        closeTo(0.5625, 1e-9),
+      );
+    });
+
+    test('usa el aspecto por defecto si tampoco hay tamaño válido', () {
+      expect(
+        VideoUtils.resolveAspectRatio(width: 0, height: 0),
+        closeTo(16 / 9, 1e-9),
+      );
+    });
+
+    test('ignora un aspecto de miniatura inválido', () {
+      expect(
+        VideoUtils.resolveAspectRatio(
+          thumbnailAspectRatio: 0,
+          width: 1280,
+          height: 720,
+        ),
+        closeTo(1280 / 720, 1e-9),
+      );
+      expect(
+        VideoUtils.resolveAspectRatio(
+          thumbnailAspectRatio: double.nan,
+          width: 1280,
+          height: 720,
+        ),
+        closeTo(1280 / 720, 1e-9),
+      );
+    });
+  });
 }

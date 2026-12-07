@@ -50,17 +50,25 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     if (status.mediaType != MediaType.video) return;
     final file = File(status.filePath);
     if (!await file.exists()) return;
+    // La miniatura la genera `MediaMetadataRetriever`, que sí respeta la
+    // rotación del contenedor. Es la única referencia fiable del aspecto que
+    // debe ocupar el video en pantalla: el plugin puede reportar el tamaño
+    // crudo del frame aunque la textura ya venga rotada.
+    final thumbnailAspectFuture = VideoThumbnailService.instance
+        .getThumbnailAspectRatio(status.filePath);
     final controller = VideoPlayerController.file(file);
     await controller.initialize();
     if (!mounted) {
       controller.dispose();
       return;
     }
-    // `value.aspectRatio` ignora `rotationCorrection`, que `VideoPlayer` sí
-    // aplica a la textura. Con videos rotados 90°/270° cuyo decodificador no
-    // aplica la rotación, usar el aspecto crudo hace que el video se encoja al
-    // reemplazar el thumbnail.
-    final aspectRatio = VideoUtils.effectiveAspectRatio(
+    final thumbnailAspectRatio = await thumbnailAspectFuture;
+    if (!mounted) {
+      controller.dispose();
+      return;
+    }
+    final aspectRatio = VideoUtils.resolveAspectRatio(
+      thumbnailAspectRatio: thumbnailAspectRatio,
       width: controller.value.size.width,
       height: controller.value.size.height,
       rotationCorrection: controller.value.rotationCorrection,

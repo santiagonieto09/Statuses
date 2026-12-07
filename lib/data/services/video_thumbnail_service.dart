@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +15,7 @@ class VideoThumbnailService {
 
   final Map<String, String?> _memoryCache = {};
   final Map<String, Future<String?>> _pending = {};
+  final Map<String, double?> _aspectCache = {};
 
   int _cacheHits = 0;
   int _generated = 0;
@@ -31,6 +33,49 @@ class VideoThumbnailService {
     final future = _generate(videoPath);
     _pending[videoPath] = future;
     return future;
+  }
+
+  /// Devuelve la relación de aspecto de la miniatura del video.
+  ///
+  /// La miniatura la genera `MediaMetadataRetriever`, que aplica la rotación
+  /// del contenedor, por lo que su aspecto coincide con el que debe tener la
+  /// caja del reproductor. Se cachea para no decodificar la imagen cada vez
+  /// que se abre el video.
+  Future<double?> getThumbnailAspectRatio(String videoPath) async {
+    if (_aspectCache.containsKey(videoPath)) {
+      return _aspectCache[videoPath];
+    }
+    final thumbPath = await getThumbnail(videoPath);
+    if (thumbPath == null) {
+      _aspectCache[videoPath] = null;
+      return null;
+    }
+    ui.Codec? codec;
+    ui.Image? image;
+    try {
+      final bytes = await File(thumbPath).readAsBytes();
+      if (bytes.isEmpty) {
+        _aspectCache[videoPath] = null;
+        return null;
+      }
+      codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      image = frame.image;
+      final ratio = image.width > 0 && image.height > 0
+          ? image.width / image.height
+          : null;
+      _aspectCache[videoPath] = ratio;
+      return ratio;
+    } catch (e) {
+      debugPrint(
+        'VideoThumbnailService: no se pudo leer el aspecto de $thumbPath: $e',
+      );
+      _aspectCache[videoPath] = null;
+      return null;
+    } finally {
+      image?.dispose();
+      codec?.dispose();
+    }
   }
 
   void precache(List<String> videoPaths, {int concurrency = 3}) {

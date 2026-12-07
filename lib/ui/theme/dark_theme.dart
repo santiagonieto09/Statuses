@@ -27,6 +27,8 @@ class DarkTheme {
       surfaceContainerHigh: AppColors.darkSurfaceMid,
       surfaceContainerHighest: AppColors.darkSurfaceHigh,
       outline: AppColors.darkOutline,
+      error: AppColors.error,
+      onError: AppColors.onError,
     );
 
     return ThemeData(

@@ -31,7 +31,7 @@ class AppColors {
   // Colores semánticos (mismos en ambos temas)
   static const Color success = primary;
   static const Color onSuccess = darkOnAccent;
-  static const Color error = Color(0xFFD32F2F);
+  static const Color error = Color(0xFFBF1B1B);
   static const Color onError = pureWhite;
   static const Color warning = Color(0xFFFFA000);
 

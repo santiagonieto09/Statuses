@@ -14,6 +14,7 @@
 - UI: icono de anillos rediseñado con estilo WhatsApp
 - UI: filtros seleccionados con verde sólido en lugar de translúcido
 - UI: título de Configuración alineado a la izquierda
+- UI: rojo de error y de eliminar unificado en `#BF1B1B`, con texto e iconos en blanco
 
 ### Fixed
 - Theme: precarga del tema guardado antes del primer frame, eliminando el flash y la transición extra al arrancar

@@ -68,8 +68,12 @@ void main() {
     test('éxito y error salen de la paleta central', () {
       expect(AppColors.success, AppColors.primary);
       expect(AppColors.onSuccess, AppColors.darkOnAccent);
-      expect(AppColors.error.toARGB32(), 0xFFD32F2F);
+      expect(AppColors.error.toARGB32(), 0xFFBF1B1B);
       expect(AppColors.onError, AppColors.pureWhite);
+      expect(LightTheme.theme.colorScheme.error, AppColors.error);
+      expect(DarkTheme.theme.colorScheme.error, AppColors.error);
+      expect(LightTheme.theme.colorScheme.onError, AppColors.onError);
+      expect(DarkTheme.theme.colorScheme.onError, AppColors.onError);
       expect(AppColors.warning.toARGB32(), 0xFFFFA000);
     });
   });

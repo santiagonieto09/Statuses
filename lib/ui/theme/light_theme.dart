@@ -23,6 +23,8 @@ class LightTheme {
       onSurfaceVariant: AppColors.secondaryText,
       surfaceContainerHighest: AppColors.surfaceMutedLight,
       outline: AppColors.outlineLight,
+      error: AppColors.error,
+      onError: AppColors.onError,
     );
 
     return ThemeData(

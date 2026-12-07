@@ -8,7 +8,7 @@
     "videos": "Videos"
   },
   "nav": {
-    "statuses": "Historias",
+    "statuses": "Novedades",
     "saved": "Guardados"
   },
   "detail": {
@@ -136,7 +136,7 @@
     "stories_explanation_title": "C\u00f3mo funcionan las Historias",
     "stories_explanation_body": "Statuses lee la carpeta .Statuses donde WhatsApp almacena temporalmente las historias vistas. Los archivos tienen nombres internos generados por WhatsApp \u2014 esto es normal y no afecta la funcionalidad.",
     "icons_badges_title": "Iconos y badges",
-    "icons_badges_body": "La pesta\u00f1a de Historias muestra un icono de anillo. Los badges num\u00e9ricos en la barra inferior indican cu\u00e1ntas historias o archivos guardados hay disponibles. Un check verde significa que el archivo ya est\u00e1 guardado.",
+    "icons_badges_body": "La pesta\u00f1a de Novedades muestra un icono de anillo. Los badges num\u00e9ricos en la barra inferior indican cu\u00e1ntas historias o archivos guardados hay disponibles. Un check verde significa que el archivo ya est\u00e1 guardado.",
     "faq_title": "Preguntas frecuentes",
     "faq_encrypted_names_q": "\u00bfPor qu\u00e9 los archivos tienen nombres extra\u00f1os?",
     "faq_encrypted_names_a": "WhatsApp almacena temporalmente los estados utilizando nombres internos generados autom\u00e1ticamente por el sistema. Estos nombres no corresponden al nombre original del archivo y son utilizados por WhatsApp para optimizar el almacenamiento y la gesti\u00f3n del contenido. Esto es completamente normal y no afecta la visualizaci\u00f3n ni el funcionamiento de los estados.",

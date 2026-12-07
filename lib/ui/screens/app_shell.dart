@@ -105,7 +105,7 @@ class _AppShellState extends State<AppShell> {
           t.app.title,
           style: const TextStyle(
             fontFamily: 'Montserrat',
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             fontSize: 22,
           ),
         ),

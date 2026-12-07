@@ -19,7 +19,6 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -31,14 +30,14 @@ class EmptyState extends StatelessWidget {
               Icon(
                 icon,
                 size: 80,
-                color: isDark ? AppColors.secondaryText : Colors.grey[400],
+                color: AppColors.mutedText(context),
               ),
               const SizedBox(height: 24),
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                 textAlign: TextAlign.center,
               ),
@@ -46,7 +45,7 @@ class EmptyState extends StatelessWidget {
               Text(
                 subtitle,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.secondaryText,
+                      color: AppColors.mutedText(context),
                     ),
                 textAlign: TextAlign.center,
               ),
@@ -67,7 +66,7 @@ class EmptyState extends StatelessWidget {
         t.empty.saf_instructions,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.secondaryText,
+              color: AppColors.mutedText(context),
             ),
       ),
       const SizedBox(height: 12),
@@ -76,7 +75,8 @@ class EmptyState extends StatelessWidget {
         icon: const Icon(Icons.folder_open_rounded),
         label: Text(t.empty.saf_button),
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primaryDark,
+          backgroundColor: AppColors.accent(context),
+          foregroundColor: AppColors.onAccent(context),
         ),
       ),
     ];

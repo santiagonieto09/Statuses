@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 
@@ -6,6 +7,18 @@ class LightTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.light,
+    ).copyWith(
+      primary: AppColors.primary,
+      onPrimary: AppColors.onPrimaryLight,
+      primaryContainer: AppColors.primaryLight,
+      onPrimaryContainer: AppColors.primaryDark,
+      secondary: AppColors.primary,
+      onSecondary: AppColors.onPrimaryLight,
+      surface: AppColors.surfaceLight,
+      onSurface: AppColors.textPrimaryLight,
+      onSurfaceVariant: AppColors.secondaryText,
+      surfaceContainerHighest: AppColors.surfaceMutedLight,
+      outline: AppColors.outlineLight,
     );
 
     return ThemeData(
@@ -14,33 +27,58 @@ class LightTheme {
       scaffoldBackgroundColor: AppColors.lightBg,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.primaryDark,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimaryLight,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         centerTitle: true,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.primaryDark.withValues(alpha: 0.12),
+        backgroundColor: AppColors.surfaceLight,
+        indicatorColor: AppColors.primary.withValues(alpha: 0.18),
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         height: 65,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? AppColors.primaryDark : AppColors.secondaryText,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            color: selected ? AppColors.primaryDark : AppColors.secondaryText,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          );
+        }),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceLight,
         selectedItemColor: AppColors.primaryDark,
         unselectedItemColor: AppColors.secondaryText,
         elevation: 8,
         type: BottomNavigationBarType.fixed,
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: AppColors.surfaceLight,
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppShapes.cardRadius),
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.primaryDark,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimaryLight,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimaryLight,
+        ),
+      ),
+      badgeTheme: const BadgeThemeData(
+        backgroundColor: AppColors.primary,
+        textColor: AppColors.onPrimaryLight,
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.dividerLight,
@@ -48,7 +86,7 @@ class LightTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.darkBg,
-        contentTextStyle: const TextStyle(color: Colors.white),
+        contentTextStyle: const TextStyle(color: AppColors.onPrimaryLight),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppShapes.smallRadius),
         ),

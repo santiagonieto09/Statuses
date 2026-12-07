@@ -61,23 +61,24 @@ class StatusThumbnailCard extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: AppColors.accentGreen,
+                      color: AppColors.accent(context),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
+                      border: Border.all(color: AppColors.mediaText, width: 1.5),
                     ),
-                    child: const Icon(Icons.check_rounded,
-                        color: Colors.white, size: 12),
+                    child: Icon(Icons.check_rounded,
+                        color: AppColors.onAccent(context), size: 12),
                   ),
                 ),
               ),
             if (isSelected) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppShapes.smallRadius),
-                child: Container(color: Colors.green.withValues(alpha: 0.4)),
+                child: Container(
+                    color: AppColors.accent(context).withValues(alpha: 0.4)),
               ),
               Container(
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.green.shade600, width: 2.5),
+                  border: Border.all(color: AppColors.accent(context), width: 2.5),
                   borderRadius: BorderRadius.circular(AppShapes.smallRadius),
                 ),
               ),
@@ -88,12 +89,12 @@ class StatusThumbnailCard extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: Colors.green.shade600,
+                    color: AppColors.accent(context),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(color: AppColors.mediaText, width: 1.5),
                   ),
-                  child: const Icon(Icons.check_rounded,
-                      color: Colors.white, size: 14),
+                  child: Icon(Icons.check_rounded,
+                      color: AppColors.onAccent(context), size: 14),
                 ),
               ),
             ],
@@ -116,13 +117,13 @@ class StatusThumbnailCard extends StatelessWidget {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Container(
-                color: Colors.black87,
+                color: AppColors.mediaSurface,
                 child: const Center(
                   child: Opacity(
                     opacity: 0.5,
                     child: Icon(
                       Icons.play_circle_outline,
-                      color: Colors.white,
+                      color: AppColors.mediaText,
                       size: 32,
                     ),
                   ),
@@ -161,12 +162,12 @@ class StatusThumbnailCard extends StatelessWidget {
   Widget _buildPlaceholder(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      color: isDark ? AppColors.surfaceDark : Colors.grey[200],
+      color: isDark ? AppColors.surfaceDark : AppColors.placeholderLight,
       child: Icon(
         status.mediaType == MediaType.video
             ? Icons.videocam_rounded
             : Icons.image_rounded,
-        color: AppColors.secondaryText,
+        color: AppColors.mutedText(context),
         size: 32,
       ),
     );
@@ -177,18 +178,18 @@ class StatusThumbnailCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.black54,
+        color: AppColors.mediaScrim,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 14),
+          const Icon(Icons.play_arrow_rounded, color: AppColors.mediaText, size: 14),
           const SizedBox(width: 2),
           Text(
             t.detail.video_badge,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.mediaText,
               fontSize: 9,
               fontWeight: FontWeight.w600,
             ),
@@ -224,7 +225,8 @@ class StatusListItem extends StatelessWidget {
           )
         : false;
     final result = ListTile(
-      tileColor: isSelected ? Colors.green.withValues(alpha: 0.15) : null,
+      tileColor:
+          isSelected ? AppColors.accent(context).withValues(alpha: 0.18) : null,
       onTap: onTap,
       onLongPress: onLongPress,
       leading: Stack(
@@ -245,12 +247,12 @@ class StatusListItem extends StatelessWidget {
                 width: 16,
                 height: 16,
                 decoration: BoxDecoration(
-                  color: AppColors.accentGreen,
+                  color: AppColors.accent(context),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
+                  border: Border.all(color: AppColors.mediaText, width: 1.5),
                 ),
-                child: const Icon(Icons.check_rounded,
-                    color: Colors.white, size: 10),
+                child: Icon(Icons.check_rounded,
+                    color: AppColors.onAccent(context), size: 10),
               ),
             ),
           if (isSelected)
@@ -261,13 +263,13 @@ class StatusListItem extends StatelessWidget {
                 width: 18,
                 height: 18,
                 decoration: BoxDecoration(
-                  color: Colors.green.shade600,
+                  color: AppColors.accent(context),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
+                  border: Border.all(color: AppColors.mediaText, width: 1.5),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_rounded,
-                  color: Colors.white,
+                  color: AppColors.onAccent(context),
                   size: 11,
                 ),
               ),
@@ -287,7 +289,7 @@ class StatusListItem extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             FileUtils.formatFileSize(status.fileSize),
-            style: TextStyle(color: AppColors.secondaryText),
+            style: TextStyle(color: AppColors.mutedText(context)),
           ),
         ],
       ),
@@ -302,12 +304,14 @@ class StatusListItem extends StatelessWidget {
 
   Widget _buildLeadingImage(BuildContext context) {
     final errorWidget = Container(
-      color: Colors.grey[200],
+      color: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.surfaceDark
+          : AppColors.placeholderLight,
       child: Icon(
         status.mediaType == MediaType.video
             ? Icons.videocam_rounded
             : Icons.image_rounded,
-        color: AppColors.secondaryText,
+        color: AppColors.mutedText(context),
       ),
     );
 
@@ -318,13 +322,13 @@ class StatusListItem extends StatelessWidget {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Container(
-                color: Colors.black87,
+                color: AppColors.mediaSurface,
                 child: const Center(
                   child: Opacity(
                     opacity: 0.5,
                     child: Icon(
                       Icons.play_circle_outline,
-                      color: Colors.white,
+                      color: AppColors.mediaText,
                       size: 20,
                     ),
                   ),
@@ -362,8 +366,8 @@ class StatusListItem extends StatelessWidget {
 
   Widget? _buildTrailingIcon(BuildContext context) {
     if (status.mediaType == MediaType.video) {
-      return const Icon(Icons.play_circle_outline,
-          color: AppColors.primaryDark);
+      return Icon(Icons.play_circle_outline,
+          color: AppColors.accent(context));
     }
     return null;
   }

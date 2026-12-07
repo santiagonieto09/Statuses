@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/ui/theme/dark_theme.dart';
+import 'package:statuses/ui/theme/light_theme.dart';
+
+void main() {
+  group('DarkTheme', () {
+    final theme = DarkTheme.theme;
+
+    test('usa #171716 como fondo principal y secundario', () {
+      expect(AppColors.darkBg.toARGB32(), 0xFF171716);
+      expect(AppColors.surfaceDark.toARGB32(), 0xFF171716);
+      expect(theme.scaffoldBackgroundColor, AppColors.darkBg);
+      expect(theme.colorScheme.surface, AppColors.darkBg);
+      expect(theme.appBarTheme.backgroundColor, AppColors.surfaceDark);
+      expect(theme.navigationBarTheme.backgroundColor, AppColors.surfaceDark);
+      expect(theme.cardTheme.color, AppColors.surfaceDark);
+    });
+
+    test('títulos en blanco y botones verdes', () {
+      expect(AppColors.darkAccent.toARGB32(), 0xFF21C063);
+      expect(theme.appBarTheme.foregroundColor, AppColors.pureWhite);
+      expect(theme.colorScheme.primary, AppColors.darkAccent);
+      expect(theme.badgeTheme.backgroundColor, AppColors.darkAccent);
+      expect(
+        theme.filledButtonTheme.style?.backgroundColor
+            ?.resolve(<WidgetState>{}),
+        AppColors.darkAccent,
+      );
+    });
+
+    test('los elementos seleccionados usan el verde translúcido', () {
+      final indicator = theme.navigationBarTheme.indicatorColor!;
+
+      expect(indicator, AppColors.darkAccentSoft);
+      expect(indicator.a, lessThan(1.0));
+      expect(indicator.withValues(alpha: 1.0).toARGB32(),
+          AppColors.darkAccent.toARGB32());
+    });
+  });
+
+  group('LightTheme', () {
+    final theme = LightTheme.theme;
+
+    test('usa el mismo verde que el modo oscuro', () {
+      expect(AppColors.primary.toARGB32(), 0xFF21C063);
+      expect(theme.colorScheme.primary, AppColors.primary);
+      expect(theme.badgeTheme.backgroundColor, AppColors.primary);
+      expect(
+        theme.filledButtonTheme.style?.backgroundColor
+            ?.resolve(<WidgetState>{}),
+        AppColors.primary,
+      );
+      expect(theme.navigationBarTheme.indicatorColor,
+          AppColors.primary.withValues(alpha: 0.18));
+    });
+
+    test('los títulos de la barra superior son blancos', () {
+      expect(theme.appBarTheme.foregroundColor, Colors.white);
+      expect(theme.cardTheme.color, AppColors.surfaceLight);
+      expect(theme.scaffoldBackgroundColor, AppColors.lightBg);
+    });
+  });
+
+  group('Colores semánticos', () {
+    test('éxito y error salen de la paleta central', () {
+      expect(AppColors.success, AppColors.primary);
+      expect(AppColors.onSuccess, AppColors.darkOnAccent);
+      expect(AppColors.error.toARGB32(), 0xFFD32F2F);
+      expect(AppColors.onError, AppColors.pureWhite);
+      expect(AppColors.warning.toARGB32(), 0xFFFFA000);
+    });
+  });
+}

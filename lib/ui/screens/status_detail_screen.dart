@@ -95,10 +95,10 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     final t = Translations.of(context);
     final showSubtitle = widget.statuses.length > 1;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.mediaBackground,
       appBar: AppBar(
-        backgroundColor: Colors.black87,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.mediaSurface,
+        foregroundColor: AppColors.mediaText,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -110,13 +110,13 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
             if (showSubtitle)
               Text(
                 '${_currentIndex + 1} / ${widget.statuses.length}',
-                style: const TextStyle(fontSize: 11, color: Colors.white54),
+                style: const TextStyle(fontSize: 11, color: AppColors.mediaTextMuted),
               ),
           ],
         ),
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: Colors.white),
+            icon: const Icon(Icons.more_vert, color: AppColors.mediaText),
             onSelected: (value) => _handleMenuAction(value, context),
             itemBuilder: (_) => [
               PopupMenuItem(value: 'download', child: Text(t.detail.download)),
@@ -152,7 +152,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     if (!file.existsSync()) {
       return Center(
         child: Text(t.detail.file_not_found,
-            style: const TextStyle(color: Colors.white)),
+            style: const TextStyle(color: AppColors.mediaText)),
       );
     }
 
@@ -167,7 +167,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => Center(
                 child: Text(t.detail.unable_to_load_image,
-                    style: const TextStyle(color: Colors.white)),
+                    style: const TextStyle(color: AppColors.mediaText)),
               ),
             ),
           ),
@@ -193,7 +193,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white54,
+                          color: AppColors.mediaTextMuted,
                         ),
                       ),
                     ),
@@ -204,10 +204,10 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const CircularProgressIndicator(color: Colors.white54),
+                    const CircularProgressIndicator(color: AppColors.mediaTextMuted),
                     const SizedBox(height: 16),
                     Text(t.detail.loading_video,
-                        style: const TextStyle(color: Colors.white70)),
+                        style: const TextStyle(color: AppColors.mediaTextSoft)),
                   ],
                 ),
               );
@@ -236,12 +236,12 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
                     width: 64,
                     height: 64,
                     decoration: const BoxDecoration(
-                      color: Colors.black54,
+                      color: AppColors.mediaScrim,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.play_arrow_rounded,
-                      color: Colors.white,
+                      color: AppColors.mediaText,
                       size: 40,
                     ),
                   ),
@@ -252,7 +252,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
       default:
         return Center(
           child: Text(t.detail.unsupported_file_type,
-              style: const TextStyle(color: Colors.white)),
+              style: const TextStyle(color: AppColors.mediaText)),
         );
     }
   }
@@ -263,7 +263,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
       (n) => n.savedFilePaths.contains(_current.fileName),
     );
     return Container(
-      color: Colors.black87,
+      color: AppColors.mediaSurface,
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
@@ -278,7 +278,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
                 ? Icons.check_circle_rounded
                 : Icons.download_rounded,
             label: saved ? t.detail.saved_badge : t.detail.download,
-            color: saved ? AppColors.accentGreen : Colors.white54,
+            color: saved ? AppColors.accent(context) : AppColors.mediaTextMuted,
             onTap: saved ? null : () => _handleMenuAction('download', context),
           ),
           _buildActionButton(
@@ -300,7 +300,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     required IconData icon,
     required String label,
     required VoidCallback? onTap,
-    Color color = Colors.white70,
+    Color color = AppColors.mediaTextSoft,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -339,12 +339,17 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
             content: Row(
               children: [
                 const Icon(Icons.check_circle_rounded,
-                    color: Colors.white, size: 18),
+                    color: AppColors.onSuccess, size: 18),
                 const SizedBox(width: 8),
-                Expanded(child: Text(t.detail.saved_badge)),
+                Expanded(
+                  child: Text(
+                    t.detail.saved_badge,
+                    style: const TextStyle(color: AppColors.onSuccess),
+                  ),
+                ),
               ],
             ),
-            backgroundColor: Colors.green[700],
+            backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -354,6 +359,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     await notifier.downloadStatus(_current);
     if (context.mounted) {
       final success = notifier.error == null;
+      final foreground = success ? AppColors.onSuccess : AppColors.onError;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -362,7 +368,7 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
                 success
                     ? Icons.check_circle_rounded
                     : Icons.error_rounded,
-                color: Colors.white,
+                color: foreground,
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -371,11 +377,12 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
                   success
                       ? t.detail.saved_successfully
                       : notifier.error!,
+                  style: TextStyle(color: foreground),
                 ),
               ),
             ],
           ),
-          backgroundColor: success ? Colors.green[700] : Colors.red[700],
+          backgroundColor: success ? AppColors.success : AppColors.error,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 3),
         ),

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:statuses/ui/theme/app_theme.dart';
 
 class BottomNavBadge extends StatelessWidget {
   final int count;
@@ -13,7 +12,7 @@ class BottomNavBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -26,13 +25,13 @@ class BottomNavBadge extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
               constraints: const BoxConstraints(minWidth: 16),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.badgeGreen : Theme.of(context).colorScheme.primary,
+                color: colorScheme.primary,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 count > 99 ? '99+' : '$count',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: colorScheme.onPrimary,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),

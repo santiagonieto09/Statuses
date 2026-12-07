@@ -50,7 +50,7 @@ class _AppStartupScreenState extends State<AppStartupScreen> {
   Widget build(BuildContext context) {
     debugPrint('[PERF] AppStartupScreen.build');
     return const Scaffold(
-      backgroundColor: AppColors.accentGreen,
+      backgroundColor: AppColors.primary,
     );
   }
 }

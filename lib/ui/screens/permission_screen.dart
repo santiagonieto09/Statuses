@@ -98,13 +98,13 @@ class _PermissionScreenState extends State<PermissionScreen>
   }
 
   Widget _buildChecking() {
-    return const Center(
+    return Center(
       child: SizedBox(
         width: 32,
         height: 32,
         child: CircularProgressIndicator(
           strokeWidth: 2.5,
-          color: AppColors.primaryDark,
+          color: AppColors.accent(context),
         ),
       ),
     );
@@ -125,13 +125,13 @@ class _PermissionScreenState extends State<PermissionScreen>
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: AppColors.primaryDark.withValues(alpha: 0.1),
+              color: AppColors.accent(context).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(24),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.folder_open_rounded,
               size: 50,
-              color: AppColors.primaryDark,
+              color: AppColors.accent(context),
             ),
           ),
           const SizedBox(height: 32),
@@ -147,7 +147,7 @@ class _PermissionScreenState extends State<PermissionScreen>
             t.permission.description,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondaryText,
+                  color: AppColors.mutedText(context),
                 ),
           ),
           const SizedBox(height: 32),
@@ -160,7 +160,7 @@ class _PermissionScreenState extends State<PermissionScreen>
             t.permission.privacy_note,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.secondaryText.withValues(alpha: 0.7),
+              color: AppColors.mutedText(context).withValues(alpha: 0.7),
               fontSize: 12,
             ),
           ),
@@ -176,18 +176,19 @@ class _PermissionScreenState extends State<PermissionScreen>
       child: FilledButton(
         onPressed: _isRequesting ? null : _requestPermission,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primaryDark,
+          backgroundColor: AppColors.accent(context),
+          foregroundColor: AppColors.onAccent(context),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppShapes.buttonRadius),
           ),
         ),
         child: _isRequesting
-            ? const SizedBox(
+            ? SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AppColors.onAccent(context),
                 ),
               )
             : Text(
@@ -201,12 +202,13 @@ class _PermissionScreenState extends State<PermissionScreen>
   Widget _buildPermanentlyDenied(Translations t) {
     return Column(
       children: [
-        const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 48),
+        const Icon(Icons.warning_amber_rounded,
+            color: AppColors.warning, size: 48),
         const SizedBox(height: 16),
         Text(
           t.permission.permanently_denied,
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.secondaryText),
+          style: TextStyle(color: AppColors.mutedText(context)),
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -215,7 +217,8 @@ class _PermissionScreenState extends State<PermissionScreen>
           child: FilledButton(
             onPressed: _openSettings,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryDark,
+              backgroundColor: AppColors.accent(context),
+              foregroundColor: AppColors.onAccent(context),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppShapes.buttonRadius),
               ),

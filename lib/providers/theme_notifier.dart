@@ -4,32 +4,34 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ThemeNotifier extends ChangeNotifier {
   static const String _key = 'theme_mode';
 
-  ThemeMode _themeMode = ThemeMode.system;
+  /// Crea el notificador con el tema ya resuelto, sin esperar al primer frame.
+  ThemeNotifier({ThemeMode initialMode = ThemeMode.light})
+      : _themeMode = _normalize(initialMode);
+
+  /// Restaura el tema guardado usando las preferencias ya cargadas al arrancar.
+  factory ThemeNotifier.fromPreferences(SharedPreferences prefs) {
+    final saved = prefs.getInt(_key);
+    if (saved == null || saved < 0 || saved >= ThemeMode.values.length) {
+      return ThemeNotifier();
+    }
+    return ThemeNotifier(initialMode: ThemeMode.values[saved]);
+  }
+
+  ThemeMode _themeMode;
 
   ThemeMode get themeMode => _themeMode;
 
-  ThemeNotifier() {
-    _loadTheme();
-  }
-
-  Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getInt(_key);
-    if (saved == null) {
-      _themeMode = ThemeMode.light;
-    } else {
-      _themeMode = ThemeMode.values[saved];
-      // Migrar ThemeMode.system a light para mantener solo 2 estados
-      if (_themeMode == ThemeMode.system) _themeMode = ThemeMode.light;
-    }
-    notifyListeners();
-  }
+  /// Mantiene solo dos estados: claro y oscuro.
+  static ThemeMode _normalize(ThemeMode mode) =>
+      mode == ThemeMode.system ? ThemeMode.light : mode;
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    _themeMode = mode;
+    final normalized = _normalize(mode);
+    if (_themeMode == normalized) return;
+    _themeMode = normalized;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_key, mode.index);
+    await prefs.setInt(_key, normalized.index);
   }
 
   Future<void> toggleTheme() async {

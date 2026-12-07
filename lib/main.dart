@@ -56,7 +56,7 @@ void main() async {
                 providers: [
                   ChangeNotifierProvider(create: (_) {
                     final sw = Stopwatch()..start();
-                    final r = ThemeNotifier();
+                    final r = ThemeNotifier.fromPreferences(prefs);
                     debugPrint('[PERF] ThemeNotifier created: ${sw.elapsedMilliseconds}ms');
                     return r;
                   }),

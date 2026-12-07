@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.10.0] - 2026-12-07
+
+### Added
+- UI: fuente Montserrat ExtraBold (800) para el título de la app
+- Tests: cobertura para paleta/temas, filtros, skeleton de carga y notificador de tema
+
+### Changed
+- Theme: paleta clara y oscura unificada con superficies oscuras `#171716`, títulos blancos en ambos temas y acento único `#21C063`
+- i18n: pestaña de historias renombrada a "Novedades"
+- UI: skeleton de carga ajustado a la cuadrícula de historias
+- UI: icono de anillos rediseñado con estilo WhatsApp
+- UI: filtros seleccionados con verde sólido en lugar de translúcido
+- UI: título de Configuración alineado a la izquierda
+
+### Fixed
+- Theme: precarga del tema guardado antes del primer frame, eliminando el flash y la transición extra al arrancar
+
+### Performance
+- Theme: los `ThemeData` de ambos temas se construyen una sola vez en lugar de en cada rebuild de `MaterialApp`
+- Theme: cambio de tema instantáneo (`Duration.zero`) en lugar de animar 200 ms reconstruyendo el grid en cada frame
+- Theme: el notificador ignora cambios redundantes y normaliza `system` a claro
+
+---
+
 ## [1.9.0] - 2026-12-03
 
 ### Added

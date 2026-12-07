@@ -15,7 +15,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.settings.title)),
+      appBar: AppBar(
+        title: Text(t.settings.title),
+        centerTitle: false,
+      ),
       body: _ResponsiveWrapper(
         child: ListView(
           children: [

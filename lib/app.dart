@@ -15,6 +15,10 @@ import 'package:statuses/ui/theme/light_theme.dart';
 class StatusesApp extends StatelessWidget {
   const StatusesApp({super.key});
 
+  /// El cambio de tema es instantáneo para no reconstruir la interfaz
+  /// durante 200 ms repartidos en varios frames.
+  static const Duration themeAnimationDuration = Duration.zero;
+
   @override
   Widget build(BuildContext context) {
     return Consumer<ThemeNotifier>(
@@ -29,6 +33,7 @@ class StatusesApp extends StatelessWidget {
           theme: LightTheme.theme,
           darkTheme: DarkTheme.theme,
           themeMode: themeNotifier.themeMode,
+          themeAnimationDuration: themeAnimationDuration,
           initialRoute: '/',
           onGenerateRoute: (settings) {
             switch (settings.name) {

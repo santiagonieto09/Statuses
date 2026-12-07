@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:statuses/app.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/theme/dark_theme.dart';
 import 'package:statuses/ui/theme/light_theme.dart';
@@ -70,6 +71,17 @@ void main() {
       expect(AppColors.error.toARGB32(), 0xFFD32F2F);
       expect(AppColors.onError, AppColors.pureWhite);
       expect(AppColors.warning.toARGB32(), 0xFFFFA000);
+    });
+  });
+
+  group('Cambio de tema', () {
+    test('los ThemeData se construyen una sola vez', () {
+      expect(identical(LightTheme.theme, LightTheme.theme), isTrue);
+      expect(identical(DarkTheme.theme, DarkTheme.theme), isTrue);
+    });
+
+    test('el cambio de tema es instantáneo', () {
+      expect(StatusesApp.themeAnimationDuration, Duration.zero);
     });
   });
 }

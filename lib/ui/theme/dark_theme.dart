@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 
 class DarkTheme {
-  static ThemeData get theme {
+  DarkTheme._();
+
+  static final ThemeData theme = _buildTheme();
+
+  static ThemeData _buildTheme() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.darkAccent,
       brightness: Brightness.dark,

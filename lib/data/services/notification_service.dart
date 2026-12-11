@@ -9,7 +9,9 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
   Future<void> initialize() async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      'ic_launcher_foreground',
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -52,7 +54,7 @@ class NotificationService {
       groupKey: 'new_statuses',
       setAsGroupSummary: true,
       onlyAlertOnce: true,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_launcher_foreground',
     );
     const details = NotificationDetails(
       android: androidDetails,

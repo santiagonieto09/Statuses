@@ -117,8 +117,7 @@ void main() {
       notifier.dispose();
     });
 
-    testWidgets(
-        'notifica solo los archivos nuevos de cada actualización y no repite',
+    testWidgets('agrupa estados nuevos en ventanas de un minuto',
         (tester) async {
       final existing = [
         _status('existing-1.jpg'),
@@ -144,14 +143,12 @@ void main() {
       await statusNotifier.loadStatuses();
       await tester.pump();
 
-      expect(service.notifications, hasLength(1));
-      expect(service.notifications.single.count, 2);
-      expect(service.notifications.single.body, isNotEmpty);
+      expect(service.notifications, isEmpty);
 
       fakeRepo.setStatuses([...existing, ...firstBatch]);
       await statusNotifier.loadStatuses();
       await tester.pump();
-      expect(service.notifications, hasLength(1));
+      expect(service.notifications, isEmpty);
 
       fakeRepo.setStatuses([
         ...existing,
@@ -160,6 +157,25 @@ void main() {
       ]);
       await statusNotifier.loadStatuses();
       await tester.pump();
+      expect(service.notifications, isEmpty);
+
+      await tester.pump(const Duration(seconds: 59));
+      expect(service.notifications, isEmpty);
+      await tester.pump(const Duration(seconds: 1));
+      expect(service.notifications, hasLength(1));
+      expect(service.notifications.single.count, 3);
+
+      fakeRepo.setStatuses([
+        ...existing,
+        ...firstBatch,
+        _status('new-3.jpg'),
+        _status('new-4.jpg'),
+      ]);
+      await statusNotifier.loadStatuses();
+      await tester.pump();
+      expect(service.notifications, hasLength(1));
+
+      await tester.pump(const Duration(minutes: 1));
       expect(service.notifications, hasLength(2));
       expect(service.notifications.last.count, 1);
 
@@ -199,6 +215,7 @@ void main() {
       await statusNotifier.loadStatuses();
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
+      await tester.pump(const Duration(minutes: 1));
 
       expect(service.notifications, hasLength(1));
       expect(service.notifications.single.count, 1);
@@ -225,6 +242,8 @@ void main() {
       await tester.pump();
 
       expect(statusNotifier.statusCount, 2);
+      expect(service.notifications, isEmpty);
+      await tester.pump(const Duration(minutes: 1));
       expect(service.notifications, hasLength(1));
       expect(service.notifications.single.count, 1);
 

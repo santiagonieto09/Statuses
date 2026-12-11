@@ -51,6 +51,7 @@ class NotificationService {
       priority: Priority.high,
       groupKey: 'new_statuses',
       setAsGroupSummary: true,
+      onlyAlertOnce: true,
       icon: '@mipmap/ic_launcher',
     );
     const details = NotificationDetails(

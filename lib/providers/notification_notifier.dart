@@ -8,13 +8,16 @@ import 'package:statuses/providers/status_notifier.dart';
 
 class NotificationNotifier extends ChangeNotifier {
   static const String _prefsKey = 'notification_service_enabled';
+  static const Duration _notificationInterval = Duration(minutes: 1);
 
   final StatusNotifier _statusNotifier;
   final NotificationService _service;
+  final Set<StatusFile> _pendingStatuses = {};
 
   bool _isEnabled = false;
   Set<StatusFile> _knownStatuses = {};
   bool _hasKnownStatuses = false;
+  Timer? _notificationTimer;
   String? _errorMessage;
 
   bool get isEnabled => _isEnabled;
@@ -65,6 +68,9 @@ class NotificationNotifier extends ChangeNotifier {
 
   Future<void> disable() async {
     _isEnabled = false;
+    _notificationTimer?.cancel();
+    _notificationTimer = null;
+    _pendingStatuses.clear();
     await _service.cancelAll();
     await _savePreference();
     notifyListeners();
@@ -86,8 +92,19 @@ class NotificationNotifier extends ChangeNotifier {
       return;
     }
 
-    final newCount = currentStatuses.difference(_knownStatuses).length;
+    final newStatuses = currentStatuses.difference(_knownStatuses);
     _knownStatuses = currentStatuses;
+    if (!_isEnabled || newStatuses.isEmpty) return;
+
+    _pendingStatuses.addAll(newStatuses);
+    _notificationTimer ??=
+        Timer(_notificationInterval, _sendPendingNotification);
+  }
+
+  void _sendPendingNotification() {
+    _notificationTimer = null;
+    final newCount = _pendingStatuses.length;
+    _pendingStatuses.clear();
     if (!_isEnabled || newCount == 0) return;
 
     final t = LocaleSettings.currentLocale.buildSync();
@@ -104,6 +121,8 @@ class NotificationNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    _notificationTimer?.cancel();
+    _pendingStatuses.clear();
     _statusNotifier.removeListener(_onStatusesChanged);
     super.dispose();
   }

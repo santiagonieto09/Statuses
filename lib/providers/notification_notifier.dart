@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/data/services/notification_service.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/status_notifier.dart';
@@ -10,10 +11,10 @@ class NotificationNotifier extends ChangeNotifier {
 
   final StatusNotifier _statusNotifier;
   final NotificationService _service;
-  Timer? _pollTimer;
 
   bool _isEnabled = false;
-  int _lastKnownCount = 0;
+  Set<StatusFile> _knownStatuses = {};
+  bool _hasKnownStatuses = false;
   String? _errorMessage;
 
   bool get isEnabled => _isEnabled;
@@ -23,15 +24,16 @@ class NotificationNotifier extends ChangeNotifier {
     this._statusNotifier, {
     NotificationService? service,
   }) : _service = service ?? NotificationService() {
+    _statusNotifier.addListener(_onStatusesChanged);
     _loadPreference();
   }
 
   Future<void> _loadPreference() async {
     final prefs = await SharedPreferences.getInstance();
-    _isEnabled = prefs.getBool(_prefsKey) ?? false;
-    if (_isEnabled) {
+    if (prefs.getBool(_prefsKey) ?? false) {
       await _service.initialize();
-      _startPolling();
+      _isEnabled = true;
+      _captureKnownStatuses();
     }
     notifyListeners();
   }
@@ -56,43 +58,43 @@ class NotificationNotifier extends ChangeNotifier {
     _errorMessage = null;
 
     _isEnabled = true;
-    _lastKnownCount = _statusNotifier.statusCount;
+    _captureKnownStatuses();
     await _savePreference();
-    _startPolling();
     notifyListeners();
   }
 
   Future<void> disable() async {
     _isEnabled = false;
-    _stopPolling();
     await _service.cancelAll();
     await _savePreference();
     notifyListeners();
   }
 
-  void _startPolling() {
-    _stopPolling();
-    _pollTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-      _checkForNewStatuses();
-    });
+  void _captureKnownStatuses() {
+    if (!_statusNotifier.hasLoadedStatuses) return;
+    _knownStatuses = _statusNotifier.statuses.toSet();
+    _hasKnownStatuses = true;
   }
 
-  void _stopPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
-  }
+  void _onStatusesChanged() {
+    if (!_statusNotifier.hasLoadedStatuses) return;
 
-  void _checkForNewStatuses() {
-    final current = _statusNotifier.statusCount;
-    if (current > _lastKnownCount) {
-      final newCount = current - _lastKnownCount;
-      final t = LocaleSettings.currentLocale.buildSync();
-      final body = newCount == 1
-          ? t.detail.new_status_single
-          : t.detail.new_status_plural(count: newCount);
-      _service.showGroupedNotification(newCount, body);
+    final currentStatuses = _statusNotifier.statuses.toSet();
+    if (!_hasKnownStatuses) {
+      _knownStatuses = currentStatuses;
+      _hasKnownStatuses = true;
+      return;
     }
-    _lastKnownCount = current;
+
+    final newCount = currentStatuses.difference(_knownStatuses).length;
+    _knownStatuses = currentStatuses;
+    if (!_isEnabled || newCount == 0) return;
+
+    final t = LocaleSettings.currentLocale.buildSync();
+    final body = newCount == 1
+        ? t.detail.new_status_single
+        : t.detail.new_status_plural(count: newCount);
+    unawaited(_service.showGroupedNotification(newCount, body));
   }
 
   Future<void> _savePreference() async {
@@ -102,7 +104,7 @@ class NotificationNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
-    _stopPolling();
+    _statusNotifier.removeListener(_onStatusesChanged);
     super.dispose();
   }
 }

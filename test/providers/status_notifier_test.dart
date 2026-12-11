@@ -107,10 +107,12 @@ void main() {
 
       await notifier.loadStatuses();
       expect(notifier.statusCount, 20);
+      expect(notifier.hasLoadedStatuses, isFalse);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
       expect(notifier.statusCount, 25);
+      expect(notifier.hasLoadedStatuses, isTrue);
     });
 
     testWidgets('refresh recarga y captura errores', (tester) async {

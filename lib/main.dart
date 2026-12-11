@@ -87,6 +87,7 @@ void main() async {
                     },
                   ),
                   ChangeNotifierProvider(
+                    lazy: false,
                     create: (ctx) {
                       final sw = Stopwatch()..start();
                       final r = NotificationNotifier(ctx.read<StatusNotifier>());

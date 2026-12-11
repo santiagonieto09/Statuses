@@ -20,6 +20,7 @@ class StatusNotifier extends ChangeNotifier {
   ViewMode _viewMode = ViewMode.grid;
   FilterMode _filterMode = FilterMode.all;
   bool _isLoading = false;
+  bool _hasLoadedStatuses = false;
   String? _errorMessage;
   bool _needsSafFallback = false;
 
@@ -48,6 +49,7 @@ class StatusNotifier extends ChangeNotifier {
   }
 
   bool get isLoading => _isLoading;
+  bool get hasLoadedStatuses => _hasLoadedStatuses;
   String? get errorMessage => _errorMessage;
 
   bool get needsSafFallback => _needsSafFallback;
@@ -93,6 +95,7 @@ class StatusNotifier extends ChangeNotifier {
       _statuses = allStatuses.length > 20
           ? allStatuses.take(20).toList()
           : allStatuses;
+      _hasLoadedStatuses = allStatuses.length <= 20;
 
       final notifySw2 = Stopwatch()..start();
       notifyListeners();
@@ -105,6 +108,7 @@ class StatusNotifier extends ChangeNotifier {
         if (allStatuses.length > 20) {
           final batchSw = Stopwatch()..start();
           _statuses = allStatuses;
+          _hasLoadedStatuses = true;
           final notifySw3 = Stopwatch()..start();
           notifyListeners();
           notifySw3.stop();
@@ -176,6 +180,7 @@ class StatusNotifier extends ChangeNotifier {
     final sw = Stopwatch()..start();
     try {
       _statuses = await _repository.loadStatuses();
+      _hasLoadedStatuses = true;
       _needsSafFallback =
           _statuses.isEmpty && await _repository.needsSafFallback();
       final notifySw = Stopwatch()..start();

@@ -1,9 +1,17 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import '../mocks.dart';
+
+StatusFile _status(String fileName) => createTestStatus(
+      filePath: '/status/$fileName',
+      fileName: fileName,
+      lastModified: DateTime.utc(2024),
+    );
 
 void main() {
   late StatusNotifier statusNotifier;
@@ -16,6 +24,10 @@ void main() {
     fakeRepo = FakeStatusRepository();
     statusNotifier = StatusNotifier(fakeRepo);
     service = FakeNotificationService();
+  });
+
+  tearDown(() {
+    statusNotifier.dispose();
   });
 
   group('NotificationNotifier', () {
@@ -105,7 +117,18 @@ void main() {
       notifier.dispose();
     });
 
-    testWidgets('el polling notifica nuevos estados', (tester) async {
+    testWidgets(
+        'notifica solo los archivos nuevos de cada actualización y no repite',
+        (tester) async {
+      final existing = [
+        _status('existing-1.jpg'),
+        _status('existing-2.jpg'),
+        _status('existing-3.jpg'),
+      ];
+      fakeRepo.setStatuses(existing);
+      await statusNotifier.loadStatuses();
+      await tester.pumpWidget(const SizedBox());
+
       final notifier = NotificationNotifier(
         statusNotifier,
         service: service,
@@ -113,26 +136,97 @@ void main() {
       await notifier.enable();
       expect(notifier.isEnabled, isTrue);
 
-      fakeRepo.setStatuses([createTestStatus(fileName: 'nuevo.jpg')]);
+      final firstBatch = [
+        _status('new-1.jpg'),
+        _status('new-2.jpg'),
+      ];
+      fakeRepo.setStatuses([...existing, ...firstBatch]);
       await statusNotifier.loadStatuses();
+      await tester.pump();
 
-      await tester.pump(const Duration(seconds: 60));
       expect(service.notifications, hasLength(1));
-      expect(service.notifications.single.count, 1);
+      expect(service.notifications.single.count, 2);
       expect(service.notifications.single.body, isNotEmpty);
 
-      fakeRepo.setStatuses(List.generate(
-        3,
-        (i) => createTestStatus(fileName: 'n$i.jpg'),
-      ));
+      fakeRepo.setStatuses([...existing, ...firstBatch]);
       await statusNotifier.loadStatuses();
-      await tester.pump(const Duration(seconds: 60));
+      await tester.pump();
+      expect(service.notifications, hasLength(1));
 
+      fakeRepo.setStatuses([
+        ...existing,
+        ...firstBatch,
+        _status('new-3.jpg'),
+      ]);
+      await statusNotifier.loadStatuses();
+      await tester.pump();
       expect(service.notifications, hasLength(2));
-      expect(service.notifications.last.count, 2);
+      expect(service.notifications.last.count, 1);
 
-      await tester.pump(const Duration(seconds: 60));
-      expect(service.notifications, hasLength(2));
+      notifier.dispose();
+    });
+
+    testWidgets(
+        'la preferencia restaurada ignora la carga inicial y el lote parcial',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'notification_service_enabled': true,
+      });
+      final existing = List.generate(
+        25,
+        (i) => _status('existing-$i.jpg'),
+      );
+      fakeRepo.setStatuses(existing);
+
+      final notifier = NotificationNotifier(
+        statusNotifier,
+        service: service,
+      );
+      await tester.pump();
+      expect(notifier.isEnabled, isTrue);
+
+      await statusNotifier.loadStatuses();
+      expect(statusNotifier.statusCount, 20);
+      expect(statusNotifier.hasLoadedStatuses, isFalse);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(statusNotifier.statusCount, 25);
+      expect(statusNotifier.hasLoadedStatuses, isTrue);
+      expect(service.notifications, isEmpty);
+
+      fakeRepo.setStatuses([...existing, _status('new.jpg')]);
+      await statusNotifier.loadStatuses();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+
+      expect(service.notifications, hasLength(1));
+      expect(service.notifications.single.count, 1);
+
+      notifier.dispose();
+    });
+
+    testWidgets('detecta archivos nuevos aunque el total permanezca igual',
+        (tester) async {
+      final oldStatus = _status('old.jpg');
+      final retainedStatus = _status('retained.jpg');
+      fakeRepo.setStatuses([oldStatus, retainedStatus]);
+      await statusNotifier.loadStatuses();
+      await tester.pumpWidget(const SizedBox());
+
+      final notifier = NotificationNotifier(
+        statusNotifier,
+        service: service,
+      );
+      await notifier.enable();
+
+      fakeRepo.setStatuses([retainedStatus, _status('replacement.jpg')]);
+      await statusNotifier.loadStatuses();
+      await tester.pump();
+
+      expect(statusNotifier.statusCount, 2);
+      expect(service.notifications, hasLength(1));
+      expect(service.notifications.single.count, 1);
 
       notifier.dispose();
     });

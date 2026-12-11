@@ -19,11 +19,14 @@ import 'package:statuses/ui/screens/settings_screen.dart';
 import 'mocks.dart';
 
 class _AppHarness {
-  _AppHarness({ThemeMode themeMode = ThemeMode.light})
-      : themeNotifier = ThemeNotifier(initialMode: themeMode),
+  _AppHarness({
+    ThemeMode themeMode = ThemeMode.light,
+    this.initialPermissionState = PermissionState.granted,
+  })  : themeNotifier = ThemeNotifier(initialMode: themeMode),
         localeNotifier = LocaleNotifier(initialLocale: AppLocale.en),
         statusNotifier = StatusNotifier(FakeStatusRepository());
 
+  final PermissionState initialPermissionState;
   final ThemeNotifier themeNotifier;
   final LocaleNotifier localeNotifier;
   final StatusNotifier statusNotifier;
@@ -45,7 +48,11 @@ class _AppHarness {
           value: notificationNotifier,
         ),
       ],
-      child: TranslationProvider(child: const StatusesApp()),
+      child: TranslationProvider(
+        child: StatusesApp(
+          initialPermissionState: initialPermissionState,
+        ),
+      ),
     );
   }
 
@@ -87,6 +94,19 @@ void main() {
     expect(find.text(t.nav.statuses), findsWidgets);
   });
 
+  testWidgets('arranca directamente en permisos si falta acceso',
+      (tester) async {
+    harness = _AppHarness(
+      initialPermissionState: PermissionState.denied,
+    );
+
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PermissionScreen), findsOneWidget);
+    expect(find.text(t.permission.title), findsOneWidget);
+  });
+
   testWidgets('usa el tema oscuro configurado', (tester) async {
     harness = _AppHarness(themeMode: ThemeMode.dark);
 
@@ -103,9 +123,7 @@ void main() {
     await tester.pumpWidget(harness.build());
     await tester.pumpAndSettle();
 
-    tester
-        .state<NavigatorState>(find.byType(Navigator))
-        .pushNamed('/settings');
+    tester.state<NavigatorState>(find.byType(Navigator)).pushNamed('/settings');
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsScreen), findsOneWidget);

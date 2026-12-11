@@ -31,11 +31,12 @@ void main() async {
         FlutterError.presentError(details);
       };
 
-      SharedPreferences.getInstance().then((prefs) {
+      SharedPreferences.getInstance().then((prefs) async {
         final prefsTime = _appStartSw.elapsedMilliseconds;
         debugPrint('[PERF] SharedPreferences.getInstance: ${prefsTime}ms');
 
-        unawaited(androidSdkVersion);
+        final initialPermissionState =
+            await PermissionService().checkStoragePermission();
 
         final saved = prefs.getString(LocaleNotifier.key);
         final initialLocale = saved != null
@@ -94,7 +95,9 @@ void main() async {
                     },
                   ),
                 ],
-                child: const StatusesApp(),
+                child: StatusesApp(
+                  initialPermissionState: initialPermissionState,
+                ),
               ),
             ),
           );

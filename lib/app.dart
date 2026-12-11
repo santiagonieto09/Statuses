@@ -5,7 +5,6 @@ import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/locale_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 import 'package:statuses/ui/screens/app_shell.dart';
-import 'package:statuses/ui/screens/app_startup_screen.dart';
 import 'package:statuses/ui/screens/help_screen.dart';
 import 'package:statuses/ui/screens/permission_screen.dart';
 import 'package:statuses/ui/screens/settings_screen.dart';
@@ -13,7 +12,12 @@ import 'package:statuses/ui/theme/dark_theme.dart';
 import 'package:statuses/ui/theme/light_theme.dart';
 
 class StatusesApp extends StatelessWidget {
-  const StatusesApp({super.key});
+  const StatusesApp({
+    super.key,
+    required this.initialPermissionState,
+  });
+
+  final PermissionState initialPermissionState;
 
   /// El cambio de tema es instantáneo para no reconstruir la interfaz
   /// durante 200 ms repartidos en varios frames.
@@ -38,7 +42,10 @@ class StatusesApp extends StatelessWidget {
           onGenerateRoute: (settings) {
             switch (settings.name) {
               case '/':
-                return _buildRoute(const AppStartupScreen());
+                final page = initialPermissionState == PermissionState.granted
+                    ? const AppShell()
+                    : PermissionScreen(initialState: initialPermissionState);
+                return _buildRoute(page, animate: false);
               case '/permission':
                 final state =
                     settings.arguments as PermissionState?;
@@ -58,10 +65,18 @@ class StatusesApp extends StatelessWidget {
     );
   }
 
-  PageRouteBuilder _buildRoute(Widget page) {
+  PageRouteBuilder _buildRoute(Widget page, {bool animate = true}) {
+    final transitionDuration = animate
+        ? const Duration(milliseconds: 250)
+        : Duration.zero;
+
     return PageRouteBuilder(
       pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionDuration: transitionDuration,
+      reverseTransitionDuration: transitionDuration,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (!animate) return child;
+
         return SlideTransition(
           position: Tween<Offset>(
             begin: const Offset(1.0, 0.0),
@@ -74,7 +89,6 @@ class StatusesApp extends StatelessWidget {
           child: child,
         );
       },
-      transitionDuration: const Duration(milliseconds: 250),
     );
   }
 }

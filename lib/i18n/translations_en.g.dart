@@ -95,6 +95,9 @@ class Translations$nav$en {
 
 	/// en: 'Saved'
 	String get saved => 'Saved';
+
+	/// en: 'More options'
+	String get more_options => 'More options';
 }
 
 // Path: detail
@@ -558,6 +561,7 @@ extension on Translations {
 			'filter.videos' => 'Videos',
 			'nav.statuses' => 'Updates',
 			'nav.saved' => 'Saved',
+			'nav.more_options' => 'More options',
 			'detail.download' => 'Download',
 			'detail.share' => 'Share',
 			'detail.info' => 'Info',

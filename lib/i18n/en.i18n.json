@@ -9,7 +9,8 @@
   },
   "nav": {
     "statuses": "Updates",
-    "saved": "Saved"
+    "saved": "Saved",
+    "more_options": "More options"
   },
   "detail": {
     "download": "Download",

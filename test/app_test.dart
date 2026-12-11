@@ -15,6 +15,7 @@ import 'package:statuses/ui/screens/app_shell.dart';
 import 'package:statuses/ui/screens/help_screen.dart';
 import 'package:statuses/ui/screens/permission_screen.dart';
 import 'package:statuses/ui/screens/settings_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 
 import 'mocks.dart';
 
@@ -118,6 +119,26 @@ void main() {
     expect(app.themeAnimationDuration, Duration.zero);
   });
 
+  testWidgets('el menú de ajustes usa el fondo oscuro principal',
+      (tester) async {
+    harness = _AppHarness(themeMode: ThemeMode.dark);
+
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(t.nav.more_options));
+    await tester.pumpAndSettle();
+
+    final menu = tester.widget<PopupMenuButton<int>>(
+      find.byType(PopupMenuButton<int>),
+    );
+    expect(menu.color, AppColors.darkPopupMenu);
+    expect(
+      menu.color!.computeLuminance(),
+      greaterThan(AppColors.darkBg.computeLuminance()),
+    );
+    expect(find.byIcon(Icons.settings_outlined), findsNothing);
+  });
+
   testWidgets('la ruta de ajustes abre la pantalla', (tester) async {
     harness = _AppHarness();
     await tester.pumpWidget(harness.build());
@@ -127,6 +148,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('el menú superior abre Ajustes', (tester) async {
+    harness = _AppHarness();
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    final menuButton = find.byTooltip(t.nav.more_options);
+    await tester.tap(menuButton);
+    await tester.pumpAndSettle();
+    expect(find.text(t.settings.title), findsOneWidget);
+
+    final buttonRect = tester.getRect(menuButton);
+    final menuItemRect = tester.getRect(find.text(t.settings.title));
+    expect(menuItemRect.top, greaterThanOrEqualTo(buttonRect.bottom + 8));
+
+    await tester.tapAt(buttonRect.center);
+    await tester.pumpAndSettle();
+    expect(find.text(t.settings.title), findsNothing);
+
+    await tester.tap(menuButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.settings.title));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text(t.settings.title), findsOneWidget);
   });
 
   testWidgets('la ruta de ayuda abre la pantalla', (tester) async {

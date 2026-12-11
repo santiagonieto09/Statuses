@@ -36,7 +36,7 @@ void main() {
     await tester.pumpWidget(createTestApp());
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(3));
+    expect(find.byType(NavigationDestination), findsNWidgets(2));
   });
 
   testWidgets('NavigationBar has stories and saved tabs', (tester) async {
@@ -47,9 +47,18 @@ void main() {
     expect(find.text(t.nav.saved), findsOneWidget);
   });
 
-  testWidgets('Setting icon is present', (tester) async {
+  testWidgets('settings are available from the overflow menu', (tester) async {
     await tester.pumpWidget(createTestApp());
 
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocale.en.translations.settings.title), findsOneWidget);
+    expect(find.byIcon(Icons.settings_outlined), findsNothing);
+  });
+
+  test('Spanish settings title is Ajustes', () {
+    expect(AppLocale.es.translations.settings.title, 'Ajustes');
   });
 }

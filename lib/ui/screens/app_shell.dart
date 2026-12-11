@@ -110,6 +110,23 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
         centerTitle: false,
+        actions: [
+          PopupMenuButton<int>(
+            tooltip: t.nav.more_options,
+            position: PopupMenuPosition.under,
+            offset: const Offset(0, 8),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.darkPopupMenu
+                : null,
+            onSelected: (_) => Navigator.of(context).pushNamed('/settings'),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 0,
+                child: Text(t.settings.title),
+              ),
+            ],
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: RepaintBoundary(
@@ -126,13 +143,7 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          if (index == 2) {
-            Navigator.of(context).pushNamed('/settings');
-            return;
-          }
-          setState(() => _currentIndex = index);
-        },
+        onDestinationSelected: (index) => setState(() => _currentIndex = index),
         destinations: [
           NavigationDestination(
             icon: Badge(
@@ -159,11 +170,6 @@ class _AppShellState extends State<AppShell> {
               child: const Icon(Icons.download_rounded),
             ),
             label: t.nav.saved,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings_rounded),
-            label: t.settings.title,
           ),
         ],
       ),

@@ -82,6 +82,7 @@ class _Translations$nav$es extends Translations$nav$en {
 	// Translations
 	@override String get statuses => 'Novedades';
 	@override String get saved => 'Guardados';
+	@override String get more_options => 'Más opciones';
 }
 
 // Path: detail
@@ -185,7 +186,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Configuración';
+	@override String get title => 'Ajustes';
 	@override String get appearance => 'Apariencia';
 	@override String get language => 'Idioma';
 	@override String get theme => 'Tema';
@@ -239,17 +240,17 @@ class _Translations$help$es extends Translations$help$en {
 	@override String get switch_view_title => 'Cambiar entre vista de cuadrícula y lista';
 	@override String get switch_view_body => 'Desde Ajustes puedes alternar entre la vista de cuadrícula y la vista de lista para navegar los estados.';
 	@override String get dark_mode_title => 'Modo oscuro';
-	@override String get dark_mode_body => 'Puedes cambiar entre modo claro y oscuro en Configuración. La app también sigue el tema del sistema automáticamente.';
+	@override String get dark_mode_body => 'Puedes cambiar entre modo claro y oscuro en Ajustes. La app también sigue el tema del sistema automáticamente.';
 	@override String get notification_service_title => 'Sistema de notificaciones';
 	@override String get notification_service_body => 'Activa las notificaciones para recibir alertas cuando haya nuevos estados disponibles sin abrir la app. El sistema verifica cada 60 segundos y te notifica de nuevo contenido.';
 	@override String get auto_save_title => 'Guardado automático';
-	@override String get auto_save_body => 'Al activarlo, la app guarda automáticamente todos los estados visibles en tu dispositivo. Funciona en segundo plano y evita duplicados. Puedes ver el uso de almacenamiento en Configuración.';
+	@override String get auto_save_body => 'Al activarlo, la app guarda automáticamente todos los estados visibles en tu dispositivo. Funciona en segundo plano y evita duplicados. Puedes ver el uso de almacenamiento en Ajustes.';
 	@override String get saved_indicator_title => 'Indicadores de estados guardados';
 	@override String get saved_indicator_body => 'Los estados ya guardados muestran un icono de check verde. En la vista de detalle, el botón de descarga cambia a "Guardado" y se desactiva para evitar duplicados.';
 	@override String get sync_title => 'Sincronización automática';
 	@override String get sync_body => 'La app detecta automáticamente nuevos estados en las carpetas de WhatsApp. El vigilador de archivos verifica cambios cada 30 segundos. Esto funciona incluso con la app en segundo plano.';
 	@override String get storage_title => 'Gestión de almacenamiento';
-	@override String get storage_body => 'Los estados guardados se almacenan en Pictures/Statuses de tu dispositivo. Puedes ver el uso exacto en Configuración. Elimina archivos no deseados desde la pestaña Guardados manteniendo presionado para seleccionar.';
+	@override String get storage_body => 'Los estados guardados se almacenan en Pictures/Statuses de tu dispositivo. Puedes ver el uso exacto en Ajustes. Elimina archivos no deseados desde la pestaña Guardados manteniendo presionado para seleccionar.';
 	@override String get troubleshooting_title => 'Solución de problemas';
 	@override String get troubleshooting_body => 'Si los estados no aparecen: 1) Asegúrate de haber visto historias en WhatsApp recientemente. 2) Verifica que los permisos de almacenamiento estén concedidos. 3) Intenta tocar "Conceder acceso" para seleccionar manualmente la carpeta .Statuses. 4) Reinicia la app.';
 	@override String get permissions_title => 'Permisos requeridos';
@@ -264,13 +265,13 @@ class _Translations$help$es extends Translations$help$en {
 	@override String get faq_duplicates_q => '¿Por qué veo estados duplicados?';
 	@override String get faq_duplicates_a => 'A veces aparecen archivos que parecen duplicados porque varios contactos han publicado o compartido el mismo estado. La aplicación guarda cada copia que recibe, por eso verás varias entradas idénticas aunque provengan del mismo contenido. Puedes eliminar copias no deseadas desde la pestaña Guardados.';
 	@override String get faq_notifications_q => '¿Cómo funcionan las notificaciones?';
-	@override String get faq_notifications_a => 'Al activarlas en Configuración, la app verifica nuevos estados cada 60 segundos. Si encuentra contenido nuevo, muestra una notificación. Puedes activarlas o desactivarlas en cualquier momento.';
+	@override String get faq_notifications_a => 'Al activarlas en Ajustes, la app verifica nuevos estados cada 60 segundos. Si encuentra contenido nuevo, muestra una notificación. Puedes activarlas o desactivarlas en cualquier momento.';
 	@override String get faq_auto_save_q => '¿Qué hace exactamente el guardado automático?';
 	@override String get faq_auto_save_a => 'Al activarlo, la app guarda inmediatamente todas las historias visibles actualmente. Luego monitorea continuamente nuevas historias y las guarda automáticamente. Los duplicados se previenen mediante comparación de hash de contenido.';
 	@override String get faq_language_q => '¿Cómo cambio el idioma?';
-	@override String get faq_language_a => 'Ve a Configuración y usa el selector de Idioma para cambiar entre Inglés y Español. El cambio se aplica inmediatamente.';
+	@override String get faq_language_a => 'Ve a Ajustes y usa el selector de Idioma para cambiar entre Inglés y Español. El cambio se aplica inmediatamente.';
 	@override String get faq_storage_q => '¿Cuánto espacio estoy usando?';
-	@override String get faq_storage_a => 'Ve a Configuración y mira la sección de Guardado automático. Muestra el almacenamiento total usado por los estados guardados. La sección Gestión de almacenamiento en el Centro de ayuda tiene más detalles.';
+	@override String get faq_storage_a => 'Ve a Ajustes y mira la sección de Guardado automático. Muestra el almacenamiento total usado por los estados guardados. La sección Gestión de almacenamiento en el Centro de ayuda tiene más detalles.';
 	@override String get faq_whatsapp_q => '¿Funciona con WhatsApp Business?';
 	@override String get faq_whatsapp_a => 'Sí, Statuses soporta tanto WhatsApp como WhatsApp Business. La app detecta automáticamente las carpetas de estados de ambas versiones.';
 }
@@ -289,6 +290,7 @@ extension on TranslationsEs {
 			'filter.videos' => 'Videos',
 			'nav.statuses' => 'Novedades',
 			'nav.saved' => 'Guardados',
+			'nav.more_options' => 'Más opciones',
 			'detail.download' => 'Descargar',
 			'detail.share' => 'Compartir',
 			'detail.info' => 'Información',
@@ -338,7 +340,7 @@ extension on TranslationsEs {
 			'date.week_ago' => 'hace 1 semana',
 			'date.weeks_ago' => ({required Object count}) => 'hace ${count} semanas',
 			'date.at' => 'a las',
-			'settings.title' => 'Configuración',
+			'settings.title' => 'Ajustes',
 			'settings.appearance' => 'Apariencia',
 			'settings.language' => 'Idioma',
 			'settings.theme' => 'Tema',
@@ -383,17 +385,17 @@ extension on TranslationsEs {
 			'help.switch_view_title' => 'Cambiar entre vista de cuadrícula y lista',
 			'help.switch_view_body' => 'Desde Ajustes puedes alternar entre la vista de cuadrícula y la vista de lista para navegar los estados.',
 			'help.dark_mode_title' => 'Modo oscuro',
-			'help.dark_mode_body' => 'Puedes cambiar entre modo claro y oscuro en Configuración. La app también sigue el tema del sistema automáticamente.',
+			'help.dark_mode_body' => 'Puedes cambiar entre modo claro y oscuro en Ajustes. La app también sigue el tema del sistema automáticamente.',
 			'help.notification_service_title' => 'Sistema de notificaciones',
 			'help.notification_service_body' => 'Activa las notificaciones para recibir alertas cuando haya nuevos estados disponibles sin abrir la app. El sistema verifica cada 60 segundos y te notifica de nuevo contenido.',
 			'help.auto_save_title' => 'Guardado automático',
-			'help.auto_save_body' => 'Al activarlo, la app guarda automáticamente todos los estados visibles en tu dispositivo. Funciona en segundo plano y evita duplicados. Puedes ver el uso de almacenamiento en Configuración.',
+			'help.auto_save_body' => 'Al activarlo, la app guarda automáticamente todos los estados visibles en tu dispositivo. Funciona en segundo plano y evita duplicados. Puedes ver el uso de almacenamiento en Ajustes.',
 			'help.saved_indicator_title' => 'Indicadores de estados guardados',
 			'help.saved_indicator_body' => 'Los estados ya guardados muestran un icono de check verde. En la vista de detalle, el botón de descarga cambia a "Guardado" y se desactiva para evitar duplicados.',
 			'help.sync_title' => 'Sincronización automática',
 			'help.sync_body' => 'La app detecta automáticamente nuevos estados en las carpetas de WhatsApp. El vigilador de archivos verifica cambios cada 30 segundos. Esto funciona incluso con la app en segundo plano.',
 			'help.storage_title' => 'Gestión de almacenamiento',
-			'help.storage_body' => 'Los estados guardados se almacenan en Pictures/Statuses de tu dispositivo. Puedes ver el uso exacto en Configuración. Elimina archivos no deseados desde la pestaña Guardados manteniendo presionado para seleccionar.',
+			'help.storage_body' => 'Los estados guardados se almacenan en Pictures/Statuses de tu dispositivo. Puedes ver el uso exacto en Ajustes. Elimina archivos no deseados desde la pestaña Guardados manteniendo presionado para seleccionar.',
 			'help.troubleshooting_title' => 'Solución de problemas',
 			'help.troubleshooting_body' => 'Si los estados no aparecen: 1) Asegúrate de haber visto historias en WhatsApp recientemente. 2) Verifica que los permisos de almacenamiento estén concedidos. 3) Intenta tocar "Conceder acceso" para seleccionar manualmente la carpeta .Statuses. 4) Reinicia la app.',
 			'help.permissions_title' => 'Permisos requeridos',
@@ -408,13 +410,13 @@ extension on TranslationsEs {
 			'help.faq_duplicates_q' => '¿Por qué veo estados duplicados?',
 			'help.faq_duplicates_a' => 'A veces aparecen archivos que parecen duplicados porque varios contactos han publicado o compartido el mismo estado. La aplicación guarda cada copia que recibe, por eso verás varias entradas idénticas aunque provengan del mismo contenido. Puedes eliminar copias no deseadas desde la pestaña Guardados.',
 			'help.faq_notifications_q' => '¿Cómo funcionan las notificaciones?',
-			'help.faq_notifications_a' => 'Al activarlas en Configuración, la app verifica nuevos estados cada 60 segundos. Si encuentra contenido nuevo, muestra una notificación. Puedes activarlas o desactivarlas en cualquier momento.',
+			'help.faq_notifications_a' => 'Al activarlas en Ajustes, la app verifica nuevos estados cada 60 segundos. Si encuentra contenido nuevo, muestra una notificación. Puedes activarlas o desactivarlas en cualquier momento.',
 			'help.faq_auto_save_q' => '¿Qué hace exactamente el guardado automático?',
 			'help.faq_auto_save_a' => 'Al activarlo, la app guarda inmediatamente todas las historias visibles actualmente. Luego monitorea continuamente nuevas historias y las guarda automáticamente. Los duplicados se previenen mediante comparación de hash de contenido.',
 			'help.faq_language_q' => '¿Cómo cambio el idioma?',
-			'help.faq_language_a' => 'Ve a Configuración y usa el selector de Idioma para cambiar entre Inglés y Español. El cambio se aplica inmediatamente.',
+			'help.faq_language_a' => 'Ve a Ajustes y usa el selector de Idioma para cambiar entre Inglés y Español. El cambio se aplica inmediatamente.',
 			'help.faq_storage_q' => '¿Cuánto espacio estoy usando?',
-			'help.faq_storage_a' => 'Ve a Configuración y mira la sección de Guardado automático. Muestra el almacenamiento total usado por los estados guardados. La sección Gestión de almacenamiento en el Centro de ayuda tiene más detalles.',
+			'help.faq_storage_a' => 'Ve a Ajustes y mira la sección de Guardado automático. Muestra el almacenamiento total usado por los estados guardados. La sección Gestión de almacenamiento en el Centro de ayuda tiene más detalles.',
 			'help.faq_whatsapp_q' => '¿Funciona con WhatsApp Business?',
 			'help.faq_whatsapp_a' => 'Sí, Statuses soporta tanto WhatsApp como WhatsApp Business. La app detecta automáticamente las carpetas de estados de ambas versiones.',
 			_ => null,

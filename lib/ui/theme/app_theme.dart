@@ -9,6 +9,7 @@ class AppColors {
   static const Color onPrimaryLight = Color(0xFFFFFFFF);
   static const Color lightBg = Color(0xFFF0F2F5);
   static const Color darkBg = Color(0xFF0B1014);
+  static const Color darkPopupMenu = Color(0xFF1D2A35);
   static const Color secondaryText = Color(0xFF667781);
   static const Color surfaceDark = Color(0xFF0B1014);
   static const Color lightThemeSnackBarBackground = Color(0xFF171716);

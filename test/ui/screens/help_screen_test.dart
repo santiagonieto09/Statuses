@@ -21,6 +21,7 @@ void main() {
     await tester.pumpWidget(createTestApp());
 
     expect(find.byType(HelpScreen), findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isFalse);
   });
 
   testWidgets('HelpScreen has scrollable content', (tester) async {

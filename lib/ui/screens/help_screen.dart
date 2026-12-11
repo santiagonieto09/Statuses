@@ -8,7 +8,10 @@ class HelpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.help.title)),
+      appBar: AppBar(
+        title: Text(t.help.title),
+        centerTitle: false,
+      ),
       body: _ResponsiveWrapper(
         child: ListView(
           padding: const EdgeInsets.all(16),

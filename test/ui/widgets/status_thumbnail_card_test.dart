@@ -18,7 +18,8 @@ class _FakeDownloadNotifier extends DownloadNotifier {
   Set<String> get savedFilePaths => savedPaths;
 }
 
-Widget _wrap(Widget child, {_FakeDownloadNotifier? notifier, ThemeData? theme}) {
+Widget _wrap(Widget child,
+    {_FakeDownloadNotifier? notifier, ThemeData? theme}) {
   return localizedApp(
     ChangeNotifierProvider<DownloadNotifier>.value(
       value: notifier ?? _FakeDownloadNotifier(),
@@ -93,7 +94,8 @@ void main() {
       expect(find.byIcon(Icons.play_circle_outline), findsOneWidget);
     });
 
-    testWidgets('tipo desconocido usa el placeholder de imagen', (tester) async {
+    testWidgets('tipo desconocido usa el placeholder de imagen',
+        (tester) async {
       final status = createTestStatus(
         filePath: '/no/existe.xyz',
         fileName: 'archivo.xyz',
@@ -123,10 +125,10 @@ void main() {
       await tester.pumpAndSettle();
 
       final container = tester.widget<Container>(
-        find.byWidgetPredicate((w) =>
-            w is Container && w.color == const Color(0xFF171716)),
+        find.byWidgetPredicate(
+            (w) => w is Container && w.color == const Color(0xFF0B1014)),
       );
-      expect(container.color, const Color(0xFF171716));
+      expect(container.color, const Color(0xFF0B1014));
     });
 
     testWidgets('muestra el indicador de guardado', (tester) async {

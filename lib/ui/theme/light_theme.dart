@@ -91,7 +91,7 @@ class LightTheme {
         thickness: 0.5,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.darkBg,
+        backgroundColor: AppColors.lightThemeSnackBarBackground,
         contentTextStyle: const TextStyle(color: AppColors.onPrimaryLight),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppShapes.smallRadius),

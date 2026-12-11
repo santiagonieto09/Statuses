@@ -9,9 +9,9 @@ void main() {
   group('DarkTheme', () {
     final theme = DarkTheme.theme;
 
-    test('usa #171716 como fondo principal y secundario', () {
-      expect(AppColors.darkBg.toARGB32(), 0xFF171716);
-      expect(AppColors.surfaceDark.toARGB32(), 0xFF171716);
+    test('usa #0B1014 como fondo principal y superficies base', () {
+      expect(AppColors.darkBg.toARGB32(), 0xFF0B1014);
+      expect(AppColors.surfaceDark.toARGB32(), 0xFF0B1014);
       expect(theme.scaffoldBackgroundColor, AppColors.darkBg);
       expect(theme.colorScheme.surface, AppColors.darkBg);
       expect(theme.appBarTheme.backgroundColor, AppColors.surfaceDark);
@@ -61,6 +61,14 @@ void main() {
       expect(theme.appBarTheme.foregroundColor, Colors.white);
       expect(theme.cardTheme.color, AppColors.surfaceLight);
       expect(theme.scaffoldBackgroundColor, AppColors.lightBg);
+      expect(
+        theme.snackBarTheme.backgroundColor,
+        AppColors.lightThemeSnackBarBackground,
+      );
+      expect(
+        AppColors.lightThemeSnackBarBackground.toARGB32(),
+        0xFF171716,
+      );
     });
   });
 

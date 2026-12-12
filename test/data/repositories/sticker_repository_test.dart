@@ -54,9 +54,39 @@ void main() {
     expect(stickers.first.filePath, endsWith('duplicate.webp'));
   });
 
-  test('stress scans 2500 unique stickers and reports progress incrementally',
+  test('updates only changed paths and falls back to remaining duplicates',
       () async {
-    const stickerCount = 2500;
+    final duplicate = _webp([
+      _chunk('VP8 ', [1, 2, 3, 4])
+    ]);
+    final unique = _webp([
+      _chunk('VP8 ', [5, 6, 7, 8])
+    ]);
+    _write(whatsapp, 'older.webp', duplicate, DateTime(2023));
+    final newerDuplicate =
+        _write(business, 'newer.webp', duplicate, DateTime(2025));
+    final repository = StickerRepository(
+      stickerPaths: [whatsapp.path, business.path],
+    );
+
+    expect(
+      (await repository.loadStickers()).single.filePath,
+      endsWith('newer.webp'),
+    );
+
+    newerDuplicate.deleteSync();
+    var stickers = await repository.updateFiles([newerDuplicate.path]);
+    expect(stickers.single.filePath, endsWith('older.webp'));
+
+    final added = _write(whatsapp, 'added.webp', unique, DateTime(2026));
+    stickers = await repository.updateFiles([added.path]);
+    expect(stickers, hasLength(2));
+    expect(stickers.first.filePath, endsWith('added.webp'));
+  });
+
+  test('stress scans 6000 unique stickers and reports progress incrementally',
+      () async {
+    const stickerCount = 6000;
     for (var index = 0; index < stickerCount; index++) {
       final payload = List<int>.filled(16 * 1024, 0x5a);
       payload[0] = index & 0xff;
@@ -86,9 +116,9 @@ void main() {
     stopwatch.stop();
 
     expect(stickers, hasLength(stickerCount));
-    expect(progressUpdates, 25);
+    expect(progressUpdates, 60);
     expect(firstBatchAt, 100);
-    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 20)));
     debugPrint(
       '[STRESS] scanned $stickerCount stickers in '
       '${stopwatch.elapsedMilliseconds}ms; first batch at $firstBatchAt files',

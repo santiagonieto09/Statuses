@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -82,7 +83,6 @@ class _AppShellState extends State<AppShell> {
       context.read<StatusNotifier>().loadStatuses().catchError((Object error) {
         debugPrint('Failed to load statuses: $error');
       });
-      context.read<StickerNotifier>().loadStickers();
     });
   }
 
@@ -149,7 +149,16 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) => setState(() => _currentIndex = index),
+        onDestinationSelected: (index) {
+          setState(() => _currentIndex = index);
+          if (index != 2) return;
+
+          final stickerNotifier = context.read<StickerNotifier>();
+          if (!stickerNotifier.hasLoadedStickers &&
+              !stickerNotifier.isLoading) {
+            unawaited(stickerNotifier.loadStickers());
+          }
+        },
         destinations: [
           NavigationDestination(
             icon: Badge(

@@ -16,6 +16,7 @@ class StickerRepository {
   static const _progressBatchSize = 100;
 
   final List<String> _stickerPaths;
+  Map<String, StickerFile> _fileIndex = {};
 
   StickerRepository({List<String>? stickerPaths})
       : _stickerPaths = stickerPaths ?? AppConstants.whatsappStickerPaths;
@@ -23,7 +24,10 @@ class StickerRepository {
   Future<List<StickerFile>> loadStickers({
     StickerScanProgress? onProgress,
   }) async {
-    if (_stickerPaths.isEmpty) return const [];
+    if (_stickerPaths.isEmpty) {
+      _fileIndex = {};
+      return const [];
+    }
 
     final results = ReceivePort();
     final errors = ReceivePort();
@@ -53,6 +57,10 @@ class StickerRepository {
           }
         case 'done':
           if (!result.isCompleted) {
+            final files = List<StickerFile>.from(message['files'] as List);
+            _fileIndex = {
+              for (final file in files) _filePathKey(file.filePath): file,
+            };
             result
                 .complete(List<StickerFile>.from(message['stickers'] as List));
           }
@@ -86,12 +94,29 @@ class StickerRepository {
       errors.close();
     }
   }
+
+  Future<List<StickerFile>> updateFiles(List<String> paths) async {
+    final changedPaths = paths.toSet().toList();
+    if (changedPaths.isEmpty) return _uniqueStickerFiles(_fileIndex.values);
+
+    final scannedFiles = await Isolate.run(
+      () => _scanStickerPathsSync(changedPaths),
+    );
+    for (final path in changedPaths) {
+      _fileIndex.remove(_filePathKey(path));
+    }
+    for (final sticker in scannedFiles) {
+      _fileIndex[_filePathKey(sticker.filePath)] = sticker;
+    }
+    return _uniqueStickerFiles(_fileIndex.values);
+  }
 }
 
 void _scanStickersInIsolate(List<Object?> arguments) {
   final paths = arguments[0] as List<String>;
   final sendPort = arguments[1] as SendPort;
   final stickersByHash = <String, StickerFile>{};
+  final stickersByPath = <String, StickerFile>{};
   final updates = <StickerFile>[];
   var scannedFiles = 0;
 
@@ -120,6 +145,7 @@ void _scanStickersInIsolate(List<Object?> arguments) {
               isAnimated: _isAnimatedWebp(bytes),
               contentHash: hash,
             );
+            stickersByPath[sticker.filePath] = sticker;
             final existing = stickersByHash[hash];
             if (existing == null ||
                 sticker.lastModified.isAfter(existing.lastModified)) {
@@ -142,7 +168,11 @@ void _scanStickersInIsolate(List<Object?> arguments) {
     }
     final stickers = stickersByHash.values.toList()
       ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
-    sendPort.send({'type': 'done', 'stickers': stickers});
+    sendPort.send({
+      'type': 'done',
+      'stickers': stickers,
+      'files': stickersByPath.values.toList(),
+    });
   } catch (error, stackTrace) {
     sendPort.send({
       'type': 'error',
@@ -150,6 +180,49 @@ void _scanStickersInIsolate(List<Object?> arguments) {
       'stackTrace': stackTrace.toString(),
     });
   }
+}
+
+List<StickerFile> _scanStickerPathsSync(List<String> paths) {
+  final stickers = <StickerFile>[];
+  for (final path in paths) {
+    if (!path.toLowerCase().endsWith('.webp')) continue;
+    final file = File(path);
+    if (!file.existsSync()) continue;
+
+    final bytes = file.readAsBytesSync();
+    if (!_isWebp(bytes)) continue;
+
+    final stat = file.statSync();
+    stickers.add(
+      StickerFile(
+        filePath: file.path,
+        fileName: file.uri.pathSegments.last,
+        fileSize: stat.size,
+        lastModified: stat.modified,
+        isAnimated: _isAnimatedWebp(bytes),
+        contentHash: sha256.convert(bytes).toString(),
+      ),
+    );
+  }
+  return stickers;
+}
+
+List<StickerFile> _uniqueStickerFiles(Iterable<StickerFile> files) {
+  final stickersByHash = <String, StickerFile>{};
+  for (final sticker in files) {
+    final existing = stickersByHash[sticker.contentHash];
+    if (existing == null ||
+        sticker.lastModified.isAfter(existing.lastModified)) {
+      stickersByHash[sticker.contentHash] = sticker;
+    }
+  }
+  return stickersByHash.values.toList()
+    ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
+}
+
+String _filePathKey(String path) {
+  final normalizedPath = path.replaceAll('\\', '/');
+  return Platform.isWindows ? normalizedPath.toLowerCase() : normalizedPath;
 }
 
 void _sendProgress(

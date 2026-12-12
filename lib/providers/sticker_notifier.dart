@@ -2,34 +2,36 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
+import 'package:statuses/data/services/sticker_watcher_service.dart';
 
 enum StickerSortOrder { newestFirst, oldestFirst }
 
 class StickerNotifier extends ChangeNotifier {
   final StickerRepository _repository;
-  final Duration _pollInterval;
-  final bool _enablePolling;
+  final StickerWatcherService _watcher;
+  final bool _enableWatching;
 
-  Timer? _pollTimer;
+  StreamSubscription<List<String>>? _watchSubscription;
+  final Set<String> _pendingPaths = {};
   List<StickerFile> _stickers = [];
   StickerSortOrder _sortOrder = StickerSortOrder.newestFirst;
   bool _isLoading = false;
   bool _hasLoadedStickers = false;
   bool _isScanning = false;
+  bool _isProcessingPathChanges = false;
   bool _isDisposed = false;
   int _scannedFileCount = 0;
   String? _errorMessage;
 
   StickerNotifier(
     this._repository, {
-    Duration pollInterval = AppConstants.pollInterval,
-    bool? enablePolling,
-  })  : _pollInterval = pollInterval,
-        _enablePolling =
-            enablePolling ?? Platform.environment['FLUTTER_TEST'] != 'true';
+    StickerWatcherService? watcher,
+    bool? enableWatching,
+  })  : _watcher = watcher ?? StickerWatcherService(),
+        _enableWatching =
+            enableWatching ?? Platform.environment['FLUTTER_TEST'] != 'true';
 
   List<StickerFile> get stickers => List.unmodifiable(_stickers);
   StickerSortOrder get sortOrder => _sortOrder;
@@ -39,14 +41,31 @@ class StickerNotifier extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> loadStickers() async {
+    _startWatching();
     await _scan(showLoading: true);
-    if (_isDisposed || !_enablePolling) return;
-    _pollTimer ??= Timer.periodic(_pollInterval, (_) {
-      unawaited(refresh());
-    });
   }
 
   Future<void> refresh() => _scan(showLoading: false);
+
+  void _startWatching() {
+    if (!_enableWatching || _watchSubscription != null || _isDisposed) return;
+    _watchSubscription = _watcher.changes.listen(
+      _handlePathChanges,
+      onError: (Object error, StackTrace stackTrace) {
+        _errorMessage = error.toString();
+        debugPrint('Sticker watcher failed: $error\n$stackTrace');
+        if (!_isDisposed) notifyListeners();
+      },
+    );
+    _watcher.start();
+  }
+
+  void _handlePathChanges(List<String> paths) {
+    _pendingPaths.addAll(paths);
+    if (_hasLoadedStickers && !_isScanning) {
+      unawaited(_processPendingPathChanges());
+    }
+  }
 
   Future<void> _scan({required bool showLoading}) async {
     if (_isScanning) return;
@@ -89,6 +108,10 @@ class StickerNotifier extends ChangeNotifier {
       _isLoading = false;
       if (shouldNotify && !_isDisposed) notifyListeners();
     }
+
+    if (_hasLoadedStickers && _pendingPaths.isNotEmpty && !_isDisposed) {
+      await _processPendingPathChanges();
+    }
   }
 
   void setSortOrder(StickerSortOrder order) {
@@ -130,10 +153,45 @@ class StickerNotifier extends ChangeNotifier {
     return changed;
   }
 
+  Future<void> _processPendingPathChanges() async {
+    if (_isDisposed ||
+        _isScanning ||
+        _isProcessingPathChanges ||
+        _pendingPaths.isEmpty) {
+      return;
+    }
+
+    _isProcessingPathChanges = true;
+    try {
+      while (_pendingPaths.isNotEmpty && !_isDisposed) {
+        final paths = _pendingPaths.toList();
+        _pendingPaths.clear();
+        final nextStickers = await _repository.updateFiles(paths);
+        if (!listEquals(_stickers, nextStickers)) {
+          _stickers = nextStickers;
+          _sortStickers();
+          _errorMessage = null;
+          if (!_isDisposed) notifyListeners();
+        }
+      }
+    } catch (error, stackTrace) {
+      _errorMessage = error.toString();
+      debugPrint('Failed to update changed stickers: $error\n$stackTrace');
+      if (!_isDisposed) notifyListeners();
+    } finally {
+      _isProcessingPathChanges = false;
+      if (_pendingPaths.isNotEmpty && !_isDisposed && !_isScanning) {
+        unawaited(_processPendingPathChanges());
+      }
+    }
+  }
+
   @override
   void dispose() {
     _isDisposed = true;
-    _pollTimer?.cancel();
+    _pendingPaths.clear();
+    _watchSubscription?.cancel();
+    unawaited(_watcher.dispose());
     super.dispose();
   }
 }

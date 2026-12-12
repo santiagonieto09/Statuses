@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/i18n/translations.g.dart';
+import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
@@ -11,7 +12,7 @@ import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/ui/screens/app_shell.dart';
 import '../../mocks.dart';
 
-Widget createTestApp() {
+Widget createTestApp({StickerRepository? stickerRepository}) {
   final repo = FakeStatusRepository();
   return TranslationProvider(
     child: MaterialApp(
@@ -21,8 +22,10 @@ Widget createTestApp() {
           ChangeNotifierProvider(create: (_) => ThemeNotifier()),
           ChangeNotifierProvider(create: (_) => StatusNotifier(repo)),
           ChangeNotifierProvider(
-            create: (_) =>
-                StickerNotifier(StickerRepository(stickerPaths: const [])),
+            create: (_) => StickerNotifier(
+              stickerRepository ?? StickerRepository(stickerPaths: const []),
+              enableWatching: false,
+            ),
           ),
           ChangeNotifierProvider(create: (_) => DownloadNotifier()),
         ],
@@ -69,6 +72,26 @@ void main() {
     expect(find.text(t.filter.all), findsNothing);
   });
 
+  testWidgets('sticker scan starts only after opening the Stickers tab',
+      (tester) async {
+    final repository = _CountingStickerRepository();
+    final t = AppLocale.en.translations;
+
+    await tester.pumpWidget(createTestApp(stickerRepository: repository));
+    await tester.pumpAndSettle();
+    expect(repository.loadCount, 0);
+
+    await tester.tap(find.text(t.nav.stickers));
+    await tester.pumpAndSettle();
+    expect(repository.loadCount, 1);
+
+    await tester.tap(find.text(t.nav.statuses));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.nav.stickers));
+    await tester.pumpAndSettle();
+    expect(repository.loadCount, 1);
+  });
+
   testWidgets('settings are available from the overflow menu', (tester) async {
     await tester.pumpWidget(createTestApp());
 
@@ -83,4 +106,18 @@ void main() {
   test('Spanish settings title is Ajustes', () {
     expect(AppLocale.es.translations.settings.title, 'Ajustes');
   });
+}
+
+class _CountingStickerRepository extends StickerRepository {
+  int loadCount = 0;
+
+  _CountingStickerRepository() : super(stickerPaths: const []);
+
+  @override
+  Future<List<StickerFile>> loadStickers({
+    StickerScanProgress? onProgress,
+  }) async {
+    loadCount++;
+    return const [];
+  }
 }

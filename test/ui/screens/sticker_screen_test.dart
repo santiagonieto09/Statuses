@@ -25,7 +25,7 @@ void main() {
       contentHash: 'sticker-hash',
     );
     final repository = _ProgressStickerRepository(sticker);
-    final notifier = StickerNotifier(repository, enablePolling: false);
+    final notifier = StickerNotifier(repository, enableWatching: false);
     final load = notifier.loadStickers();
 
     await tester.pumpWidget(
@@ -69,7 +69,7 @@ void main() {
     );
     final notifier = StickerNotifier(
       _StaticStickerRepository(stickers),
-      enablePolling: false,
+      enableWatching: false,
     );
     addTearDown(notifier.dispose);
     await notifier.loadStickers();

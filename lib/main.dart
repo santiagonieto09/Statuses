@@ -5,12 +5,14 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/app.dart';
 import 'package:statuses/data/repositories/status_repository.dart';
+import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/data/services/permission_service.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/locale_notifier.dart';
 import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
+import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 
 final Stopwatch _appStartSw = Stopwatch()..start();
@@ -76,6 +78,9 @@ void main() async {
                       debugPrint('[PERF] StatusNotifier created: ${sw.elapsedMilliseconds}ms');
                       return r;
                     },
+                  ),
+                  ChangeNotifierProvider(
+                    create: (_) => StickerNotifier(StickerRepository()),
                   ),
                   ChangeNotifierProvider(
                     create: (ctx) {

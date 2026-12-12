@@ -10,7 +10,19 @@
   "nav": {
     "statuses": "Updates",
     "saved": "Saved",
+    "stickers": "Stickers",
     "more_options": "More options"
+  },
+  "stickers": {
+    "sort_label": "Sort by date",
+    "newest_first": "Newest first",
+    "oldest_first": "Oldest first",
+    "scanning": "Scanning stickers…",
+    "scanned_count": "Files checked: $count",
+    "audio_notice": "Animated WebP stickers play automatically. Sticker audio is not available yet because WhatsApp stores it separately.",
+    "empty_title": "No stickers found",
+    "empty_subtitle": "WhatsApp and WhatsApp Business WebP stickers will appear here. Check storage access and refresh the list.",
+    "load_error": "Stickers could not be loaded. Try refreshing the list."
   },
   "detail": {
     "download": "Download",
@@ -112,6 +124,8 @@
     "grant_permissions_body": "On first launch, the app will ask for storage access. Tap \"Grant Access\" to allow reading WhatsApp status files. Your files stay on your device.",
     "view_statuses_title": "View stories",
     "view_statuses_body": "Open WhatsApp and view some stories. Then come back to Statuses and they will appear automatically. Use the filter chips to show all, photos, or videos.",
+    "stickers_title": "Browse stickers",
+    "stickers_body": "The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.",
     "save_statuses_title": "Save stories",
     "save_statuses_body": "Tap a story to open it in full screen. Use the Download button or the menu to save it to your device.",
     "share_content_title": "Share content",

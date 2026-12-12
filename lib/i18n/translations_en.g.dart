@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$app$en app = Translations$app$en.internal(_root);
 	late final Translations$filter$en filter = Translations$filter$en.internal(_root);
 	late final Translations$nav$en nav = Translations$nav$en.internal(_root);
+	late final Translations$stickers$en stickers = Translations$stickers$en.internal(_root);
 	late final Translations$detail$en detail = Translations$detail$en.internal(_root);
 	late final Translations$saved$en saved = Translations$saved$en.internal(_root);
 	late final Translations$permission$en permission = Translations$permission$en.internal(_root);
@@ -96,8 +97,47 @@ class Translations$nav$en {
 	/// en: 'Saved'
 	String get saved => 'Saved';
 
+	/// en: 'Stickers'
+	String get stickers => 'Stickers';
+
 	/// en: 'More options'
 	String get more_options => 'More options';
+}
+
+// Path: stickers
+class Translations$stickers$en {
+	Translations$stickers$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Sort by date'
+	String get sort_label => 'Sort by date';
+
+	/// en: 'Newest first'
+	String get newest_first => 'Newest first';
+
+	/// en: 'Oldest first'
+	String get oldest_first => 'Oldest first';
+
+	/// en: 'Scanning stickers…'
+	String get scanning => 'Scanning stickers…';
+
+	/// en: 'Files checked: $count'
+	String scanned_count({required Object count}) => 'Files checked: ${count}';
+
+	/// en: 'Animated WebP stickers play automatically. Sticker audio is not available yet because WhatsApp stores it separately.'
+	String get audio_notice => 'Animated WebP stickers play automatically. Sticker audio is not available yet because WhatsApp stores it separately.';
+
+	/// en: 'No stickers found'
+	String get empty_title => 'No stickers found';
+
+	/// en: 'WhatsApp and WhatsApp Business WebP stickers will appear here. Check storage access and refresh the list.'
+	String get empty_subtitle => 'WhatsApp and WhatsApp Business WebP stickers will appear here. Check storage access and refresh the list.';
+
+	/// en: 'Stickers could not be loaded. Try refreshing the list.'
+	String get load_error => 'Stickers could not be loaded. Try refreshing the list.';
 }
 
 // Path: detail
@@ -423,6 +463,12 @@ class Translations$help$en {
 	/// en: 'Open WhatsApp and view some stories. Then come back to Statuses and they will appear automatically. Use the filter chips to show all, photos, or videos.'
 	String get view_statuses_body => 'Open WhatsApp and view some stories. Then come back to Statuses and they will appear automatically. Use the filter chips to show all, photos, or videos.';
 
+	/// en: 'Browse stickers'
+	String get stickers_title => 'Browse stickers';
+
+	/// en: 'The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.'
+	String get stickers_body => 'The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.';
+
 	/// en: 'Save stories'
 	String get save_statuses_title => 'Save stories';
 
@@ -561,7 +607,17 @@ extension on Translations {
 			'filter.videos' => 'Videos',
 			'nav.statuses' => 'Updates',
 			'nav.saved' => 'Saved',
+			'nav.stickers' => 'Stickers',
 			'nav.more_options' => 'More options',
+			'stickers.sort_label' => 'Sort by date',
+			'stickers.newest_first' => 'Newest first',
+			'stickers.oldest_first' => 'Oldest first',
+			'stickers.scanning' => 'Scanning stickers…',
+			'stickers.scanned_count' => ({required Object count}) => 'Files checked: ${count}',
+			'stickers.audio_notice' => 'Animated WebP stickers play automatically. Sticker audio is not available yet because WhatsApp stores it separately.',
+			'stickers.empty_title' => 'No stickers found',
+			'stickers.empty_subtitle' => 'WhatsApp and WhatsApp Business WebP stickers will appear here. Check storage access and refresh the list.',
+			'stickers.load_error' => 'Stickers could not be loaded. Try refreshing the list.',
 			'detail.download' => 'Download',
 			'detail.share' => 'Share',
 			'detail.info' => 'Info',
@@ -649,6 +705,8 @@ extension on Translations {
 			'help.grant_permissions_body' => 'On first launch, the app will ask for storage access. Tap "Grant Access" to allow reading WhatsApp status files. Your files stay on your device.',
 			'help.view_statuses_title' => 'View stories',
 			'help.view_statuses_body' => 'Open WhatsApp and view some stories. Then come back to Statuses and they will appear automatically. Use the filter chips to show all, photos, or videos.',
+			'help.stickers_title' => 'Browse stickers',
+			'help.stickers_body' => 'The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.',
 			'help.save_statuses_title' => 'Save stories',
 			'help.save_statuses_body' => 'Tap a story to open it in full screen. Use the Download button or the menu to save it to your device.',
 			'help.share_content_title' => 'Share content',

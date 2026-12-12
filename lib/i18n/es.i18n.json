@@ -10,7 +10,19 @@
   "nav": {
     "statuses": "Novedades",
     "saved": "Guardados",
+    "stickers": "Stickers",
     "more_options": "Más opciones"
+  },
+  "stickers": {
+    "sort_label": "Ordenar por fecha",
+    "newest_first": "Más recientes",
+    "oldest_first": "Más antiguos",
+    "scanning": "Buscando stickers…",
+    "scanned_count": "Archivos revisados: $count",
+    "audio_notice": "Las animaciones WebP se reproducen automáticamente. El audio de stickers aún no está disponible porque WhatsApp lo guarda por separado.",
+    "empty_title": "No se encontraron stickers",
+    "empty_subtitle": "Los stickers WebP de WhatsApp y WhatsApp Business aparecerán aquí. Verifica el acceso al almacenamiento y actualiza la lista.",
+    "load_error": "No se pudieron cargar los stickers. Intenta actualizar la lista."
   },
   "detail": {
     "download": "Descargar",
@@ -112,6 +124,8 @@
     "grant_permissions_body": "Al abrir la app por primera vez, se solicitar\u00e1 acceso al almacenamiento. Toca \"Conceder acceso\" para permitir la lectura de los estados de WhatsApp. Tus archivos permanecen en tu dispositivo.",
     "view_statuses_title": "Ver historias",
     "view_statuses_body": "Abre WhatsApp y visualiza algunas historias. Luego vuelve a Statuses y aparecer\u00e1n autom\u00e1ticamente. Usa los filtros para mostrar todo, fotos o videos.",
+    "stickers_title": "Explorar stickers",
+    "stickers_body": "En Stickers puedes consultar WebP est\u00e1ticos y animados de WhatsApp y WhatsApp Business, ordenarlos por fecha y actualizar la lista. El audio a\u00fan no est\u00e1 disponible porque WhatsApp lo guarda por separado y no se puede asociar de forma fiable desde estas carpetas.",
     "save_statuses_title": "Guardar historias",
     "save_statuses_body": "Toca una historia para abrirla en pantalla completa. Usa el bot\u00f3n de descarga o el men\u00fa para guardarla en tu dispositivo.",
     "share_content_title": "Compartir contenido",

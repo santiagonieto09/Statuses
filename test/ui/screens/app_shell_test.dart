@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
+import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
+import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/ui/screens/app_shell.dart';
 import '../../mocks.dart';
 
@@ -18,6 +20,10 @@ Widget createTestApp() {
         providers: [
           ChangeNotifierProvider(create: (_) => ThemeNotifier()),
           ChangeNotifierProvider(create: (_) => StatusNotifier(repo)),
+          ChangeNotifierProvider(
+            create: (_) =>
+                StickerNotifier(StickerRepository(stickerPaths: const [])),
+          ),
           ChangeNotifierProvider(create: (_) => DownloadNotifier()),
         ],
         child: const AppShell(),
@@ -36,15 +42,31 @@ void main() {
     await tester.pumpWidget(createTestApp());
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
   });
 
-  testWidgets('NavigationBar has stories and saved tabs', (tester) async {
+  testWidgets('NavigationBar has updates, saved, and stickers tabs',
+      (tester) async {
     final t = AppLocale.en.translations;
     await tester.pumpWidget(createTestApp());
 
     expect(find.text(t.nav.statuses), findsOneWidget);
     expect(find.text(t.nav.saved), findsOneWidget);
+    expect(find.text(t.nav.stickers), findsOneWidget);
+  });
+
+  testWidgets('Stickers tab is separate from the status filters',
+      (tester) async {
+    final t = AppLocale.en.translations;
+    await tester.pumpWidget(createTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(t.nav.stickers));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.stickers.empty_title), findsOneWidget);
+    expect(find.text(t.stickers.audio_notice), findsOneWidget);
+    expect(find.text(t.filter.all), findsNothing);
   });
 
   testWidgets('settings are available from the overflow menu', (tester) async {

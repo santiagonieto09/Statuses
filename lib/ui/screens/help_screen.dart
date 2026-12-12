@@ -34,6 +34,11 @@ class HelpScreen extends StatelessWidget {
               body: t.help.view_statuses_body,
             ),
             _HelpCard(
+              icon: Icons.sticky_note_2_outlined,
+              title: t.help.stickers_title,
+              body: t.help.stickers_body,
+            ),
+            _HelpCard(
               icon: Icons.download_rounded,
               title: t.help.save_statuses_title,
               body: t.help.save_statuses_body,

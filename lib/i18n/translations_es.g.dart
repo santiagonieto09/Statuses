@@ -42,6 +42,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$app$es app = _Translations$app$es._(_root);
 	@override late final _Translations$filter$es filter = _Translations$filter$es._(_root);
 	@override late final _Translations$nav$es nav = _Translations$nav$es._(_root);
+	@override late final _Translations$stickers$es stickers = _Translations$stickers$es._(_root);
 	@override late final _Translations$detail$es detail = _Translations$detail$es._(_root);
 	@override late final _Translations$saved$es saved = _Translations$saved$es._(_root);
 	@override late final _Translations$permission$es permission = _Translations$permission$es._(_root);
@@ -82,7 +83,26 @@ class _Translations$nav$es extends Translations$nav$en {
 	// Translations
 	@override String get statuses => 'Novedades';
 	@override String get saved => 'Guardados';
+	@override String get stickers => 'Stickers';
 	@override String get more_options => 'Más opciones';
+}
+
+// Path: stickers
+class _Translations$stickers$es extends Translations$stickers$en {
+	_Translations$stickers$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get sort_label => 'Ordenar por fecha';
+	@override String get newest_first => 'Más recientes';
+	@override String get oldest_first => 'Más antiguos';
+	@override String get scanning => 'Buscando stickers…';
+	@override String scanned_count({required Object count}) => 'Archivos revisados: ${count}';
+	@override String get audio_notice => 'Las animaciones WebP se reproducen automáticamente. El audio de stickers aún no está disponible porque WhatsApp lo guarda por separado.';
+	@override String get empty_title => 'No se encontraron stickers';
+	@override String get empty_subtitle => 'Los stickers WebP de WhatsApp y WhatsApp Business aparecerán aquí. Verifica el acceso al almacenamiento y actualiza la lista.';
+	@override String get load_error => 'No se pudieron cargar los stickers. Intenta actualizar la lista.';
 }
 
 // Path: detail
@@ -233,6 +253,8 @@ class _Translations$help$es extends Translations$help$en {
 	@override String get grant_permissions_body => 'Al abrir la app por primera vez, se solicitará acceso al almacenamiento. Toca "Conceder acceso" para permitir la lectura de los estados de WhatsApp. Tus archivos permanecen en tu dispositivo.';
 	@override String get view_statuses_title => 'Ver historias';
 	@override String get view_statuses_body => 'Abre WhatsApp y visualiza algunas historias. Luego vuelve a Statuses y aparecerán automáticamente. Usa los filtros para mostrar todo, fotos o videos.';
+	@override String get stickers_title => 'Explorar stickers';
+	@override String get stickers_body => 'En Stickers puedes consultar WebP estáticos y animados de WhatsApp y WhatsApp Business, ordenarlos por fecha y actualizar la lista. El audio aún no está disponible porque WhatsApp lo guarda por separado y no se puede asociar de forma fiable desde estas carpetas.';
 	@override String get save_statuses_title => 'Guardar historias';
 	@override String get save_statuses_body => 'Toca una historia para abrirla en pantalla completa. Usa el botón de descarga o el menú para guardarla en tu dispositivo.';
 	@override String get share_content_title => 'Compartir contenido';
@@ -290,7 +312,17 @@ extension on TranslationsEs {
 			'filter.videos' => 'Videos',
 			'nav.statuses' => 'Novedades',
 			'nav.saved' => 'Guardados',
+			'nav.stickers' => 'Stickers',
 			'nav.more_options' => 'Más opciones',
+			'stickers.sort_label' => 'Ordenar por fecha',
+			'stickers.newest_first' => 'Más recientes',
+			'stickers.oldest_first' => 'Más antiguos',
+			'stickers.scanning' => 'Buscando stickers…',
+			'stickers.scanned_count' => ({required Object count}) => 'Archivos revisados: ${count}',
+			'stickers.audio_notice' => 'Las animaciones WebP se reproducen automáticamente. El audio de stickers aún no está disponible porque WhatsApp lo guarda por separado.',
+			'stickers.empty_title' => 'No se encontraron stickers',
+			'stickers.empty_subtitle' => 'Los stickers WebP de WhatsApp y WhatsApp Business aparecerán aquí. Verifica el acceso al almacenamiento y actualiza la lista.',
+			'stickers.load_error' => 'No se pudieron cargar los stickers. Intenta actualizar la lista.',
 			'detail.download' => 'Descargar',
 			'detail.share' => 'Compartir',
 			'detail.info' => 'Información',
@@ -378,6 +410,8 @@ extension on TranslationsEs {
 			'help.grant_permissions_body' => 'Al abrir la app por primera vez, se solicitará acceso al almacenamiento. Toca "Conceder acceso" para permitir la lectura de los estados de WhatsApp. Tus archivos permanecen en tu dispositivo.',
 			'help.view_statuses_title' => 'Ver historias',
 			'help.view_statuses_body' => 'Abre WhatsApp y visualiza algunas historias. Luego vuelve a Statuses y aparecerán automáticamente. Usa los filtros para mostrar todo, fotos o videos.',
+			'help.stickers_title' => 'Explorar stickers',
+			'help.stickers_body' => 'En Stickers puedes consultar WebP estáticos y animados de WhatsApp y WhatsApp Business, ordenarlos por fecha y actualizar la lista. El audio aún no está disponible porque WhatsApp lo guarda por separado y no se puede asociar de forma fiable desde estas carpetas.',
 			'help.save_statuses_title' => 'Guardar historias',
 			'help.save_statuses_body' => 'Toca una historia para abrirla en pantalla completa. Usa el botón de descarga o el menú para guardarla en tu dispositivo.',
 			'help.share_content_title' => 'Compartir contenido',

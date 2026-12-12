@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
+import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/ui/screens/saved_statuses_screen.dart';
 import 'package:statuses/ui/screens/status_grid_screen.dart';
 import 'package:statuses/ui/screens/status_list_screen.dart';
+import 'package:statuses/ui/screens/sticker_screen.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/filter_chips.dart';
 import 'package:statuses/i18n/translations.g.dart';
@@ -80,6 +82,7 @@ class _AppShellState extends State<AppShell> {
       context.read<StatusNotifier>().loadStatuses().catchError((Object error) {
         debugPrint('Failed to load statuses: $error');
       });
+      context.read<StickerNotifier>().loadStickers();
     });
   }
 
@@ -127,18 +130,21 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: RepaintBoundary(
-            child: const FilterChips(),
-          ),
-        ),
+        bottom: _currentIndex == 2
+            ? null
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(48),
+                child: RepaintBoundary(
+                  child: const FilterChips(),
+                ),
+              ),
       ),
       body: IndexedStack(
         index: _currentIndex,
         children: const [
           _StatusView(),
           SavedStatusesScreen(),
+          StickerScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -170,6 +176,11 @@ class _AppShellState extends State<AppShell> {
               child: const Icon(Icons.download_rounded),
             ),
             label: t.nav.saved,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.sticky_note_2_outlined),
+            selectedIcon: const Icon(Icons.sticky_note_2),
+            label: t.nav.stickers,
           ),
         ],
       ),

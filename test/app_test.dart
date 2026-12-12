@@ -4,12 +4,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/app.dart';
+import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/data/services/permission_service.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/locale_notifier.dart';
 import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
+import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 import 'package:statuses/ui/screens/app_shell.dart';
 import 'package:statuses/ui/screens/help_screen.dart';
@@ -31,6 +33,9 @@ class _AppHarness {
   final ThemeNotifier themeNotifier;
   final LocaleNotifier localeNotifier;
   final StatusNotifier statusNotifier;
+  late final StickerNotifier stickerNotifier = StickerNotifier(
+    StickerRepository(stickerPaths: const []),
+  );
   late final DownloadNotifier downloadNotifier =
       DownloadNotifier(service: FakeDownloadService());
   late final NotificationNotifier notificationNotifier = NotificationNotifier(
@@ -44,6 +49,7 @@ class _AppHarness {
         ChangeNotifierProvider<ThemeNotifier>.value(value: themeNotifier),
         ChangeNotifierProvider<LocaleNotifier>.value(value: localeNotifier),
         ChangeNotifierProvider<StatusNotifier>.value(value: statusNotifier),
+        ChangeNotifierProvider<StickerNotifier>.value(value: stickerNotifier),
         ChangeNotifierProvider<DownloadNotifier>.value(value: downloadNotifier),
         ChangeNotifierProvider<NotificationNotifier>.value(
           value: notificationNotifier,
@@ -61,6 +67,7 @@ class _AppHarness {
     downloadNotifier.dispose();
     notificationNotifier.dispose();
     statusNotifier.dispose();
+    stickerNotifier.dispose();
     localeNotifier.dispose();
   }
 }

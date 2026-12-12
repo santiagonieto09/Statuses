@@ -1,0 +1,199 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:crypto/crypto.dart';
+import 'package:statuses/constants/app_constants.dart';
+import 'package:statuses/data/models/sticker_file.dart';
+
+typedef StickerScanProgress = void Function(
+  List<StickerFile> updates,
+  int scannedFiles,
+);
+
+class StickerRepository {
+  static const _progressBatchSize = 100;
+
+  final List<String> _stickerPaths;
+
+  StickerRepository({List<String>? stickerPaths})
+      : _stickerPaths = stickerPaths ?? AppConstants.whatsappStickerPaths;
+
+  Future<List<StickerFile>> loadStickers({
+    StickerScanProgress? onProgress,
+  }) async {
+    if (_stickerPaths.isEmpty) return const [];
+
+    final results = ReceivePort();
+    final errors = ReceivePort();
+    final result = Completer<List<StickerFile>>();
+    Isolate? worker;
+
+    final resultSubscription = results.listen((message) {
+      if (message is! Map) {
+        if (!result.isCompleted) {
+          result.completeError(StateError('Invalid sticker scan response.'));
+        }
+        return;
+      }
+
+      switch (message['type']) {
+        case 'progress':
+          try {
+            onProgress?.call(
+              List<StickerFile>.from(message['updates'] as List),
+              message['scannedFiles'] as int,
+            );
+          } catch (error, stackTrace) {
+            if (!result.isCompleted) {
+              result.completeError(error, stackTrace);
+            }
+            worker?.kill(priority: Isolate.immediate);
+          }
+        case 'done':
+          if (!result.isCompleted) {
+            result
+                .complete(List<StickerFile>.from(message['stickers'] as List));
+          }
+        case 'error':
+          if (!result.isCompleted) {
+            result.completeError(
+              StateError('${message['message']}\n${message['stackTrace']}'),
+            );
+          }
+      }
+    });
+    final errorSubscription = errors.listen((message) {
+      if (result.isCompleted) return;
+      final details =
+          message is List && message.isNotEmpty ? message.first : message;
+      result.completeError(StateError('Sticker scan isolate failed: $details'));
+    });
+
+    try {
+      worker = await Isolate.spawn<List<Object?>>(
+        _scanStickersInIsolate,
+        [List<String>.of(_stickerPaths), results.sendPort],
+        onError: errors.sendPort,
+      );
+      return await result.future;
+    } finally {
+      worker?.kill(priority: Isolate.immediate);
+      await resultSubscription.cancel();
+      await errorSubscription.cancel();
+      results.close();
+      errors.close();
+    }
+  }
+}
+
+void _scanStickersInIsolate(List<Object?> arguments) {
+  final paths = arguments[0] as List<String>;
+  final sendPort = arguments[1] as SendPort;
+  final stickersByHash = <String, StickerFile>{};
+  final updates = <StickerFile>[];
+  var scannedFiles = 0;
+
+  try {
+    for (final path in paths) {
+      final directory = Directory(path);
+      if (!directory.existsSync()) continue;
+
+      for (final entity in directory.listSync(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is! File) continue;
+        scannedFiles++;
+
+        if (entity.path.toLowerCase().endsWith('.webp')) {
+          final bytes = entity.readAsBytesSync();
+          if (_isWebp(bytes)) {
+            final stat = entity.statSync();
+            final hash = sha256.convert(bytes).toString();
+            final sticker = StickerFile(
+              filePath: entity.path,
+              fileName: entity.uri.pathSegments.last,
+              fileSize: stat.size,
+              lastModified: stat.modified,
+              isAnimated: _isAnimatedWebp(bytes),
+              contentHash: hash,
+            );
+            final existing = stickersByHash[hash];
+            if (existing == null ||
+                sticker.lastModified.isAfter(existing.lastModified)) {
+              stickersByHash[hash] = sticker;
+              updates.add(sticker);
+            }
+          }
+        }
+
+        if (scannedFiles % StickerRepository._progressBatchSize == 0) {
+          _sendProgress(sendPort, updates, scannedFiles);
+          updates.clear();
+        }
+      }
+    }
+
+    if (updates.isNotEmpty ||
+        scannedFiles % StickerRepository._progressBatchSize != 0) {
+      _sendProgress(sendPort, updates, scannedFiles);
+    }
+    final stickers = stickersByHash.values.toList()
+      ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
+    sendPort.send({'type': 'done', 'stickers': stickers});
+  } catch (error, stackTrace) {
+    sendPort.send({
+      'type': 'error',
+      'message': error.toString(),
+      'stackTrace': stackTrace.toString(),
+    });
+  }
+}
+
+void _sendProgress(
+  SendPort sendPort,
+  List<StickerFile> updates,
+  int scannedFiles,
+) {
+  sendPort.send({
+    'type': 'progress',
+    'updates': List<StickerFile>.of(updates),
+    'scannedFiles': scannedFiles,
+  });
+}
+
+bool _isWebp(List<int> bytes) =>
+    bytes.length >= 12 &&
+    ascii.decode(bytes.sublist(0, 4), allowInvalid: true) == 'RIFF' &&
+    ascii.decode(bytes.sublist(8, 12), allowInvalid: true) == 'WEBP';
+
+bool _isAnimatedWebp(List<int> bytes) {
+  if (!_isWebp(bytes)) return false;
+
+  var offset = 12;
+  var hasAnimationFlag = false;
+  var hasAnimationMetadata = false;
+  var hasAnimationFrame = false;
+  while (offset + 8 <= bytes.length) {
+    final chunkType =
+        ascii.decode(bytes.sublist(offset, offset + 4), allowInvalid: true);
+    final chunkSize = bytes[offset + 4] |
+        (bytes[offset + 5] << 8) |
+        (bytes[offset + 6] << 16) |
+        (bytes[offset + 7] << 24);
+    final nextOffset = offset + 8 + chunkSize + (chunkSize.isOdd ? 1 : 0);
+    if (nextOffset > bytes.length) return false;
+    if (chunkType == 'VP8X' && chunkSize > 0) {
+      hasAnimationFlag = (bytes[offset + 8] & 0x02) != 0;
+    } else if (chunkType == 'ANIM') {
+      hasAnimationMetadata = true;
+    } else if (chunkType == 'ANMF') {
+      hasAnimationFrame = true;
+    }
+    offset = nextOffset;
+  }
+
+  return hasAnimationFlag && hasAnimationMetadata && hasAnimationFrame;
+}

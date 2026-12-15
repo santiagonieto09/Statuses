@@ -14,7 +14,7 @@
 
 </div>
 
-**Statuses** es una aplicación para Android desarrollada con Flutter. Permite explorar y guardar en el dispositivo estados multimedia y stickers que WhatsApp y WhatsApp Business ya almacenan localmente.
+**Statuses** es una aplicación para Android desarrollada con Flutter. Permite explorar y guardar en el dispositivo estados multimedia y stickers que WhatsApp y WhatsApp Business ya almacenan localmente. [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/santiagonieto09/Statuses)
 
 ## Funcionalidades
 

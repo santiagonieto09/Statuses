@@ -16,7 +16,7 @@ void main() {
 
   setUp(() {
     tempDir = Directory.systemTemp.createTempSync('download_service_');
-    service = DownloadService(publicBasePath: tempDir.path);
+    service = DownloadService(storageBasePath: tempDir.path);
   });
 
   tearDown(() {
@@ -44,13 +44,13 @@ void main() {
       expect(first, second);
     });
 
-    test('usa almacenamiento de documentos fuera de Android', () async {
+    test('usa el almacenamiento privado de la app por defecto', () async {
       if (Platform.isAndroid) return;
       const channel = MethodChannel('plugins.flutter.io/path_provider');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'getApplicationDocumentsDirectory');
+        expect(call.method, 'getApplicationSupportDirectory');
         return tempDir.path;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -127,6 +127,13 @@ void main() {
   });
 
   group('downloadStatusSync', () {
+    test('requiere una ruta privada configurada explícitamente', () {
+      expect(
+        () => DownloadService().getSavedStatusesSync(),
+        throwsStateError,
+      );
+    });
+
     test('copia el archivo de forma síncrona', () {
       final source = writeFile('src/sync.jpg', [4, 5]);
 

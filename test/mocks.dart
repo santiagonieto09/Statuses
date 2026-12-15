@@ -49,7 +49,7 @@ class FakeStatusRepository extends StatusRepository {
 }
 
 class FakeDownloadService extends DownloadService {
-  FakeDownloadService({super.publicBasePath});
+  FakeDownloadService({super.storageBasePath});
 
   final List<StatusFile> saved = [];
   final List<StatusFile> downloads = [];

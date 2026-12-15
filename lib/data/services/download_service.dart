@@ -1,7 +1,4 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:statuses/constants/app_constants.dart';
@@ -9,67 +6,18 @@ import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 class DownloadService {
-  /// Permite fijar la carpeta pública base (útil en tests, donde
-  /// `getExternalStorageDirectory` no está disponible fuera de Android).
-  DownloadService({String? publicBasePath}) : _publicBasePath = publicBasePath;
+  DownloadService({String? storageBasePath})
+      : _storageBasePath = storageBasePath;
 
-  static const String _defaultPublicPath = '/storage/emulated/0/Pictures';
-
-  final String? _publicBasePath;
+  final String? _storageBasePath;
   final Map<String, String> _hashCache = {};
 
   Future<String> getDownloadDirectory() async {
-    if (_publicBasePath != null) {
-      return _ensureSavedDirectory(_publicBasePath);
-    }
-
-    if (!Platform.isAndroid) {
-      final documentsDirectory = await getApplicationDocumentsDirectory();
-      return _ensureSavedDirectory(documentsDirectory.path);
-    }
-
-    final externalDirectory = await _getExternalStorageDirectorySafely();
-    if (externalDirectory == null) {
-      debugPrint(
-        'DownloadService: Android external storage unavailable; '
-        'using application documents storage.',
-      );
-      final documentsDirectory = await getApplicationDocumentsDirectory();
-      return _ensureSavedDirectory(documentsDirectory.path);
-    }
-
-    try {
-      return await _ensureSavedDirectory(_derivedPublicPath(externalDirectory));
-    } on FileSystemException catch (error) {
-      debugPrint(
-        'DownloadService: public Pictures directory unavailable; '
-        'using app-specific external storage: $error',
-      );
-      return _ensureSavedDirectory(externalDirectory.path);
-    }
-  }
-
-  Future<Directory?> _getExternalStorageDirectorySafely() async {
-    try {
-      return await getExternalStorageDirectory();
-    } on PlatformException catch (error) {
-      debugPrint(
-        'DownloadService: cannot access Android external storage: $error',
-      );
-      return null;
-    } on MissingPluginException catch (error) {
-      debugPrint(
-        'DownloadService: external storage plugin unavailable: $error',
-      );
-      return null;
-    }
-  }
-
-  String _derivedPublicPath(Directory extDir) {
-    final segments = p.split(p.normalize(extDir.path));
-    final androidIndex = segments.lastIndexOf('Android');
-    if (androidIndex <= 0) return extDir.path;
-    return p.joinAll([...segments.take(androidIndex), 'Pictures']);
+    final storageBasePath = _storageBasePath;
+    final baseDirectory = storageBasePath == null
+        ? await getApplicationSupportDirectory()
+        : Directory(storageBasePath);
+    return _ensureSavedDirectory(baseDirectory.path);
   }
 
   Future<String> _ensureSavedDirectory(String basePath) async {
@@ -111,7 +59,7 @@ class DownloadService {
   }
 
   String downloadStatusSync(StatusFile status) {
-    final basePath = _publicBasePath ?? _defaultPublicPath;
+    final basePath = _requireConfiguredSyncBasePath();
     final destDir = '$basePath/${AppConstants.savedDirName}';
     final dir = Directory(destDir);
     if (!dir.existsSync()) dir.createSync(recursive: true);
@@ -126,7 +74,7 @@ class DownloadService {
   }
 
   List<StatusFile> getSavedStatusesSync() {
-    final basePath = _publicBasePath ?? _defaultPublicPath;
+    final basePath = _requireConfiguredSyncBasePath();
     final destDir = '$basePath/${AppConstants.savedDirName}';
     final dir = Directory(destDir);
     if (!dir.existsSync()) return [];
@@ -154,6 +102,16 @@ class DownloadService {
 
     files.sort((a, b) => b.lastModified.compareTo(a.lastModified));
     return files;
+  }
+
+  String _requireConfiguredSyncBasePath() {
+    final basePath = _storageBasePath;
+    if (basePath == null) {
+      throw StateError(
+        'Synchronous download operations require an explicit storageBasePath.',
+      );
+    }
+    return basePath;
   }
 
   static const int _maxHashCacheSize = 500;

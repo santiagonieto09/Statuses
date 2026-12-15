@@ -157,53 +157,87 @@ class _StickerScanResponseHandler {
 void _scanStickersInIsolate(List<Object?> arguments) {
   final paths = arguments[0] as List<String>;
   final sendPort = arguments[1] as SendPort;
-  final stickersByHash = <String, StickerFile>{};
-  final stickersByPath = <String, StickerFile>{};
-  final updates = <StickerFile>[];
-  var scannedFiles = 0;
+  final scan = _StickerScanAccumulator(sendPort);
 
   try {
     for (final path in paths) {
-      final directory = Directory(path);
-      if (!directory.existsSync()) continue;
-
-      for (final entity in directory.listSync(
-        recursive: true,
-        followLinks: false,
-      )) {
-        if (entity is! File) continue;
-        scannedFiles++;
-
-        if (entity.path.toLowerCase().endsWith('.webp')) {
-          final bytes = entity.readAsBytesSync();
-          if (_isWebp(bytes)) {
-            final stat = entity.statSync();
-            final hash = sha256.convert(bytes).toString();
-            final sticker = StickerFile(
-              filePath: entity.path,
-              fileName: entity.uri.pathSegments.last,
-              fileSize: stat.size,
-              lastModified: stat.modified,
-              isAnimated: _isAnimatedWebp(bytes),
-              contentHash: hash,
-            );
-            stickersByPath[sticker.filePath] = sticker;
-            final existing = stickersByHash[hash];
-            if (existing == null ||
-                sticker.lastModified.isAfter(existing.lastModified)) {
-              stickersByHash[hash] = sticker;
-              updates.add(sticker);
-            }
-          }
-        }
-
-        if (scannedFiles % StickerRepository._progressBatchSize == 0) {
-          _sendProgress(sendPort, updates, scannedFiles);
-          updates.clear();
-        }
-      }
+      _scanStickerDirectory(path, scan);
     }
+    scan.finish();
+  } catch (error, stackTrace) {
+    sendPort.send({
+      'type': 'error',
+      'message': error.toString(),
+      'stackTrace': stackTrace.toString(),
+    });
+  }
+}
 
+void _scanStickerDirectory(String path, _StickerScanAccumulator scan) {
+  final directory = Directory(path);
+  if (!directory.existsSync()) return;
+
+  for (final entity in directory.listSync(
+    recursive: true,
+    followLinks: false,
+  )) {
+    scan.processEntity(entity);
+  }
+}
+
+class _StickerScanAccumulator {
+  _StickerScanAccumulator(this.sendPort);
+
+  final SendPort sendPort;
+  final stickersByHash = <String, StickerFile>{};
+  final stickersByPath = <String, StickerFile>{};
+  final updates = <StickerFile>[];
+  int scannedFiles = 0;
+
+  void processEntity(FileSystemEntity entity) {
+    if (entity is! File) return;
+    scannedFiles++;
+    if (entity.path.toLowerCase().endsWith('.webp')) {
+      _processWebpFile(entity);
+    }
+    _sendProgressIfBatchComplete();
+  }
+
+  void _processWebpFile(File file) {
+    final bytes = file.readAsBytesSync();
+    if (!_isWebp(bytes)) return;
+
+    final stat = file.statSync();
+    final hash = sha256.convert(bytes).toString();
+    _recordSticker(
+      StickerFile(
+        filePath: file.path,
+        fileName: file.uri.pathSegments.last,
+        fileSize: stat.size,
+        lastModified: stat.modified,
+        isAnimated: _isAnimatedWebp(bytes),
+        contentHash: hash,
+      ),
+    );
+  }
+
+  void _recordSticker(StickerFile sticker) {
+    stickersByPath[sticker.filePath] = sticker;
+    final existing = stickersByHash[sticker.contentHash];
+    if (existing == null ||
+        sticker.lastModified.isAfter(existing.lastModified)) {
+      stickersByHash[sticker.contentHash] = sticker;
+      updates.add(sticker);
+    }
+  }
+
+  void _sendProgressIfBatchComplete() {
+    if (scannedFiles % StickerRepository._progressBatchSize != 0) return;
+    _sendProgress(sendPort, updates, scannedFiles);
+    updates.clear();
+  }
+
+  void finish() {
     if (updates.isNotEmpty ||
         scannedFiles % StickerRepository._progressBatchSize != 0) {
       _sendProgress(sendPort, updates, scannedFiles);
@@ -214,12 +248,6 @@ void _scanStickersInIsolate(List<Object?> arguments) {
       'type': 'done',
       'stickers': stickers,
       'files': stickersByPath.values.toList(),
-    });
-  } catch (error, stackTrace) {
-    sendPort.send({
-      'type': 'error',
-      'message': error.toString(),
-      'stackTrace': stackTrace.toString(),
     });
   }
 }

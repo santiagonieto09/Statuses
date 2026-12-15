@@ -3,25 +3,31 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
+import 'package:statuses/data/services/metadata_index_cache.dart';
 import 'package:statuses/data/services/sticker_watcher_service.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
 
 void main() {
   late Directory root;
+  late MetadataIndexCache indexCache;
 
   setUp(() {
     root = Directory.systemTemp.createTempSync('sticker_notifier_');
+    final cacheRoot = Directory('${root.path}_cache');
+    indexCache = MetadataIndexCache(directoryProvider: () async => cacheRoot);
   });
 
   tearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
+    final cacheRoot = Directory('${root.path}_cache');
+    if (cacheRoot.existsSync()) cacheRoot.deleteSync(recursive: true);
   });
 
   test('sorts by modification date in both directions', () async {
     _writeSticker(root, 'older.webp', DateTime(2023));
     _writeSticker(root, 'newer.webp', DateTime(2025));
     final notifier = StickerNotifier(
-      StickerRepository(stickerPaths: [root.path]),
+      StickerRepository(stickerPaths: [root.path], indexCache: indexCache),
       enableWatching: false,
     );
     addTearDown(notifier.dispose);
@@ -44,7 +50,7 @@ void main() {
     _writeSticker(root, 'first.webp', DateTime(2024));
     final watcher = _FakeStickerWatcher();
     final notifier = StickerNotifier(
-      StickerRepository(stickerPaths: [root.path]),
+      StickerRepository(stickerPaths: [root.path], indexCache: indexCache),
       watcher: watcher,
       enableWatching: true,
     );

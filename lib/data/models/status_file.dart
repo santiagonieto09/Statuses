@@ -17,10 +17,56 @@ class StatusFile {
     required this.mediaType,
   });
 
-  String get fileNameWithoutExtension =>
-      fileName.endsWith(extension)
-          ? fileName.substring(0, fileName.length - extension.length)
-          : fileName;
+  Map<String, Object?> toCacheJson() => {
+        'filePath': filePath,
+        'fileName': fileName,
+        'extension': extension,
+        'fileSize': fileSize,
+        'lastModified': lastModified.millisecondsSinceEpoch,
+        'mediaType': mediaType.name,
+      };
+
+  factory StatusFile.fromCacheJson(Map<String, dynamic> json) {
+    final filePath = json['filePath'];
+    final fileName = json['fileName'];
+    final extension = json['extension'];
+    final fileSize = json['fileSize'];
+    final lastModified = json['lastModified'];
+    final mediaTypeName = json['mediaType'];
+
+    if (filePath is! String ||
+        fileName is! String ||
+        extension is! String ||
+        fileSize is! int ||
+        lastModified is! int ||
+        mediaTypeName is! String) {
+      throw const FormatException('Invalid status metadata cache entry.');
+    }
+
+    MediaType? mediaType;
+    for (final candidate in MediaType.values) {
+      if (candidate.name == mediaTypeName) {
+        mediaType = candidate;
+        break;
+      }
+    }
+    if (mediaType == null) {
+      throw const FormatException('Unknown media type in status cache.');
+    }
+
+    return StatusFile(
+      filePath: filePath,
+      fileName: fileName,
+      extension: extension,
+      fileSize: fileSize,
+      lastModified: DateTime.fromMillisecondsSinceEpoch(lastModified),
+      mediaType: mediaType,
+    );
+  }
+
+  String get fileNameWithoutExtension => fileName.endsWith(extension)
+      ? fileName.substring(0, fileName.length - extension.length)
+      : fileName;
 
   @override
   bool operator ==(Object other) =>

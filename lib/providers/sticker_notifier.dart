@@ -74,8 +74,12 @@ class StickerNotifier extends ChangeNotifier {
 
     try {
       final nextStickers = await _repository.loadStickers(
-        onProgress: (updates, scannedFiles) =>
-            _handleScanProgress(updates, scannedFiles, showLoading),
+        onCached: _applyCachedStickers,
+        onProgress: (updates, scannedFiles) => _handleScanProgress(
+          updates,
+          scannedFiles,
+          showLoading && !_hasLoadedStickers,
+        ),
       );
       shouldNotify = _applyScanResult(nextStickers) || shouldNotify;
     } catch (error, stackTrace) {
@@ -108,6 +112,15 @@ class StickerNotifier extends ChangeNotifier {
     if (!_isDisposed && (stickersChanged || (showLoading && progressChanged))) {
       notifyListeners();
     }
+  }
+
+  void _applyCachedStickers(List<StickerFile> cachedStickers) {
+    if (_isDisposed || cachedStickers.isEmpty) return;
+    _stickers = List.of(cachedStickers);
+    _sortStickers();
+    _hasLoadedStickers = true;
+    _errorMessage = null;
+    notifyListeners();
   }
 
   bool _applyScanResult(List<StickerFile> nextStickers) {

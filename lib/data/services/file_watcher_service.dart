@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:statuses/constants/app_constants.dart';
+import 'package:statuses/data/models/status_file.dart';
+import 'package:statuses/utils/file_utils.dart';
 
 class FileWatcherService {
   Timer? _pollTimer;
@@ -14,6 +16,19 @@ class FileWatcherService {
 
   FileWatcherService();
 
+  void setInitialSnapshot(Iterable<StatusFile> statuses) {
+    final snapshots = statuses
+        .map(
+          (status) => _FileSnapshot(
+            path: status.filePath,
+            lastModified: status.lastModified,
+          ),
+        )
+        .toList()
+      ..sort(_compareSnapshots);
+    _lastSnapshot = snapshots.map(_snapshotKey).toList();
+  }
+
   void start() {
     if (Platform.environment['FLUTTER_TEST'] == 'true') return;
     _tryStartNativeWatcher();
@@ -25,18 +40,21 @@ class FileWatcherService {
       final dir = Directory(path);
       if (!dir.existsSync()) continue;
       try {
-        final sub = dir.watch(
-          events: FileSystemEvent.create |
-              FileSystemEvent.modify |
-              FileSystemEvent.delete,
-        ).listen(
-          (_) => _onNativeEvent(),
-          onError: (Object e) =>
-              debugPrint('FileWatcher: native watcher error en $path: $e'),
-        );
+        final sub = dir
+            .watch(
+              events: FileSystemEvent.create |
+                  FileSystemEvent.modify |
+                  FileSystemEvent.delete,
+            )
+            .listen(
+              (_) => _onNativeEvent(),
+              onError: (Object e) =>
+                  debugPrint('FileWatcher: native watcher error en $path: $e'),
+            );
         _watchSubs.add(sub);
       } catch (e) {
-        debugPrint('FileWatcher: no se pudo iniciar watcher nativo en $path: $e');
+        debugPrint(
+            'FileWatcher: no se pudo iniciar watcher nativo en $path: $e');
       }
     }
   }
@@ -70,7 +88,8 @@ class FileWatcherService {
   }
 
   Future<List<String>?> _quickCheck() async {
-    final currentFiles = <_FileSnapshot>{};
+    final currentFiles = <_FileSnapshot>[];
+    final seenNames = <String>{};
 
     for (final path in AppConstants.whatsappStatusPaths) {
       final dir = Directory(path);
@@ -78,22 +97,28 @@ class FileWatcherService {
 
       await for (final entity in dir.list()) {
         if (entity is! File) continue;
+        final name = entity.uri.pathSegments.last;
+        if (!seenNames.add(name.toLowerCase())) continue;
+        final extension = name.contains('.') ? '.${name.split('.').last}' : '';
+        final mediaType = FileUtils.detectMediaType(extension);
+        if (mediaType != MediaType.image && mediaType != MediaType.video) {
+          continue;
+        }
         try {
-          currentFiles.add(_FileSnapshot(
-            path: entity.path,
-            lastModified: await entity.lastModified(),
-          ));
+          currentFiles.add(
+            _FileSnapshot(
+              path: entity.path,
+              lastModified: await entity.lastModified(),
+            ),
+          );
         } catch (e) {
           debugPrint('FileWatcher: error al leer ${entity.path}: $e');
         }
       }
     }
 
-    final sorted = currentFiles.toList()
-      ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
-    final currentList = sorted
-        .map((e) => '${e.path}|${e.lastModified.millisecondsSinceEpoch}')
-        .toList();
+    currentFiles.sort(_compareSnapshots);
+    final currentList = currentFiles.map(_snapshotKey).toList();
 
     if (_hasChanged(currentList)) return currentList;
     return null;
@@ -117,6 +142,16 @@ class FileWatcherService {
     }
     return false;
   }
+
+  int _compareSnapshots(_FileSnapshot first, _FileSnapshot second) {
+    final modifiedOrder = second.lastModified.compareTo(first.lastModified);
+    return modifiedOrder != 0
+        ? modifiedOrder
+        : first.path.compareTo(second.path);
+  }
+
+  String _snapshotKey(_FileSnapshot snapshot) =>
+      '${snapshot.path}|${snapshot.lastModified.millisecondsSinceEpoch}';
 
   void dispose() {
     stop();

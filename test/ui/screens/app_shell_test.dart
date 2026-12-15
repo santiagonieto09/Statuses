@@ -118,6 +118,7 @@ class _CountingStickerRepository extends StickerRepository {
   @override
   Future<List<StickerFile>> loadStickers({
     StickerScanProgress? onProgress,
+    void Function(List<StickerFile>)? onCached,
   }) async {
     loadCount++;
     return const [];

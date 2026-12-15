@@ -21,6 +21,7 @@ class StatusNotifier extends ChangeNotifier {
   FilterMode _filterMode = FilterMode.all;
   bool _isLoading = false;
   bool _hasLoadedStatuses = false;
+  bool _isDisposed = false;
   String? _errorMessage;
   bool _needsSafFallback = false;
 
@@ -36,9 +37,13 @@ class StatusNotifier extends ChangeNotifier {
         case FilterMode.all:
           return _statuses;
         case FilterMode.photo:
-          return _statuses.where((s) => s.mediaType == MediaType.image).toList();
+          return _statuses
+              .where((s) => s.mediaType == MediaType.image)
+              .toList();
         case FilterMode.video:
-          return _statuses.where((s) => s.mediaType == MediaType.video).toList();
+          return _statuses
+              .where((s) => s.mediaType == MediaType.video)
+              .toList();
       }
     }();
     sw.stop();
@@ -57,7 +62,8 @@ class StatusNotifier extends ChangeNotifier {
   StatusNotifier(this._repository) {
     final sw = Stopwatch()..start();
     _watcher = FileWatcherService();
-    debugPrint('[PERF] StatusNotifier constructor + FileWatcherService: ${sw.elapsedMilliseconds}ms');
+    debugPrint(
+        '[PERF] StatusNotifier constructor + FileWatcherService: ${sw.elapsedMilliseconds}ms');
   }
 
   Future<void> loadStatuses() async {
@@ -71,14 +77,19 @@ class StatusNotifier extends ChangeNotifier {
     final notifySw1 = Stopwatch()..start();
     notifyListeners();
     notifySw1.stop();
-    debugPrint('[PERF] notifyListeners (isLoading=true): ${notifySw1.elapsedMicroseconds}us');
+    debugPrint(
+        '[PERF] notifyListeners (isLoading=true): ${notifySw1.elapsedMicroseconds}us');
 
     try {
       final loadSw = Stopwatch()..start();
-      final allStatuses = await _repository.loadStatuses();
+      final allStatuses = await _repository.loadStatuses(
+        onCached: _showCachedStatuses,
+      );
       final loadTime = loadSw.elapsedMilliseconds;
-      final videoCount = allStatuses.where((s) => s.mediaType == MediaType.video).length;
-      final imageCount = allStatuses.where((s) => s.mediaType == MediaType.image).length;
+      final videoCount =
+          allStatuses.where((s) => s.mediaType == MediaType.video).length;
+      final imageCount =
+          allStatuses.where((s) => s.mediaType == MediaType.image).length;
       debugPrint(
         '[PERF] StatusNotifier.loadStatuses repository: ${loadTime}ms, '
         '${allStatuses.length} archivos '
@@ -92,18 +103,18 @@ class StatusNotifier extends ChangeNotifier {
       debugPrint('[PERF] needsSafFallback: ${safSw.elapsedMilliseconds}ms');
 
       _isLoading = false;
-      _statuses = allStatuses.length > 20
-          ? allStatuses.take(20).toList()
-          : allStatuses;
+      _statuses =
+          allStatuses.length > 20 ? allStatuses.take(20).toList() : allStatuses;
       _hasLoadedStatuses = allStatuses.length <= 20;
 
       final notifySw2 = Stopwatch()..start();
       notifyListeners();
       notifySw2.stop();
-      debugPrint('[PERF] notifyListeners (isLoading=false, ${_statuses.length} items): ${notifySw2.elapsedMicroseconds}us');
+      debugPrint(
+          '[PERF] notifyListeners (isLoading=false, ${_statuses.length} items): ${notifySw2.elapsedMicroseconds}us');
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _startFileWatcher();
+        _startFileWatcher(allStatuses);
 
         if (allStatuses.length > 20) {
           final batchSw = Stopwatch()..start();
@@ -112,8 +123,10 @@ class StatusNotifier extends ChangeNotifier {
           final notifySw3 = Stopwatch()..start();
           notifyListeners();
           notifySw3.stop();
-          debugPrint('[PERF] notifyListeners (batch 2, ${_statuses.length} items): ${notifySw3.elapsedMicroseconds}us');
-          debugPrint('[PERF] batch 2 setStatuses + notify: ${batchSw.elapsedMilliseconds}ms');
+          debugPrint(
+              '[PERF] notifyListeners (batch 2, ${_statuses.length} items): ${notifySw3.elapsedMicroseconds}us');
+          debugPrint(
+              '[PERF] batch 2 setStatuses + notify: ${batchSw.elapsedMilliseconds}ms');
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _precacheThumbnails();
           });
@@ -132,14 +145,15 @@ class StatusNotifier extends ChangeNotifier {
     task.finish();
   }
 
-  void _startFileWatcher() {
+  void _startFileWatcher(List<StatusFile> initialStatuses) {
     final watcherSw = Stopwatch()..start();
     _subscription?.cancel();
     _watcher.stop();
+    _watcher.setInitialSnapshot(initialStatuses);
     _watcher.start();
     _subscription = _watcher.changes.listen((_) async {
       try {
-        _statuses = await _repository.loadStatuses();
+        _statuses = await _repository.loadStatuses(forceRefresh: true);
         notifyListeners();
       } catch (e) {
         _errorMessage = 'Watcher error: $e';
@@ -147,7 +161,8 @@ class StatusNotifier extends ChangeNotifier {
       }
     });
     watcherSw.stop();
-    debugPrint('[PERF] FileWatcher deferred start: ${watcherSw.elapsedMilliseconds}ms');
+    debugPrint(
+        '[PERF] FileWatcher deferred start: ${watcherSw.elapsedMilliseconds}ms');
   }
 
   Future<bool> grantSafPermission() async {
@@ -179,16 +194,18 @@ class StatusNotifier extends ChangeNotifier {
   Future<void> refresh() async {
     final sw = Stopwatch()..start();
     try {
-      _statuses = await _repository.loadStatuses();
+      _statuses = await _repository.loadStatuses(forceRefresh: true);
       _hasLoadedStatuses = true;
       _needsSafFallback =
           _statuses.isEmpty && await _repository.needsSafFallback();
       final notifySw = Stopwatch()..start();
       notifyListeners();
       notifySw.stop();
-      debugPrint('[PERF] refresh notifyListeners: ${notifySw.elapsedMicroseconds}us');
+      debugPrint(
+          '[PERF] refresh notifyListeners: ${notifySw.elapsedMicroseconds}us');
       final elapsed = sw.elapsedMilliseconds;
-      debugPrint('[PERF] StatusNotifier.refresh: ${elapsed}ms, ${_statuses.length} items');
+      debugPrint(
+          '[PERF] StatusNotifier.refresh: ${elapsed}ms, ${_statuses.length} items');
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _precacheThumbnails();
       });
@@ -196,6 +213,18 @@ class StatusNotifier extends ChangeNotifier {
       _errorMessage = 'Refresh failed: $e';
       notifyListeners();
     }
+  }
+
+  void _showCachedStatuses(List<StatusFile> cachedStatuses) {
+    if (_isDisposed || cachedStatuses.isEmpty) return;
+    _statuses = cachedStatuses.length > 20
+        ? cachedStatuses.take(20).toList()
+        : cachedStatuses;
+    _hasLoadedStatuses = cachedStatuses.length <= 20;
+    _isLoading = false;
+    _errorMessage = null;
+    _needsSafFallback = false;
+    notifyListeners();
   }
 
   void _precacheThumbnails() {
@@ -217,6 +246,7 @@ class StatusNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _subscription?.cancel();
     _watcher.dispose();
     super.dispose();

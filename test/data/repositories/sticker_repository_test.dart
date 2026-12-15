@@ -4,16 +4,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
+import 'package:statuses/data/services/metadata_index_cache.dart';
 
 void main() {
   late Directory root;
   late Directory whatsapp;
   late Directory business;
+  late MetadataIndexCache indexCache;
 
   setUp(() {
     root = Directory.systemTemp.createTempSync('sticker_repo_');
     whatsapp = Directory('${root.path}/whatsapp')..createSync();
     business = Directory('${root.path}/business')..createSync();
+    indexCache = MetadataIndexCache(
+      directoryProvider: () async => Directory('${root.path}/cache'),
+    );
   });
 
   tearDown(() {
@@ -46,6 +51,7 @@ void main() {
 
     final stickers = await StickerRepository(
       stickerPaths: [whatsapp.path, business.path],
+      indexCache: indexCache,
     ).loadStickers();
 
     expect(stickers.map((sticker) => sticker.fileName),
@@ -67,6 +73,7 @@ void main() {
         _write(business, 'newer.webp', duplicate, DateTime(2025));
     final repository = StickerRepository(
       stickerPaths: [whatsapp.path, business.path],
+      indexCache: indexCache,
     );
 
     expect(
@@ -82,6 +89,54 @@ void main() {
     stickers = await repository.updateFiles([added.path]);
     expect(stickers, hasLength(2));
     expect(stickers.first.filePath, endsWith('added.webp'));
+  });
+
+  test('reutiliza índice persistido y reconcilia cambios de carpeta', () async {
+    _write(
+      whatsapp,
+      'original.webp',
+      _webp([
+        _chunk('VP8 ', [1, 2, 3, 4])
+      ]),
+      DateTime(2023),
+    );
+    final sourcePaths = [whatsapp.path];
+    final initial = await StickerRepository(
+      stickerPaths: sourcePaths,
+      indexCache: indexCache,
+    ).loadStickers();
+    expect(initial, hasLength(1));
+
+    final repository = StickerRepository(
+      stickerPaths: sourcePaths,
+      indexCache: indexCache,
+    );
+    var progressCalls = 0;
+    final cached = await repository.loadStickers(
+      onProgress: (_, __) => progressCalls++,
+    );
+    expect(cached.single.filePath, endsWith('original.webp'));
+    expect(progressCalls, 0);
+
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    _write(
+      whatsapp,
+      'new.webp',
+      _webp([
+        _chunk('VP8 ', [5, 6, 7, 8])
+      ]),
+      DateTime(2024),
+    );
+
+    var cachedCount = 0;
+    final reconciled = await repository.loadStickers(
+      onCached: (stickers) => cachedCount = stickers.length,
+      onProgress: (_, __) => progressCalls++,
+    );
+
+    expect(cachedCount, 1);
+    expect(reconciled, hasLength(2));
+    expect(progressCalls, greaterThan(0));
   });
 
   test('stress scans 6000 unique stickers and reports progress incrementally',
@@ -105,6 +160,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
     final stickers = await StickerRepository(
       stickerPaths: [whatsapp.path],
+      indexCache: indexCache,
     ).loadStickers(
       onProgress: (updates, scannedFiles) {
         progressUpdates++;

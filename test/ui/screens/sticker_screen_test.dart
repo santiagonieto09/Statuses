@@ -104,6 +104,7 @@ class _ProgressStickerRepository extends StickerRepository {
   @override
   Future<List<StickerFile>> loadStickers({
     StickerScanProgress? onProgress,
+    void Function(List<StickerFile>)? onCached,
   }) {
     onProgress?.call([sticker], 100);
     return _completion.future;
@@ -120,6 +121,7 @@ class _StaticStickerRepository extends StickerRepository {
   @override
   Future<List<StickerFile>> loadStickers({
     StickerScanProgress? onProgress,
+    void Function(List<StickerFile>)? onCached,
   }) async =>
       stickers;
 }

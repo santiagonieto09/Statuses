@@ -27,7 +27,13 @@ class FakeStatusRepository extends StatusRepository {
   }
 
   @override
-  Future<List<StatusFile>> loadStatuses() async {
+  Future<List<StatusFile>?> loadCachedStatuses() async => null;
+
+  @override
+  Future<List<StatusFile>> loadStatuses({
+    bool forceRefresh = false,
+    CachedStatusCallback? onCached,
+  }) async {
     loadCalls++;
     if (loadError != null) throw loadError!;
     return _statuses;

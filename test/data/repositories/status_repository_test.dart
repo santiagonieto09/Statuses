@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/data/repositories/status_repository.dart';
+import 'package:statuses/data/services/metadata_index_cache.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 import '../../mocks.dart';
@@ -17,12 +19,16 @@ void main() {
   late Directory root;
   late Directory firstDir;
   late Directory secondDir;
+  late MetadataIndexCache indexCache;
 
   setUp(() {
     messenger.setMockMethodCallHandler(safChannel, (call) async => null);
     root = Directory.systemTemp.createTempSync('status_repo_');
     firstDir = Directory('${root.path}/first')..createSync();
     secondDir = Directory('${root.path}/second')..createSync();
+    indexCache = MetadataIndexCache(
+      directoryProvider: () async => Directory('${root.path}/cache'),
+    );
   });
 
   tearDown(() {
@@ -47,6 +53,7 @@ void main() {
 
       final repo = StatusRepository(
         statusPaths: [firstDir.path, secondDir.path],
+        indexCache: indexCache,
       );
 
       final result = await repo.loadStatuses();
@@ -60,7 +67,10 @@ void main() {
 
     test('devuelve la caché durante el TTL', () async {
       writeFile(firstDir, 'foto.jpg');
-      final repo = StatusRepository(statusPaths: [firstDir.path]);
+      final repo = StatusRepository(
+        statusPaths: [firstDir.path],
+        indexCache: indexCache,
+      );
 
       final first = await repo.loadStatuses();
       writeFile(firstDir, 'nueva.jpg');
@@ -69,8 +79,34 @@ void main() {
       expect(second.length, first.length);
     });
 
+    test('reconcilia un índice persistido cuando cambia la carpeta', () async {
+      writeFile(firstDir, 'existente.jpg', modified: DateTime(2020));
+      await StatusRepository(
+        statusPaths: [firstDir.path],
+        indexCache: indexCache,
+      ).loadStatuses();
+
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      writeFile(firstDir, 'nuevo.jpg', modified: DateTime(2021));
+
+      List<StatusFile>? cached;
+      final statuses = await StatusRepository(
+        statusPaths: [firstDir.path],
+        indexCache: indexCache,
+      ).loadStatuses(onCached: (files) => cached = files);
+
+      expect(cached?.map((status) => status.fileName), ['existente.jpg']);
+      expect(
+        statuses.map((status) => status.fileName).toSet(),
+        {'existente.jpg', 'nuevo.jpg'},
+      );
+    });
+
     test('sin directorios ni SAF devuelve lista vacía', () async {
-      final repo = StatusRepository(statusPaths: ['${root.path}/nope']);
+      final repo = StatusRepository(
+        statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
+      );
       expect(await repo.loadStatuses(), isEmpty);
     });
 
@@ -81,6 +117,7 @@ void main() {
       final repo = StatusRepository(
         safService: saf,
         statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
       );
 
       final result = await repo.loadStatuses();
@@ -93,6 +130,7 @@ void main() {
       final repo = StatusRepository(
         safService: saf,
         statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
       );
 
       expect(await repo.loadStatuses(), isEmpty);
@@ -101,7 +139,10 @@ void main() {
 
   group('hasStatusDirectory', () {
     test('true si hay un directorio', () async {
-      final repo = StatusRepository(statusPaths: [firstDir.path]);
+      final repo = StatusRepository(
+        statusPaths: [firstDir.path],
+        indexCache: indexCache,
+      );
       expect(await repo.hasStatusDirectory(), isTrue);
     });
 
@@ -110,24 +151,34 @@ void main() {
       final repo = StatusRepository(
         safService: saf,
         statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
       );
       expect(await repo.hasStatusDirectory(), isTrue);
     });
 
     test('false sin directorios ni SAF', () async {
-      final repo = StatusRepository(statusPaths: ['${root.path}/nope']);
+      final repo = StatusRepository(
+        statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
+      );
       expect(await repo.hasStatusDirectory(), isFalse);
     });
   });
 
   group('needsSafFallback', () {
     test('false si hay directorio', () async {
-      final repo = StatusRepository(statusPaths: [firstDir.path]);
+      final repo = StatusRepository(
+        statusPaths: [firstDir.path],
+        indexCache: indexCache,
+      );
       expect(await repo.needsSafFallback(), isFalse);
     });
 
     test('true sin directorios ni SAF', () async {
-      final repo = StatusRepository(statusPaths: ['${root.path}/nope']);
+      final repo = StatusRepository(
+        statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
+      );
       expect(await repo.needsSafFallback(), isTrue);
     });
 
@@ -136,27 +187,30 @@ void main() {
       final repo = StatusRepository(
         safService: saf,
         statusPaths: ['${root.path}/nope'],
+        indexCache: indexCache,
       );
       expect(await repo.needsSafFallback(), isFalse);
     });
   });
 
   test('requestSafPermission delega en el servicio', () async {
-    final saf = FakeSafService()
-      ..requestedUri = Uri.parse('content://nuevo');
+    final saf = FakeSafService()..requestedUri = Uri.parse('content://nuevo');
     final repo = StatusRepository(
       safService: saf,
       statusPaths: ['${root.path}/nope'],
+      indexCache: indexCache,
     );
 
-    expect((await repo.requestSafPermission()).toString(),
-        'content://nuevo');
+    expect((await repo.requestSafPermission()).toString(), 'content://nuevo');
   });
 
   test('copyToDirectory copia el archivo', () async {
     final source = writeFile(firstDir, 'origen.jpg');
     final dest = Directory('${root.path}/dest')..createSync();
-    final repo = StatusRepository(statusPaths: [firstDir.path]);
+    final repo = StatusRepository(
+      statusPaths: [firstDir.path],
+      indexCache: indexCache,
+    );
 
     await repo.copyToDirectory(
       createTestStatus(filePath: source.path, fileName: 'origen.jpg'),

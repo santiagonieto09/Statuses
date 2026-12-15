@@ -61,8 +61,8 @@ class DocumentsScreen extends StatelessWidget {
             child: documents.isEmpty
                 ? _buildEmpty(context, translations, filter)
                 : viewMode == ViewMode.grid
-                    ? _buildGrid(context, documents)
-                    : _buildList(context, documents),
+                    ? _buildGrid(context, documents, translations)
+                    : _buildList(context, documents, translations),
           ),
         ),
       ],
@@ -123,7 +123,11 @@ class DocumentsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildGrid(BuildContext context, List<DocumentEntry> documents) {
+  Widget _buildGrid(
+    BuildContext context,
+    List<DocumentEntry> documents,
+    Translations translations,
+  ) {
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -135,13 +139,18 @@ class DocumentsScreen extends StatelessWidget {
       itemCount: documents.length,
       itemBuilder: (context, index) => _DocumentCard(
         entry: documents[index],
+        translations: translations,
         onOpen: () => _openDocument(context, documents, index),
         onAction: (action) => _handleAction(context, documents[index], action),
       ),
     );
   }
 
-  Widget _buildList(BuildContext context, List<DocumentEntry> documents) {
+  Widget _buildList(
+    BuildContext context,
+    List<DocumentEntry> documents,
+    Translations translations,
+  ) {
     return ListView.separated(
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemCount: documents.length,
@@ -153,15 +162,16 @@ class DocumentsScreen extends StatelessWidget {
           title: Text(entry.fileName,
               maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(
-            '${_categoryLabel(Translations.of(context), entry.category)}'
+            '${_categoryLabel(translations, entry.category)}'
             ' · ${FileUtils.formatFileSize(entry.fileSize)}'
-            ' · ${DateFormat.yMd().format(entry.lastModified)}',
+            ' · ${_formatDate(entry.lastModified)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           onTap: () => _openDocument(context, documents, index),
           trailing: _DocumentMenu(
             entry: entry,
+            translations: translations,
             onSelected: (action) => _handleAction(context, entry, action),
           ),
         );
@@ -344,7 +354,7 @@ class DocumentsScreen extends StatelessWidget {
               ),
               _InfoRow(
                 label: translations.detail.date,
-                value: DateFormat.yMd().add_jm().format(entry.lastModified),
+                value: _formatDateTime(entry.lastModified),
               ),
               _InfoRow(
                   label: translations.documents.location,
@@ -410,17 +420,18 @@ class DocumentsScreen extends StatelessWidget {
 class _DocumentCard extends StatelessWidget {
   const _DocumentCard({
     required this.entry,
+    required this.translations,
     required this.onOpen,
     required this.onAction,
   });
 
   final DocumentEntry entry;
+  final Translations translations;
   final VoidCallback onOpen;
   final ValueChanged<_DocumentAction> onAction;
 
   @override
   Widget build(BuildContext context) {
-    final translations = Translations.of(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -433,7 +444,11 @@ class _DocumentCard extends StatelessWidget {
               Row(
                 children: [
                   const Spacer(),
-                  _DocumentMenu(entry: entry, onSelected: onAction),
+                  _DocumentMenu(
+                    entry: entry,
+                    translations: translations,
+                    onSelected: onAction,
+                  ),
                 ],
               ),
               Expanded(
@@ -485,14 +500,18 @@ class _DocumentIcon extends StatelessWidget {
 }
 
 class _DocumentMenu extends StatelessWidget {
-  const _DocumentMenu({required this.entry, required this.onSelected});
+  const _DocumentMenu({
+    required this.entry,
+    required this.translations,
+    required this.onSelected,
+  });
 
   final DocumentEntry entry;
+  final Translations translations;
   final ValueChanged<_DocumentAction> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final translations = Translations.of(context);
     return PopupMenuButton<_DocumentAction>(
       tooltip: translations.documents.file_actions,
       icon: const Icon(Icons.more_vert, size: 20),
@@ -544,6 +563,25 @@ class _InfoRow extends StatelessWidget {
 }
 
 enum _DocumentAction { open, share, info, delete }
+
+final Map<String?, DateFormat> _dateFormatCache = {};
+final Map<String?, DateFormat> _dateTimeFormatCache = {};
+
+String _formatDate(DateTime date) {
+  final format = _dateFormatCache.putIfAbsent(
+    Intl.defaultLocale,
+    () => DateFormat.yMd(),
+  );
+  return format.format(date);
+}
+
+String _formatDateTime(DateTime date) {
+  final format = _dateTimeFormatCache.putIfAbsent(
+    Intl.defaultLocale,
+    () => DateFormat.yMd().add_jm(),
+  );
+  return format.format(date);
+}
 
 String _categoryLabel(Translations translations, DocumentCategory category) {
   return switch (category) {

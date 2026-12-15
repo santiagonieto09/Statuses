@@ -11,16 +11,17 @@ class MetadataIndexCache {
   }) : _directoryProvider = directoryProvider ?? getApplicationSupportDirectory;
 
   static const _directoryName = 'metadata_indexes';
+  static final _validName = RegExp(r'^[a-z0-9_-]+$');
   final Future<Directory> Function() _directoryProvider;
 
   Future<Map<String, dynamic>?> read(String name) async {
     try {
       final file = await _cacheFile(name);
-      if (!await file.exists()) return null;
-
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is Map<String, dynamic>) return decoded;
       debugPrint('[CACHE] Ignoring invalid metadata index: ${file.path}');
+    } on PathNotFoundException {
+      return null;
     } on FormatException catch (error) {
       debugPrint('[CACHE] Invalid metadata index "$name": $error');
     } on FileSystemException catch (error) {
@@ -56,7 +57,7 @@ class MetadataIndexCache {
   }
 
   Future<File> _cacheFile(String name) async {
-    if (!RegExp(r'^[a-z0-9_-]+$').hasMatch(name)) {
+    if (!_validName.hasMatch(name)) {
       throw ArgumentError.value(name, 'name', 'Invalid cache index name.');
     }
     final supportDirectory = await _directoryProvider();

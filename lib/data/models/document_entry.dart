@@ -14,6 +14,10 @@ enum DocumentCategory {
 }
 
 class DocumentEntry {
+  static final Map<String, DocumentCategory> _categoriesByName = {
+    for (final category in DocumentCategory.values) category.name: category,
+  };
+
   const DocumentEntry({
     required this.filePath,
     required this.fileName,
@@ -61,7 +65,7 @@ class DocumentEntry {
       throw const FormatException('Invalid document metadata cache entry.');
     }
 
-    final category = _enumValue(DocumentCategory.values, categoryName);
+    final category = _categoriesByName[categoryName];
     if (category == null) {
       throw const FormatException('Unknown document metadata cache value.');
     }
@@ -92,11 +96,4 @@ class DocumentEntry {
       mediaType: mediaType,
     );
   }
-}
-
-T? _enumValue<T extends Enum>(List<T> values, String name) {
-  for (final value in values) {
-    if (value.name == name) return value;
-  }
-  return null;
 }

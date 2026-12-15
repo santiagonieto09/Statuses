@@ -20,19 +20,37 @@ class DocumentRepository {
   final MetadataIndexCache _indexCache;
   Map<String, DocumentEntry> _entries = {};
   Map<String, int> _directoryModifiedAt = {};
+  List<DocumentEntry>? _sortedEntriesCache;
   bool _cacheLoaded = false;
   bool _hasCachedIndex = false;
 
+  /// Carga el índice de documentos.
+  ///
+  /// Las comprobaciones automáticas usan los snapshots de los directorios
+  /// para detectar altas, bajas y renombrados sin hacer stat de cada archivo.
+  /// `forceRefresh` fuerza un escaneo completo que reconcilia tamaño y fecha.
   Future<List<DocumentEntry>> loadDocuments({
     bool forceRefresh = false,
     void Function(List<DocumentEntry>)? onCached,
   }) async {
-    final cached = await loadCachedDocuments();
-    if (cached != null) onCached?.call(cached);
-    if (!forceRefresh && cached != null && await _indexIsCurrent()) {
-      return cached;
+    if (_documentPaths.isEmpty) {
+      _entries = {};
+      _directoryModifiedAt = {};
+      _sortedEntriesCache = null;
+      _cacheLoaded = true;
+      _hasCachedIndex = true;
+      return const [];
     }
 
+    final cached = await loadCachedDocuments();
+    if (cached != null) onCached?.call(cached);
+    if (!forceRefresh && cached != null && await _directoriesAreCurrent()) {
+      return cached;
+    }
+    return _scanAndStore();
+  }
+
+  Future<List<DocumentEntry>> _scanAndStore() async {
     final paths = List<String>.of(_documentPaths);
     final cachedEntries = List<DocumentEntry>.of(_entries.values);
     final result = await Isolate.run(
@@ -42,6 +60,7 @@ class DocumentRepository {
       for (final entry in result.entries) _pathKey(entry.filePath): entry,
     };
     _directoryModifiedAt = result.directoryModifiedAt;
+    _sortedEntriesCache = null;
     await _writeCache();
     return _sortedEntries();
   }
@@ -87,12 +106,15 @@ class DocumentRepository {
 
       _entries = entries;
       _directoryModifiedAt = directories;
+      _sortedEntriesCache = null;
       _hasCachedIndex = true;
       return _sortedEntries();
     } on FormatException catch (error) {
       debugPrint('[CACHE] Invalid document index: $error');
       _entries = {};
       _directoryModifiedAt = {};
+      _sortedEntriesCache = null;
+      _hasCachedIndex = false;
       return null;
     }
   }
@@ -101,6 +123,7 @@ class DocumentRepository {
     final file = File(entry.filePath);
     if (await file.exists()) await file.delete();
     _entries.remove(_pathKey(entry.filePath));
+    _sortedEntriesCache = null;
     await _refreshDirectorySnapshots(entry.filePath);
     await _writeCache();
   }
@@ -115,12 +138,27 @@ class DocumentRepository {
     return true;
   }
 
-  Future<bool> _indexIsCurrent() async {
-    final paths = List<String>.of(_documentPaths);
-    final entries = List<DocumentEntry>.of(_entries.values);
-    final directorySnapshots = Map<String, int>.of(_directoryModifiedAt);
-    return Isolate.run(
-        () => _isDocumentIndexCurrent(paths, entries, directorySnapshots));
+  Future<bool> _directoriesAreCurrent() async {
+    final directoryKeys = _directoryModifiedAt.keys.map(_pathKey).toSet();
+    for (final sourcePath in _documentPaths) {
+      if (await Directory(sourcePath).exists() !=
+          directoryKeys.contains(_pathKey(sourcePath))) {
+        return false;
+      }
+    }
+
+    for (final entry in _directoryModifiedAt.entries) {
+      try {
+        final stat = await Directory(entry.key).stat();
+        if (stat.type != FileSystemEntityType.directory ||
+            stat.modified.millisecondsSinceEpoch != entry.value) {
+          return false;
+        }
+      } on FileSystemException {
+        return false;
+      }
+    }
+    return true;
   }
 
   Future<void> _refreshDirectorySnapshots(String filePath) async {
@@ -169,8 +207,15 @@ class DocumentRepository {
     });
   }
 
-  List<DocumentEntry> _sortedEntries() => _entries.values.toList()
-    ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
+  List<DocumentEntry> _sortedEntries() {
+    final cached = _sortedEntriesCache;
+    if (cached != null) return cached;
+    final sorted = _entries.values.toList()
+      ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
+    final entries = List<DocumentEntry>.unmodifiable(sorted);
+    _sortedEntriesCache = entries;
+    return entries;
+  }
 }
 
 class _DocumentScanResult {
@@ -180,10 +225,10 @@ class _DocumentScanResult {
   final Map<String, int> directoryModifiedAt;
 }
 
-Future<_DocumentScanResult> _scanDocumentPaths(
+_DocumentScanResult _scanDocumentPaths(
   List<String> paths,
   List<DocumentEntry> cachedEntries,
-) async {
+) {
   final cachedByPath = {
     for (final entry in cachedEntries) _pathKey(entry.filePath): entry,
   };
@@ -195,7 +240,7 @@ Future<_DocumentScanResult> _scanDocumentPaths(
     if (!directory.existsSync()) continue;
     _recordDirectory(directory, directories);
     try {
-      await for (final entity in directory.list(
+      for (final entity in directory.listSync(
         recursive: true,
         followLinks: false,
       )) {
@@ -214,7 +259,7 @@ Future<_DocumentScanResult> _scanDocumentPaths(
                   cached.fileSize == stat.size &&
                   cached.lastModified.isAtSameMomentAs(stat.modified)
               ? cached
-              : DocumentClassifier.inspectFile(entity);
+              : DocumentClassifier.inspectFile(entity, stat: stat);
           entries[key] = entry;
         } on FileSystemException catch (error) {
           debugPrint('[DOCUMENTS] Could not inspect ${entity.path}: $error');
@@ -226,46 +271,6 @@ Future<_DocumentScanResult> _scanDocumentPaths(
   }
 
   return _DocumentScanResult(entries.values.toList(), directories);
-}
-
-bool _isDocumentIndexCurrent(
-  List<String> sourcePaths,
-  List<DocumentEntry> entries,
-  Map<String, int> directoryModifiedAt,
-) {
-  final directoryKeys = directoryModifiedAt.keys.map(_pathKey).toSet();
-  for (final sourcePath in sourcePaths) {
-    if (Directory(sourcePath).existsSync() !=
-        directoryKeys.contains(_pathKey(sourcePath))) {
-      return false;
-    }
-  }
-
-  for (final entry in directoryModifiedAt.entries) {
-    try {
-      final stat = Directory(entry.key).statSync();
-      if (stat.type != FileSystemEntityType.directory ||
-          stat.modified.millisecondsSinceEpoch != entry.value) {
-        return false;
-      }
-    } on FileSystemException {
-      return false;
-    }
-  }
-
-  for (final entry in entries) {
-    try {
-      final stat = File(entry.filePath).statSync();
-      if (stat.type != FileSystemEntityType.file ||
-          stat.size != entry.fileSize ||
-          !stat.modified.isAtSameMomentAs(entry.lastModified)) {
-        return false;
-      }
-    } on FileSystemException {
-      return false;
-    }
-  }
-  return true;
 }
 
 void _recordDirectory(Directory directory, Map<String, int> snapshots) {

@@ -33,4 +33,8 @@ void main() {
 
     expect(await cache.read('statuses'), isNull);
   });
+
+  test('returns null when the index does not exist', () async {
+    expect(await cache.read('documents'), isNull);
+  });
 }

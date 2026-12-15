@@ -1,10 +1,45 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:statuses/data/models/document_entry.dart';
 
 class DocumentClassifier {
   DocumentClassifier._();
+
+  static const _headerSize = 64;
+  static const _pdfSignature = [0x25, 0x50, 0x44, 0x46, 0x2d];
+  static const _pngSignature = [
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
+  ];
+  static const _jpgSignature = [0xff, 0xd8, 0xff];
+  static const _gifSignature = [0x47, 0x49, 0x46, 0x38];
+  static const _bmpSignature = [0x42, 0x4d];
+  static const _riffSignature = [0x52, 0x49, 0x46, 0x46];
+  static const _id3Signature = [0x49, 0x44, 0x33];
+  static const _oggSignature = [0x4f, 0x67, 0x67, 0x53];
+  static const _flacSignature = [0x66, 0x4c, 0x61, 0x43];
+  static const _mkvSignature = [0x1a, 0x45, 0xdf, 0xa3];
+  static const _zipSignature = [0x50, 0x4b, 0x03, 0x04];
+  static const _zipEmptySignature = [0x50, 0x4b, 0x05, 0x06];
+  static const _zipSpannedSignature = [0x50, 0x4b, 0x07, 0x08];
+  static const _compoundSignature = [
+    0xd0,
+    0xcf,
+    0x11,
+    0xe0,
+    0xa1,
+    0xb1,
+    0x1a,
+    0xe1,
+  ];
+  static const _rarSignature = [0x52, 0x61, 0x72, 0x21];
+  static const _sevenZipSignature = [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c];
 
   static const _textExtensions = {
     '.doc',
@@ -71,25 +106,25 @@ class DocumentClassifier {
     '.zst',
   };
 
-  static DocumentEntry inspectFile(File file) {
-    final stat = file.statSync();
+  static DocumentEntry inspectFile(File file, {FileStat? stat}) {
+    final fileStat = stat ?? file.statSync();
     final name = file.uri.pathSegments.last;
     final extension = _extensionOf(name);
-    final header = _readHeader(file);
+    final header = fileStat.size == 0 ? const <int>[] : _readHeader(file);
     final category = _classify(extension, header);
     return DocumentEntry(
       filePath: file.path,
       fileName: name,
       extension: extension,
-      fileSize: stat.size,
-      lastModified: stat.modified,
+      fileSize: fileStat.size,
+      lastModified: fileStat.modified,
       category: category,
       mimeType: _mimeType(extension, category),
     );
   }
 
   static DocumentCategory _classify(String extension, List<int> header) {
-    if (_startsWith(header, [0x25, 0x50, 0x44, 0x46, 0x2d])) {
+    if (_startsWith(header, _pdfSignature)) {
       return DocumentCategory.pdf;
     }
     if (_isImage(header)) return DocumentCategory.image;
@@ -98,13 +133,13 @@ class DocumentClassifier {
     if (_isZip(header)) {
       return _officeCategory(extension) ?? DocumentCategory.archive;
     }
-    if (_isCompoundFile(header)) {
+    if (_startsWith(header, _compoundSignature)) {
       return _officeCategory(extension) ?? DocumentCategory.other;
     }
-    if (_startsWith(header, [0x52, 0x61, 0x72, 0x21])) {
+    if (_startsWith(header, _rarSignature)) {
       return DocumentCategory.archive;
     }
-    if (_startsWith(header, [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c])) {
+    if (_startsWith(header, _sevenZipSignature)) {
       return DocumentCategory.archive;
     }
     return _categoryForExtension(extension);
@@ -188,53 +223,37 @@ class DocumentClassifier {
   }
 
   static bool _isImage(List<int> bytes) =>
-      _startsWith(bytes, [0xff, 0xd8, 0xff]) ||
-      _startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) ||
-      _startsWith(bytes, [0x47, 0x49, 0x46, 0x38]) ||
-      (_startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) &&
-          bytes.length >= 12 &&
-          ascii.decode(bytes.sublist(8, 12), allowInvalid: true) == 'WEBP') ||
-      (_startsWith(bytes, [0x42, 0x4d]));
+      _startsWith(bytes, _jpgSignature) ||
+      _startsWith(bytes, _pngSignature) ||
+      _startsWith(bytes, _gifSignature) ||
+      (_startsWith(bytes, _riffSignature) && _matchesAscii(bytes, 8, 'WEBP')) ||
+      _startsWith(bytes, _bmpSignature);
 
   static bool _isAudio(List<int> bytes) =>
-      _startsWith(bytes, [0x49, 0x44, 0x33]) ||
-      _startsWith(bytes, [0x4f, 0x67, 0x67, 0x53]) ||
-      _startsWith(bytes, [0x66, 0x4c, 0x61, 0x43]) ||
-      (_startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) &&
-          bytes.length >= 12 &&
-          ascii.decode(bytes.sublist(8, 12), allowInvalid: true) == 'WAVE');
+      _startsWith(bytes, _id3Signature) ||
+      _startsWith(bytes, _oggSignature) ||
+      _startsWith(bytes, _flacSignature) ||
+      (_startsWith(bytes, _riffSignature) && _matchesAscii(bytes, 8, 'WAVE'));
 
   static bool _isVideo(List<int> bytes, String extension) {
     if (extension == '.mkv' || extension == '.webm') {
-      return _startsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3]);
+      return _startsWith(bytes, _mkvSignature);
     }
-    if (bytes.length >= 12 &&
-        ascii.decode(bytes.sublist(4, 8), allowInvalid: true) == 'ftyp') {
+    if (bytes.length >= 12 && _matchesAscii(bytes, 4, 'ftyp')) {
       return !_audioExtensions.contains(extension);
     }
     return false;
   }
 
   static bool _isZip(List<int> bytes) =>
-      _startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]) ||
-      _startsWith(bytes, [0x50, 0x4b, 0x05, 0x06]) ||
-      _startsWith(bytes, [0x50, 0x4b, 0x07, 0x08]);
-
-  static bool _isCompoundFile(List<int> bytes) => _startsWith(bytes, [
-        0xd0,
-        0xcf,
-        0x11,
-        0xe0,
-        0xa1,
-        0xb1,
-        0x1a,
-        0xe1,
-      ]);
+      _startsWith(bytes, _zipSignature) ||
+      _startsWith(bytes, _zipEmptySignature) ||
+      _startsWith(bytes, _zipSpannedSignature);
 
   static List<int> _readHeader(File file) {
     final handle = file.openSync(mode: FileMode.read);
     try {
-      return handle.readSync(4096);
+      return handle.readSync(_headerSize);
     } finally {
       handle.closeSync();
     }
@@ -244,6 +263,14 @@ class DocumentClassifier {
     if (bytes.length < signature.length) return false;
     for (var index = 0; index < signature.length; index++) {
       if (bytes[index] != signature[index]) return false;
+    }
+    return true;
+  }
+
+  static bool _matchesAscii(List<int> bytes, int offset, String text) {
+    if (bytes.length < offset + text.length) return false;
+    for (var index = 0; index < text.length; index++) {
+      if (bytes[offset + index] != text.codeUnitAt(index)) return false;
     }
     return true;
   }

@@ -13,7 +13,9 @@ class DocumentNotifier extends ChangeNotifier {
 
   final DocumentRepository _repository;
   final bool _enableWatching;
-  List<DocumentEntry> _documents = [];
+  List<DocumentEntry> _documents = const [];
+  List<DocumentEntry> _filteredDocuments = const [];
+  final Map<DocumentCategory, List<DocumentEntry>> _filteredCache = {};
   DocumentCategory? _filter;
   bool _isLoading = false;
   bool _hasLoadedDocuments = false;
@@ -21,13 +23,10 @@ class DocumentNotifier extends ChangeNotifier {
   String? _errorMessage;
   Timer? _watchTimer;
   Future<void>? _activeLoad;
+  List<DocumentEntry>? _lastRepositorySnapshot;
 
-  List<DocumentEntry> get documents => List.unmodifiable(_documents);
-  List<DocumentEntry> get filteredDocuments => _filter == null
-      ? documents
-      : List.unmodifiable(
-          _documents.where((entry) => entry.category == _filter),
-        );
+  List<DocumentEntry> get documents => _documents;
+  List<DocumentEntry> get filteredDocuments => _filteredDocuments;
   DocumentCategory? get filter => _filter;
   bool get isLoading => _isLoading;
   bool get hasLoadedDocuments => _hasLoadedDocuments;
@@ -51,7 +50,8 @@ class DocumentNotifier extends ChangeNotifier {
         onCached: _showCachedDocuments,
       );
       if (_isDisposed) return;
-      _documents = entries;
+      _lastRepositorySnapshot = entries;
+      _applyDocuments(entries);
       _hasLoadedDocuments = true;
       _isLoading = false;
       _notifyIfMounted();
@@ -70,25 +70,43 @@ class DocumentNotifier extends ChangeNotifier {
   Future<void> deleteDocument(DocumentEntry entry) async {
     await _repository.deleteDocument(entry);
     if (_isDisposed) return;
-    _documents = _documents
-        .where((document) => document.filePath != entry.filePath)
-        .toList();
+    _applyDocuments(
+      _documents.where((document) => document.filePath != entry.filePath),
+    );
     _notifyIfMounted();
   }
 
   void setFilter(DocumentCategory? category) {
     if (_filter == category) return;
     _filter = category;
+    _filteredDocuments = category == null ? _documents : _filteredFor(category);
     _notifyIfMounted();
   }
 
   void _showCachedDocuments(List<DocumentEntry> documents) {
     if (_isDisposed || documents.isEmpty) return;
-    _documents = documents;
+    _lastRepositorySnapshot = documents;
+    _applyDocuments(documents);
     _hasLoadedDocuments = true;
     _isLoading = true;
     _errorMessage = null;
     _notifyIfMounted();
+  }
+
+  void _applyDocuments(Iterable<DocumentEntry> entries) {
+    _documents = List<DocumentEntry>.unmodifiable(entries);
+    _filteredCache.clear();
+    final filter = _filter;
+    _filteredDocuments = filter == null ? _documents : _filteredFor(filter);
+  }
+
+  List<DocumentEntry> _filteredFor(DocumentCategory category) {
+    return _filteredCache.putIfAbsent(
+      category,
+      () => List<DocumentEntry>.unmodifiable(
+        _documents.where((entry) => entry.category == category),
+      ),
+    );
   }
 
   void _startWatcher() {
@@ -102,8 +120,14 @@ class DocumentNotifier extends ChangeNotifier {
   Future<void> _refreshIfChanged() async {
     try {
       final updated = await _repository.loadDocuments();
-      if (_isDisposed || _sameSnapshot(_documents, updated)) return;
-      _documents = updated;
+      if (_isDisposed) return;
+      if (identical(updated, _lastRepositorySnapshot)) return;
+      if (_sameSnapshot(_documents, updated)) {
+        _lastRepositorySnapshot = updated;
+        return;
+      }
+      _lastRepositorySnapshot = updated;
+      _applyDocuments(updated);
       _notifyIfMounted();
     } catch (error, stackTrace) {
       debugPrint('[DOCUMENTS] Background refresh failed: $error\n$stackTrace');

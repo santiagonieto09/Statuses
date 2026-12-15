@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.12.0] - 2026-12-15
+
+### Added
+- Documentos: barra de búsqueda por nombre sin distinguir mayúsculas y minúsculas, con limpieza rápida y estado vacío propio
+- Documentos: búsqueda optimizada para colecciones de 5.000 archivos mediante nombres normalizados y resultados cacheados
+- UI: diseño global de la barra de búsqueda reutilizable en temas claro y oscuro
+- Tests: cobertura de búsqueda, filtros combinados, estados vacíos, estilos globales y rendimiento con 5.000 archivos
+
+### Changed
+- UI: estado de carga compartido y notificaciones globales unificadas
+- Documentos: caché validada por snapshots de directorios, escaneo en isolate, lectura de cabeceras reducida y listas filtradas reutilizables
+
+### Performance
+- Documentos: optimizar escaneo, carga desde caché, polling, lectura de cabeceras y filtrado
+
+---
+
 ## [1.11.0] - 2026-12-15
 
 ### Added

@@ -60,6 +60,7 @@ class FakeDownloadService extends DownloadService {
   final List<StatusFile> saved = [];
   final List<StatusFile> downloads = [];
   final List<StatusFile> shares = [];
+  final List<String> sharedFilePaths = [];
   Object? downloadError;
   Object? shareError;
   String storageUsage = '0 B';
@@ -92,6 +93,12 @@ class FakeDownloadService extends DownloadService {
   Future<void> shareStatus(StatusFile status) async {
     if (shareError != null) throw shareError!;
     shares.add(status);
+  }
+
+  @override
+  Future<void> shareFile(String filePath) async {
+    if (shareError != null) throw shareError!;
+    sharedFilePaths.add(filePath);
   }
 }
 

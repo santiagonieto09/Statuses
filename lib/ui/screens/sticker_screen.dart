@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
+import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 
 class StickerScreen extends StatelessWidget {
   const StickerScreen({super.key});
@@ -130,6 +132,9 @@ class StickerScreen extends StatelessWidget {
           Expanded(child: Text(translations.stickers.sort_label)),
           DropdownButton<StickerSortOrder>(
             value: sortOrder,
+            dropdownColor: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.darkPopupMenu
+                : null,
             onChanged: (order) {
               if (order != null) {
                 context.read<StickerNotifier>().setSortOrder(order);
@@ -296,19 +301,93 @@ class StickerDetailScreen extends StatelessWidget {
 
   final StickerFile sticker;
 
+  Future<void> _share(BuildContext context) async {
+    final notifier = context.read<DownloadNotifier>();
+    await notifier.shareFile(sticker.filePath);
+    if (!context.mounted) return;
+
+    final error = notifier.error;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(sticker.fileName)),
-      body: Center(
-        child: InteractiveViewer(
-          child: Image.file(
-            File(sticker.filePath),
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.broken_image_outlined, size: 48),
-          ),
+      backgroundColor: AppColors.mediaBackground,
+      appBar: AppBar(
+        backgroundColor: AppColors.mediaSurface,
+        foregroundColor: AppColors.mediaText,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              sticker.fileNameWithoutExtension,
+              style: const TextStyle(fontSize: 14),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 4.0,
+              child: Center(
+                child: Image.file(
+                  File(sticker.filePath),
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: AppColors.mediaText,
+                      size: 48,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            color: AppColors.mediaSurface,
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 12,
+              bottom: MediaQuery.of(context).padding.bottom + 12,
+            ),
+            child: Center(
+              child: GestureDetector(
+                key: const ValueKey('stickerShareButton'),
+                onTap: () => _share(context),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.share_rounded,
+                      color: AppColors.mediaTextSoft,
+                      size: 24,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      Translations.of(context).detail.share,
+                      style: const TextStyle(
+                        color: AppColors.mediaTextSoft,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

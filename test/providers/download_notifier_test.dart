@@ -178,7 +178,8 @@ void main() {
       await downloadNotifier.loadSavedStatuses();
 
       await downloadNotifier.downloadStatus(
-        createTestStatus(filePath: writeFile('otra.jpg').path, fileName: 'repetida.jpg'),
+        createTestStatus(
+            filePath: writeFile('otra.jpg').path, fileName: 'repetida.jpg'),
       );
 
       expect(downloadNotifier.error, 'El archivo ya está guardado');
@@ -189,7 +190,8 @@ void main() {
       service.downloadError = Exception('boom');
 
       await downloadNotifier.downloadStatus(
-        createTestStatus(filePath: writeFile('falla.jpg').path, fileName: 'falla.jpg'),
+        createTestStatus(
+            filePath: writeFile('falla.jpg').path, fileName: 'falla.jpg'),
       );
 
       expect(downloadNotifier.error, contains('Download failed'));
@@ -215,6 +217,16 @@ void main() {
         createTestStatus(filePath: writeFile('x.jpg').path, fileName: 'x.jpg'),
       );
 
+      expect(downloadNotifier.error, contains('Share failed'));
+    });
+
+    test('shareFile comparte el archivo y captura errores', () async {
+      await downloadNotifier.shareFile('/stickers/sticker.webp');
+      expect(service.sharedFilePaths, ['/stickers/sticker.webp']);
+      expect(downloadNotifier.error, isNull);
+
+      service.shareError = Exception('no share');
+      await downloadNotifier.shareFile('/stickers/unavailable.webp');
       expect(downloadNotifier.error, contains('Share failed'));
     });
 

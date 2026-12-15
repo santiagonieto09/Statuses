@@ -193,7 +193,11 @@ class DownloadService {
   }
 
   Future<void> shareStatus(StatusFile status) async {
-    final file = XFile(status.filePath);
+    await shareFile(status.filePath);
+  }
+
+  Future<void> shareFile(String filePath) async {
+    final file = XFile(filePath);
     await SharePlus.instance.share(
       ShareParams(files: [file], text: 'Compartido desde la app Statuses'),
     );

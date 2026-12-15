@@ -6,6 +6,7 @@ import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/ui/screens/status_detail_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/empty_state.dart';
 import 'package:statuses/ui/widgets/shimmer_loading.dart';
 import 'package:statuses/ui/widgets/status_thumbnail_card.dart';
@@ -57,6 +58,9 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(ctx).brightness == Brightness.dark
+            ? AppColors.darkPopupMenu
+            : null,
         scrollable: true,
         icon: Icon(
           Icons.delete_forever_rounded,

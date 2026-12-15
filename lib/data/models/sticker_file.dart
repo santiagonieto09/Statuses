@@ -51,6 +51,13 @@ class StickerFile {
     );
   }
 
+  String get fileNameWithoutExtension {
+    final extensionIndex = fileName.lastIndexOf('.');
+    return extensionIndex > 0
+        ? fileName.substring(0, extensionIndex)
+        : fileName;
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

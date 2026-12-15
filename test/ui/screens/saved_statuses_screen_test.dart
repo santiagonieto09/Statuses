@@ -295,6 +295,8 @@ void main() {
       find.byIcon(Icons.delete_forever_rounded),
     );
     expect(dialogIcon.color, AppColors.error);
+    final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+    expect(dialog.backgroundColor, AppColors.darkPopupMenu);
     expect(tester.takeException(), isNull);
   });
 

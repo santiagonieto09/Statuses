@@ -6,8 +6,13 @@ import 'package:provider/provider.dart';
 import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/i18n/translations.g.dart';
+import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/ui/screens/sticker_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/ui/theme/dark_theme.dart';
+
+import '../../mocks.dart';
 
 void main() {
   setUp(() {
@@ -91,6 +96,106 @@ void main() {
 
     expect(find.byType(GridView), findsOneWidget);
     expect(find.byType(Image).evaluate().length, lessThan(100));
+  });
+
+  testWidgets('dark sort menu uses the shared popup background',
+      (tester) async {
+    final notifier = StickerNotifier(
+      _StaticStickerRepository(const []),
+      enableWatching: false,
+    );
+    addTearDown(notifier.dispose);
+    await notifier.loadStickers();
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          theme: DarkTheme.theme,
+          home: ChangeNotifierProvider.value(
+            value: notifier,
+            child: const Scaffold(body: StickerScreen()),
+          ),
+        ),
+      ),
+    );
+
+    final dropdown = tester.widget<DropdownButton<StickerSortOrder>>(
+      find.byType(DropdownButton<StickerSortOrder>),
+    );
+    expect(dropdown.dropdownColor, AppColors.darkPopupMenu);
+  });
+
+  testWidgets('sticker detail centers and shares the selected sticker',
+      (tester) async {
+    final service = FakeDownloadService();
+    final downloadNotifier = DownloadNotifier(service: service);
+    addTearDown(downloadNotifier.dispose);
+    final sticker = StickerFile(
+      filePath: '/stickers/sticker.webp',
+      fileName: 'sticker.webp',
+      fileSize: 1,
+      lastModified: DateTime(2024),
+      isAnimated: false,
+      contentHash: 'sticker-hash',
+    );
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          home: ChangeNotifierProvider<DownloadNotifier>.value(
+            value: downloadNotifier,
+            child: Scaffold(body: StickerDetailScreen(sticker: sticker)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final shareButton = find.byKey(const ValueKey('stickerShareButton'));
+    expect(shareButton, findsOneWidget);
+    expect(
+      find.ancestor(of: shareButton, matching: find.byType(Center)),
+      findsOneWidget,
+    );
+    final shareIcon = tester.widget<Icon>(
+      find.descendant(
+        of: shareButton,
+        matching: find.byIcon(Icons.share_rounded),
+      ),
+    );
+    expect(shareIcon.color, AppColors.mediaTextSoft);
+    final shareLabel = tester.widget<Text>(
+      find.descendant(
+        of: shareButton,
+        matching: find.text(AppLocale.en.translations.detail.share),
+      ),
+    );
+    expect(shareLabel.style?.fontSize, 11);
+    expect(shareLabel.style?.color, AppColors.mediaTextSoft);
+
+    final detailScaffold = tester.widget<Scaffold>(
+      find.descendant(
+        of: find.byType(StickerDetailScreen),
+        matching: find.byType(Scaffold),
+      ),
+    );
+    expect(detailScaffold.backgroundColor, AppColors.mediaBackground);
+    final appBar = tester.widget<AppBar>(
+      find.descendant(
+        of: find.byType(StickerDetailScreen),
+        matching: find.byType(AppBar),
+      ),
+    );
+    expect(appBar.backgroundColor, AppColors.mediaSurface);
+    expect(appBar.foregroundColor, AppColors.mediaText);
+    expect(find.text('sticker'), findsOneWidget);
+
+    await tester.tap(shareButton);
+    await tester.pump();
+    expect(service.sharedFilePaths, [sticker.filePath]);
+    expect(tester.takeException(), isNull);
   });
 }
 

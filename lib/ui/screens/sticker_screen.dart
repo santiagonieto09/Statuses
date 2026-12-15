@@ -25,164 +25,227 @@ class StickerScreen extends StatelessWidget {
       (notifier) => notifier.errorMessage,
     );
     if (isLoading && stickers.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            Text(t.stickers.scanning),
-            if (scannedFileCount > 0) ...[
-              const SizedBox(height: 8),
-              Text(t.stickers.scanned_count(count: scannedFileCount)),
-            ],
-          ],
-        ),
-      );
+      return _buildLoadingState(t, scannedFileCount);
     }
-
     if (error != null && stickers.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(t.stickers.load_error),
-        ),
-      );
+      return _buildErrorState(t);
     }
 
     final sortOrder = context.select<StickerNotifier, StickerSortOrder>(
       (notifier) => notifier.sortOrder,
     );
+    return _buildContent(
+      context,
+      t,
+      stickers,
+      sortOrder,
+      isLoading,
+      scannedFileCount,
+      error,
+    );
+  }
 
+  Widget _buildLoadingState(Translations translations, int scannedFileCount) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(translations.stickers.scanning),
+          if (scannedFileCount > 0) ...[
+            const SizedBox(height: 8),
+            Text(translations.stickers.scanned_count(count: scannedFileCount)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(Translations translations) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(translations.stickers.load_error),
+      ),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    Translations translations,
+    List<StickerFile> stickers,
+    StickerSortOrder sortOrder,
+    bool isLoading,
+    int scannedFileCount,
+    String? error,
+  ) {
     return Column(
       children: [
-        if (isLoading) ...[
-          const LinearProgressIndicator(minHeight: 2),
-          if (scannedFileCount > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, right: 12),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  t.stickers.scanned_count(count: scannedFileCount),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ),
-        ],
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
-          child: Row(
-            children: [
-              Expanded(child: Text(t.stickers.sort_label)),
-              DropdownButton<StickerSortOrder>(
-                value: sortOrder,
-                onChanged: (order) {
-                  if (order != null) {
-                    context.read<StickerNotifier>().setSortOrder(order);
-                  }
-                },
-                items: [
-                  DropdownMenuItem(
-                    value: StickerSortOrder.newestFirst,
-                    child: Text(t.stickers.newest_first),
-                  ),
-                  DropdownMenuItem(
-                    value: StickerSortOrder.oldestFirst,
-                    child: Text(t.stickers.oldest_first),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.info_outline, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  t.stickers.audio_notice,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                t.stickers.load_error,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          ),
+        if (isLoading)
+          ..._buildProgressIndicator(context, scannedFileCount, translations),
+        _buildSortSelector(context, sortOrder, translations),
+        _buildAudioNotice(context, translations),
+        if (error != null) _buildInlineError(context, translations),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<StickerNotifier>().refresh(),
-            child: stickers.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      SizedBox(
-                        height: MediaQuery.sizeOf(context).height * 0.18,
-                      ),
-                      Icon(
-                        Icons.sticky_note_2_outlined,
-                        size: 56,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 12),
-                      Center(
-                        child: Text(
-                          t.stickers.empty_title,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
-                        child: Text(
-                          t.stickers.empty_subtitle,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                    ],
-                  )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isLandscape =
-                          constraints.maxWidth > constraints.maxHeight;
-                      return GridView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(4),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: isLandscape ? 5 : 3,
-                          crossAxisSpacing: 4,
-                          mainAxisSpacing: 4,
-                        ),
-                        itemCount: stickers.length,
-                        itemBuilder: (context, index) {
-                          final sticker = stickers[index];
-                          return _StickerCard(
-                            sticker: sticker,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    StickerDetailScreen(sticker: sticker),
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
+            child: _buildStickerCollection(context, translations, stickers),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildProgressIndicator(
+    BuildContext context,
+    int scannedFileCount,
+    Translations translations,
+  ) {
+    return [
+      const LinearProgressIndicator(minHeight: 2),
+      if (scannedFileCount > 0)
+        Padding(
+          padding: const EdgeInsets.only(top: 4, right: 12),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              translations.stickers.scanned_count(count: scannedFileCount),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ),
+    ];
+  }
+
+  Widget _buildSortSelector(
+    BuildContext context,
+    StickerSortOrder sortOrder,
+    Translations translations,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
+      child: Row(
+        children: [
+          Expanded(child: Text(translations.stickers.sort_label)),
+          DropdownButton<StickerSortOrder>(
+            value: sortOrder,
+            onChanged: (order) {
+              if (order != null) {
+                context.read<StickerNotifier>().setSortOrder(order);
+              }
+            },
+            items: [
+              DropdownMenuItem(
+                value: StickerSortOrder.newestFirst,
+                child: Text(translations.stickers.newest_first),
+              ),
+              DropdownMenuItem(
+                value: StickerSortOrder.oldestFirst,
+                child: Text(translations.stickers.oldest_first),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAudioNotice(
+    BuildContext context,
+    Translations translations,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              translations.stickers.audio_notice,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInlineError(BuildContext context, Translations translations) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          translations.stickers.load_error,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStickerCollection(
+    BuildContext context,
+    Translations translations,
+    List<StickerFile> stickers,
+  ) {
+    if (stickers.isEmpty) return _buildEmptyCollection(context, translations);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+        return GridView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(4),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: isLandscape ? 5 : 3,
+            crossAxisSpacing: 4,
+            mainAxisSpacing: 4,
+          ),
+          itemCount: stickers.length,
+          itemBuilder: (context, index) {
+            final sticker = stickers[index];
+            return _StickerCard(
+              sticker: sticker,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => StickerDetailScreen(sticker: sticker),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyCollection(
+    BuildContext context,
+    Translations translations,
+  ) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(height: MediaQuery.sizeOf(context).height * 0.18),
+        Icon(
+          Icons.sticky_note_2_outlined,
+          size: 56,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Text(
+            translations.stickers.empty_title,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
+          child: Text(
+            translations.stickers.empty_subtitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
       ],

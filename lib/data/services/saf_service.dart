@@ -51,58 +51,70 @@ class SafService {
 
     final cacheDir = await _ensureCacheDir();
     final result = <StatusFile>[];
-
     for (final raw in rawFiles) {
-      final name = raw['name'] as String? ?? '';
-      if (name.isEmpty) continue;
-
-      final safeName = p.basename(name);
-      final ext = name.contains('.')
-          ? '.${name.split('.').last.toLowerCase()}'
-          : '';
-      final mediaType = FileUtils.detectMediaType(ext);
-      if (mediaType == MediaType.unknown) continue;
-
-      final fileUri = raw['uri'] as String;
-      final fileSize = (raw['size'] as num?)?.toInt() ?? 0;
-      final lastModifiedMs = (raw['lastModified'] as num?)?.toInt() ?? 0;
-
-      final cachedFile = File('${cacheDir.path}/$safeName');
-
-      bool needsCopy = true;
-      if (await cachedFile.exists()) {
-        final existingLastModified =
-            (await cachedFile.lastModified()).millisecondsSinceEpoch;
-        needsCopy = (lastModifiedMs - existingLastModified).abs() > _cacheStaleThresholdMs;
-      }
-
-      if (needsCopy) {
-        try {
-          await _channel.invokeMethod('copyFileToCache', {
-            'uri': fileUri,
-            'destPath': cachedFile.path,
-          });
-        } on PlatformException {
-          continue;
-        }
-      }
-
-      if (!await cachedFile.exists()) continue;
-
-      result.add(StatusFile(
-        filePath: cachedFile.path,
-        fileName: name,
-        extension: ext,
-        fileSize: fileSize > 0 ? fileSize : await cachedFile.length(),
-        lastModified: lastModifiedMs > 0
-            ? DateTime.fromMillisecondsSinceEpoch(lastModifiedMs)
-            : await cachedFile.lastModified(),
-        mediaType: mediaType,
-      ));
+      final status = await _loadStatusFile(raw, cacheDir);
+      if (status != null) result.add(status);
     }
 
     result.sort((a, b) => b.lastModified.compareTo(a.lastModified));
     return result;
+  }
+
+  Future<StatusFile?> _loadStatusFile(
+    dynamic raw,
+    Directory cacheDir,
+  ) async {
+    final name = raw['name'] as String? ?? '';
+    if (name.isEmpty) return null;
+
+    final extension = _extensionOf(name);
+    final mediaType = FileUtils.detectMediaType(extension);
+    if (mediaType == MediaType.unknown) return null;
+
+    final fileUri = raw['uri'] as String;
+    final fileSize = (raw['size'] as num?)?.toInt() ?? 0;
+    final lastModifiedMs = (raw['lastModified'] as num?)?.toInt() ?? 0;
+    final cachedFile = File('${cacheDir.path}/${p.basename(name)}');
+
+    if (await _needsCopy(cachedFile, lastModifiedMs)) {
+      final copied = await _copyToCache(fileUri, cachedFile);
+      if (!copied) return null;
+    }
+    if (!await cachedFile.exists()) return null;
+
+    return StatusFile(
+      filePath: cachedFile.path,
+      fileName: name,
+      extension: extension,
+      fileSize: fileSize > 0 ? fileSize : await cachedFile.length(),
+      lastModified: lastModifiedMs > 0
+          ? DateTime.fromMillisecondsSinceEpoch(lastModifiedMs)
+          : await cachedFile.lastModified(),
+      mediaType: mediaType,
+    );
+  }
+
+  String _extensionOf(String name) =>
+      name.contains('.') ? '.${name.split('.').last.toLowerCase()}' : '';
+
+  Future<bool> _needsCopy(File cachedFile, int lastModifiedMs) async {
+    if (!await cachedFile.exists()) return true;
+    final existingLastModified =
+        (await cachedFile.lastModified()).millisecondsSinceEpoch;
+    return (lastModifiedMs - existingLastModified).abs() >
+        _cacheStaleThresholdMs;
+  }
+
+  Future<bool> _copyToCache(String fileUri, File cachedFile) async {
+    try {
+      await _channel.invokeMethod('copyFileToCache', {
+        'uri': fileUri,
+        'destPath': cachedFile.path,
+      });
+      return true;
+    } on PlatformException {
+      return false;
+    }
   }
 
   Future<void> releasePermission(Uri uri) async {

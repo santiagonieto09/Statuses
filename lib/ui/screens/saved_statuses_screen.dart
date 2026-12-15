@@ -109,54 +109,78 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
         ),
         Expanded(
           child: Consumer2<StatusNotifier, DownloadNotifier>(
-            builder: (context, statusNotifier, downloadNotifier, _) {
-              final isGrid = statusNotifier.viewMode == ViewMode.grid;
-              final filterMode = statusNotifier.filterMode;
-              final filtered = filterMode == FilterMode.all
-                  ? downloadNotifier.savedStatuses
-                  : downloadNotifier.savedStatuses
-                      .where((s) => filterMode == FilterMode.photo
-                          ? s.mediaType == MediaType.image
-                          : s.mediaType == MediaType.video)
-                      .toList();
-
-              if (downloadNotifier.isSavedLoading) {
-                return ShimmerLoading(isGrid: isGrid);
-              }
-
-              if (filtered.isEmpty) {
-                return EmptyState(
-                  title: downloadNotifier.hasSaved
-                      ? t.saved.empty_filtered_title
-                      : t.saved.empty_title,
-                  subtitle: downloadNotifier.hasSaved
-                      ? t.saved.empty_filtered_subtitle
-                      : t.saved.empty_subtitle,
-                  icon: downloadNotifier.hasSaved
-                      ? Icons.filter_list_off_rounded
-                      : Icons.download_rounded,
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: _isSelecting
-                    ? () async {}
-                    : () => downloadNotifier.loadSavedStatuses(),
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.all(4),
-                      sliver: isGrid
-                          ? _buildGrid(context, filtered)
-                          : _buildList(context, filtered),
-                    ),
-                  ],
-                ),
-              );
-            },
+            builder: (context, statusNotifier, downloadNotifier, _) =>
+                _buildSavedContent(
+              context,
+              t,
+              statusNotifier,
+              downloadNotifier,
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSavedContent(
+    BuildContext context,
+    Translations translations,
+    StatusNotifier statusNotifier,
+    DownloadNotifier downloadNotifier,
+  ) {
+    final isGrid = statusNotifier.viewMode == ViewMode.grid;
+    final filtered = _filterStatuses(
+      downloadNotifier.savedStatuses,
+      statusNotifier.filterMode,
+    );
+
+    if (downloadNotifier.isSavedLoading) {
+      return ShimmerLoading(isGrid: isGrid);
+    }
+    if (filtered.isEmpty) {
+      return _buildEmptyState(translations, downloadNotifier.hasSaved);
+    }
+
+    return RefreshIndicator(
+      onRefresh: _isSelecting
+          ? () async {}
+          : () => downloadNotifier.loadSavedStatuses(),
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.all(4),
+            sliver: isGrid
+                ? _buildGrid(context, filtered)
+                : _buildList(context, filtered),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<StatusFile> _filterStatuses(
+    List<StatusFile> statuses,
+    FilterMode filterMode,
+  ) {
+    if (filterMode == FilterMode.all) return statuses;
+    return statuses
+        .where(
+          (status) => filterMode == FilterMode.photo
+              ? status.mediaType == MediaType.image
+              : status.mediaType == MediaType.video,
+        )
+        .toList();
+  }
+
+  Widget _buildEmptyState(Translations translations, bool hasSaved) {
+    return EmptyState(
+      title: hasSaved
+          ? translations.saved.empty_filtered_title
+          : translations.saved.empty_title,
+      subtitle: hasSaved
+          ? translations.saved.empty_filtered_subtitle
+          : translations.saved.empty_subtitle,
+      icon: hasSaved ? Icons.filter_list_off_rounded : Icons.download_rounded,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:statuses/data/services/download_service.dart';
@@ -8,6 +9,8 @@ import 'package:statuses/utils/file_utils.dart';
 import '../../mocks.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late Directory tempDir;
   late DownloadService service;
 
@@ -39,6 +42,23 @@ void main() {
       final first = await service.getDownloadDirectory();
       final second = await service.getDownloadDirectory();
       expect(first, second);
+    });
+
+    test('usa almacenamiento de documentos fuera de Android', () async {
+      if (Platform.isAndroid) return;
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'getApplicationDocumentsDirectory');
+        return tempDir.path;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final directory = await DownloadService().getDownloadDirectory();
+
+      expect(p.normalize(directory), p.join(tempDir.path, 'Statuses'));
+      expect(Directory(directory).existsSync(), isTrue);
     });
   });
 

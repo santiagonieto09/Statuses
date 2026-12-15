@@ -69,49 +69,72 @@ class StickerNotifier extends ChangeNotifier {
 
   Future<void> _scan({required bool showLoading}) async {
     if (_isScanning) return;
-    _isScanning = true;
+    _beginScan(showLoading);
     var shouldNotify = showLoading;
-    if (showLoading) {
-      _isLoading = true;
-      _scannedFileCount = 0;
-      notifyListeners();
-    }
 
     try {
       final nextStickers = await _repository.loadStickers(
-        onProgress: (updates, scannedFiles) {
-          final progressChanged = _scannedFileCount != scannedFiles;
-          _scannedFileCount = scannedFiles;
-          final stickersChanged = _mergeUpdates(updates);
-          if (!_isDisposed &&
-              (stickersChanged || (showLoading && progressChanged))) {
-            notifyListeners();
-          }
-        },
+        onProgress: (updates, scannedFiles) =>
+            _handleScanProgress(updates, scannedFiles, showLoading),
       );
-      if (!listEquals(_stickers, nextStickers)) {
-        _stickers = nextStickers;
-        _sortStickers();
-        shouldNotify = true;
-      }
-      if (_errorMessage != null) shouldNotify = true;
-      _errorMessage = null;
-      if (!_hasLoadedStickers) shouldNotify = true;
-      _hasLoadedStickers = true;
+      shouldNotify = _applyScanResult(nextStickers) || shouldNotify;
     } catch (error, stackTrace) {
-      final message = error.toString();
-      if (_errorMessage != message) shouldNotify = true;
-      _errorMessage = message;
-      debugPrint('Failed to scan stickers: $error\n$stackTrace');
+      shouldNotify = _recordScanError(error, stackTrace) || shouldNotify;
     } finally {
-      _isScanning = false;
-      _isLoading = false;
-      if (shouldNotify && !_isDisposed) notifyListeners();
+      _finishScan(shouldNotify);
     }
 
     if (_hasLoadedStickers && _pendingPaths.isNotEmpty && !_isDisposed) {
       await _processPendingPathChanges();
     }
+  }
+
+  void _beginScan(bool showLoading) {
+    _isScanning = true;
+    if (!showLoading) return;
+    _isLoading = true;
+    _scannedFileCount = 0;
+    notifyListeners();
+  }
+
+  void _handleScanProgress(
+    List<StickerFile> updates,
+    int scannedFiles,
+    bool showLoading,
+  ) {
+    final progressChanged = _scannedFileCount != scannedFiles;
+    _scannedFileCount = scannedFiles;
+    final stickersChanged = _mergeUpdates(updates);
+    if (!_isDisposed && (stickersChanged || (showLoading && progressChanged))) {
+      notifyListeners();
+    }
+  }
+
+  bool _applyScanResult(List<StickerFile> nextStickers) {
+    final stickersChanged = !listEquals(_stickers, nextStickers);
+    final shouldNotify =
+        stickersChanged || _errorMessage != null || !_hasLoadedStickers;
+    if (stickersChanged) {
+      _stickers = nextStickers;
+      _sortStickers();
+    }
+    _errorMessage = null;
+    _hasLoadedStickers = true;
+    return shouldNotify;
+  }
+
+  bool _recordScanError(Object error, StackTrace stackTrace) {
+    final message = error.toString();
+    final shouldNotify = _errorMessage != message;
+    _errorMessage = message;
+    debugPrint('Failed to scan stickers: $error\n$stackTrace');
+    return shouldNotify;
+  }
+
+  void _finishScan(bool shouldNotify) {
+    _isScanning = false;
+    _isLoading = false;
+    if (shouldNotify && !_isDisposed) notifyListeners();
   }
 
   void setSortOrder(StickerSortOrder order) {

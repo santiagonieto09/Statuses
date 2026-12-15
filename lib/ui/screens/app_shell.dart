@@ -132,10 +132,10 @@ class _AppShellState extends State<AppShell> {
         ],
         bottom: _currentIndex == 2
             ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(48),
+            : const PreferredSize(
+                preferredSize: Size.fromHeight(48),
                 child: RepaintBoundary(
-                  child: const FilterChips(),
+                  child: FilterChips(),
                 ),
               ),
       ),

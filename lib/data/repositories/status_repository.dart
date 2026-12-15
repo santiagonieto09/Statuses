@@ -92,46 +92,8 @@ List<StatusFile> _loadFromDirectoriesSync(List<String> dirs) {
   final seenNames = <String>{};
   final statusFiles = <StatusFile>[];
   int statCount = 0;
-
   for (final dirPath in dirs) {
-    final dirSw = Stopwatch()..start();
-    int filesInDir = 0;
-
-    try {
-      final entities = Directory(dirPath).listSync(followLinks: false);
-      final listTime = dirSw.elapsedMilliseconds;
-
-      for (final entity in entities) {
-        if (entity is! File) continue;
-        final name = entity.uri.pathSegments.last;
-        if (!seenNames.add(name.toLowerCase())) continue;
-
-        final ext =
-            name.contains('.') ? '.${name.split('.').last.toLowerCase()}' : '';
-        final mediaType = FileUtils.detectMediaType(ext);
-        if (mediaType != MediaType.image && mediaType != MediaType.video) {
-          continue;
-        }
-
-        final stat = entity.statSync();
-        statCount++;
-
-        statusFiles.add(StatusFile(
-          filePath: entity.path,
-          fileName: name,
-          extension: ext,
-          fileSize: stat.size,
-          lastModified: stat.modified,
-          mediaType: mediaType,
-        ));
-        filesInDir++;
-      }
-
-      debugPrint('[PERF] StatusRepository._loadFromDirectories: dir=$dirPath '
-          'listSync=${listTime}ms, files=$filesInDir');
-    } catch (e) {
-      debugPrint('[PERF] StatusRepository._loadFromDirectories: error en $dirPath: $e');
-    }
+    statCount += _loadStatusDirectory(dirPath, seenNames, statusFiles);
   }
 
   statusFiles.sort((a, b) => b.lastModified.compareTo(a.lastModified));
@@ -141,4 +103,55 @@ List<StatusFile> _loadFromDirectoriesSync(List<String> dirs) {
       'statSync=$statCount archivos, '
       'media=${statusFiles.isNotEmpty ? (total / statusFiles.length).toStringAsFixed(1) : "0"}ms/archivo');
   return statusFiles;
+}
+
+int _loadStatusDirectory(
+  String dirPath,
+  Set<String> seenNames,
+  List<StatusFile> statusFiles,
+) {
+  final dirSw = Stopwatch()..start();
+  var filesInDir = 0;
+
+  try {
+    final entities = Directory(dirPath).listSync(followLinks: false);
+    final listTime = dirSw.elapsedMilliseconds;
+    for (final entity in entities) {
+      if (entity is! File) continue;
+      final status = _statusFromFile(entity, seenNames);
+      if (status == null) continue;
+      statusFiles.add(status);
+      filesInDir++;
+    }
+
+    debugPrint('[PERF] StatusRepository._loadFromDirectories: dir=$dirPath '
+        'listSync=${listTime}ms, files=$filesInDir');
+  } catch (error) {
+    debugPrint(
+      '[PERF] StatusRepository._loadFromDirectories: error en $dirPath: $error',
+    );
+  }
+  return filesInDir;
+}
+
+StatusFile? _statusFromFile(File file, Set<String> seenNames) {
+  final name = file.uri.pathSegments.last;
+  if (!seenNames.add(name.toLowerCase())) return null;
+
+  final extension =
+      name.contains('.') ? '.${name.split('.').last.toLowerCase()}' : '';
+  final mediaType = FileUtils.detectMediaType(extension);
+  if (mediaType != MediaType.image && mediaType != MediaType.video) {
+    return null;
+  }
+
+  final stat = file.statSync();
+  return StatusFile(
+    filePath: file.path,
+    fileName: name,
+    extension: extension,
+    fileSize: stat.size,
+    lastModified: stat.modified,
+    mediaType: mediaType,
+  );
 }

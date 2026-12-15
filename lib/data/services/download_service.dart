@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:statuses/constants/app_constants.dart';
@@ -16,16 +19,63 @@ class DownloadService {
   final Map<String, String> _hashCache = {};
 
   Future<String> getDownloadDirectory() async {
-    final basePath =
-        _publicBasePath ?? _derivedPublicPath(await getExternalStorageDirectory());
+    if (_publicBasePath != null) {
+      return _ensureSavedDirectory(_publicBasePath);
+    }
+
+    if (!Platform.isAndroid) {
+      final documentsDirectory = await getApplicationDocumentsDirectory();
+      return _ensureSavedDirectory(documentsDirectory.path);
+    }
+
+    final externalDirectory = await _getExternalStorageDirectorySafely();
+    if (externalDirectory == null) {
+      debugPrint(
+        'DownloadService: Android external storage unavailable; '
+        'using application documents storage.',
+      );
+      final documentsDirectory = await getApplicationDocumentsDirectory();
+      return _ensureSavedDirectory(documentsDirectory.path);
+    }
+
+    try {
+      return await _ensureSavedDirectory(_derivedPublicPath(externalDirectory));
+    } on FileSystemException catch (error) {
+      debugPrint(
+        'DownloadService: public Pictures directory unavailable; '
+        'using app-specific external storage: $error',
+      );
+      return _ensureSavedDirectory(externalDirectory.path);
+    }
+  }
+
+  Future<Directory?> _getExternalStorageDirectorySafely() async {
+    try {
+      return await getExternalStorageDirectory();
+    } on PlatformException catch (error) {
+      debugPrint(
+        'DownloadService: cannot access Android external storage: $error',
+      );
+      return null;
+    } on MissingPluginException catch (error) {
+      debugPrint(
+        'DownloadService: external storage plugin unavailable: $error',
+      );
+      return null;
+    }
+  }
+
+  String _derivedPublicPath(Directory extDir) {
+    final segments = p.split(p.normalize(extDir.path));
+    final androidIndex = segments.lastIndexOf('Android');
+    if (androidIndex <= 0) return extDir.path;
+    return p.joinAll([...segments.take(androidIndex), 'Pictures']);
+  }
+
+  Future<String> _ensureSavedDirectory(String basePath) async {
     final dir = Directory('$basePath/${AppConstants.savedDirName}');
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir.path;
-  }
-
-  String _derivedPublicPath(Directory? extDir) {
-    if (extDir == null) return '/storage/emulated/0/Pictures';
-    return '${extDir.path.split('/Android/').first}/Pictures';
   }
 
   Future<String> downloadStatus(StatusFile status) async {

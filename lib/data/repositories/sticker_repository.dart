@@ -32,52 +32,19 @@ class StickerRepository {
     final results = ReceivePort();
     final errors = ReceivePort();
     final result = Completer<List<StickerFile>>();
+    final responseHandler = _StickerScanResponseHandler(
+      result: result,
+      onProgress: onProgress,
+      onDone: (files) {
+        _fileIndex = {
+          for (final file in files) _filePathKey(file.filePath): file,
+        };
+      },
+    );
     Isolate? worker;
 
-    final resultSubscription = results.listen((message) {
-      if (message is! Map) {
-        if (!result.isCompleted) {
-          result.completeError(StateError('Invalid sticker scan response.'));
-        }
-        return;
-      }
-
-      switch (message['type']) {
-        case 'progress':
-          try {
-            onProgress?.call(
-              List<StickerFile>.from(message['updates'] as List),
-              message['scannedFiles'] as int,
-            );
-          } catch (error, stackTrace) {
-            if (!result.isCompleted) {
-              result.completeError(error, stackTrace);
-            }
-            worker?.kill(priority: Isolate.immediate);
-          }
-        case 'done':
-          if (!result.isCompleted) {
-            final files = List<StickerFile>.from(message['files'] as List);
-            _fileIndex = {
-              for (final file in files) _filePathKey(file.filePath): file,
-            };
-            result
-                .complete(List<StickerFile>.from(message['stickers'] as List));
-          }
-        case 'error':
-          if (!result.isCompleted) {
-            result.completeError(
-              StateError('${message['message']}\n${message['stackTrace']}'),
-            );
-          }
-      }
-    });
-    final errorSubscription = errors.listen((message) {
-      if (result.isCompleted) return;
-      final details =
-          message is List && message.isNotEmpty ? message.first : message;
-      result.completeError(StateError('Sticker scan isolate failed: $details'));
-    });
+    final resultSubscription = results.listen(responseHandler.handle);
+    final errorSubscription = errors.listen(responseHandler.handleIsolateError);
 
     try {
       worker = await Isolate.spawn<List<Object?>>(
@@ -85,6 +52,7 @@ class StickerRepository {
         [List<String>.of(_stickerPaths), results.sendPort],
         onError: errors.sendPort,
       );
+      responseHandler.worker = worker;
       return await result.future;
     } finally {
       worker?.kill(priority: Isolate.immediate);
@@ -109,6 +77,80 @@ class StickerRepository {
       _fileIndex[_filePathKey(sticker.filePath)] = sticker;
     }
     return _uniqueStickerFiles(_fileIndex.values);
+  }
+}
+
+class _StickerScanResponseHandler {
+  _StickerScanResponseHandler({
+    required this.result,
+    required this.onProgress,
+    required this.onDone,
+  });
+
+  final Completer<List<StickerFile>> result;
+  final StickerScanProgress? onProgress;
+  final void Function(List<StickerFile>) onDone;
+  Isolate? worker;
+
+  void handle(dynamic message) {
+    if (message is! Map) {
+      _completeError(StateError('Invalid sticker scan response.'));
+      return;
+    }
+
+    switch (message['type']) {
+      case 'progress':
+        _handleProgress(message);
+      case 'done':
+        _handleDone(message);
+      case 'error':
+        _handleWorkerError(message);
+    }
+  }
+
+  void _handleProgress(Map<dynamic, dynamic> message) {
+    try {
+      onProgress?.call(
+        List<StickerFile>.from(message['updates'] as List),
+        message['scannedFiles'] as int,
+      );
+    } catch (error, stackTrace) {
+      _completeError(error, stackTrace);
+      worker?.kill(priority: Isolate.immediate);
+    }
+  }
+
+  void _handleDone(Map<dynamic, dynamic> message) {
+    if (result.isCompleted) return;
+    try {
+      final files = List<StickerFile>.from(message['files'] as List);
+      final stickers = List<StickerFile>.from(message['stickers'] as List);
+      onDone(files);
+      result.complete(stickers);
+    } catch (error, stackTrace) {
+      _completeError(error, stackTrace);
+    }
+  }
+
+  void _handleWorkerError(Map<dynamic, dynamic> message) {
+    _completeError(
+      StateError('${message['message']}\n${message['stackTrace']}'),
+    );
+  }
+
+  void handleIsolateError(dynamic message) {
+    final details =
+        message is List && message.isNotEmpty ? message.first : message;
+    _completeError(StateError('Sticker scan isolate failed: $details'));
+  }
+
+  void _completeError(Object error, [StackTrace? stackTrace]) {
+    if (result.isCompleted) return;
+    if (stackTrace == null) {
+      result.completeError(error);
+    } else {
+      result.completeError(error, stackTrace);
+    }
   }
 }
 

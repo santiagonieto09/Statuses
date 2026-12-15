@@ -123,7 +123,7 @@ class _PermissionScreenState extends State<PermissionScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Align(
+                  const Align(
                     alignment: Alignment.centerRight,
                     child: LanguageSelector(compact: true),
                   ),

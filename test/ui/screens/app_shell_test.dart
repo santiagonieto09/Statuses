@@ -27,7 +27,9 @@ Widget createTestApp({StickerRepository? stickerRepository}) {
               enableWatching: false,
             ),
           ),
-          ChangeNotifierProvider(create: (_) => DownloadNotifier()),
+          ChangeNotifierProvider(
+            create: (_) => DownloadNotifier(service: FakeDownloadService()),
+          ),
         ],
         child: const AppShell(),
       ),

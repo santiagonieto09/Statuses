@@ -9,6 +9,7 @@ import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/ui/screens/status_detail_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 import '../../mocks.dart';
@@ -162,6 +163,15 @@ void main() {
 
       expect(notifier.downloads, 1);
       expect(find.text(t.detail.saved_successfully), findsOneWidget);
+      final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+      expect(snackBar.backgroundColor, AppColors.success);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('el botón de compartir llama al notifier', (tester) async {

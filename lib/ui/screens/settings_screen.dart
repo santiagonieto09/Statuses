@@ -295,13 +295,10 @@ class _AutoSaveTileState extends State<_AutoSaveTile> {
     final notifier = context.watch<DownloadNotifier>();
     return SwitchListTile(
       secondary: notifier.isSyncing
-          ? SizedBox(
+          ? const SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              child: CircularProgressIndicator(strokeWidth: 2.5),
             )
           : Icon(
               notifier.autoSaveEnabled

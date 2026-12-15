@@ -39,6 +39,14 @@ void main() {
       expect(indicator.withValues(alpha: 1.0).toARGB32(),
           AppColors.darkAccent.toARGB32());
     });
+
+    test('los indicadores de progreso usan los colores globales', () {
+      expect(theme.progressIndicatorTheme.color, AppColors.primary);
+      expect(
+        theme.progressIndicatorTheme.linearTrackColor,
+        AppColors.darkAccentSoft,
+      );
+    });
   });
 
   group('LightTheme', () {
@@ -68,6 +76,14 @@ void main() {
       expect(
         AppColors.lightThemeSnackBarBackground.toARGB32(),
         0xFF171716,
+      );
+    });
+
+    test('los indicadores de progreso usan los colores globales', () {
+      expect(theme.progressIndicatorTheme.color, AppColors.primary);
+      expect(
+        theme.progressIndicatorTheme.linearTrackColor,
+        AppColors.primaryLight,
       );
     });
   });

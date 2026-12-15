@@ -8,7 +8,9 @@ import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
+import 'package:statuses/ui/theme/app_snack_bar.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/ui/widgets/app_loading_state.dart';
 import 'package:statuses/utils/date_formatter.dart';
 import 'package:statuses/utils/file_utils.dart';
 
@@ -34,7 +36,12 @@ class StickerScreen extends StatelessWidget {
       (notifier) => notifier.viewMode,
     );
     if (isLoading && stickers.isEmpty) {
-      return _buildLoadingState(t, scannedFileCount);
+      return AppLoadingState(
+        message: t.stickers.loading,
+        detail: scannedFileCount > 0
+            ? t.stickers.scanned_count(count: scannedFileCount)
+            : null,
+      );
     }
     if (error != null && stickers.isEmpty) {
       return _buildErrorState(t);
@@ -52,23 +59,6 @@ class StickerScreen extends StatelessWidget {
       isLoading,
       scannedFileCount,
       error,
-    );
-  }
-
-  Widget _buildLoadingState(Translations translations, int scannedFileCount) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 16),
-          Text(translations.stickers.scanning),
-          if (scannedFileCount > 0) ...[
-            const SizedBox(height: 8),
-            Text(translations.stickers.scanned_count(count: scannedFileCount)),
-          ],
-        ],
-      ),
     );
   }
 
@@ -400,9 +390,7 @@ class StickerDetailScreen extends StatelessWidget {
 
     final error = notifier.error;
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
+      AppSnackBar.showError(context, error);
     }
   }
 

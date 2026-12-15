@@ -107,6 +107,7 @@ class _Translations$documents$es extends Translations$documents$en {
 	@override String get category_archive => 'Comprimidos';
 	@override String get category_other => 'Otros';
 	@override String get refresh => 'Actualizar';
+	@override String get loading => 'Cargando documentos…';
 	@override String get empty_title => 'No se encontraron documentos';
 	@override String get no_filtered_files => 'No hay archivos en esta categoría';
 	@override String get empty_subtitle => 'Aquí aparecen los archivos de las carpetas de documentos de WhatsApp y WhatsApp Business.';
@@ -135,7 +136,7 @@ class _Translations$stickers$es extends Translations$stickers$en {
 	@override String get sort_label => 'Ordenar por fecha';
 	@override String get newest_first => 'Más recientes';
 	@override String get oldest_first => 'Más antiguos';
-	@override String get scanning => 'Buscando stickers…';
+	@override String get loading => 'Cargando stickers…';
 	@override String scanned_count({required Object count}) => 'Archivos revisados: ${count}';
 	@override String get audio_notice => 'Las animaciones WebP se reproducen automáticamente. El audio de stickers aún no está disponible porque WhatsApp lo guarda por separado.';
 	@override String get empty_title => 'No se encontraron stickers';
@@ -366,6 +367,7 @@ extension on TranslationsEs {
 			'documents.category_archive' => 'Comprimidos',
 			'documents.category_other' => 'Otros',
 			'documents.refresh' => 'Actualizar',
+			'documents.loading' => 'Cargando documentos…',
 			'documents.empty_title' => 'No se encontraron documentos',
 			'documents.no_filtered_files' => 'No hay archivos en esta categoría',
 			'documents.empty_subtitle' => 'Aquí aparecen los archivos de las carpetas de documentos de WhatsApp y WhatsApp Business.',
@@ -385,7 +387,7 @@ extension on TranslationsEs {
 			'stickers.sort_label' => 'Ordenar por fecha',
 			'stickers.newest_first' => 'Más recientes',
 			'stickers.oldest_first' => 'Más antiguos',
-			'stickers.scanning' => 'Buscando stickers…',
+			'stickers.loading' => 'Cargando stickers…',
 			'stickers.scanned_count' => ({required Object count}) => 'Archivos revisados: ${count}',
 			'stickers.audio_notice' => 'Las animaciones WebP se reproducen automáticamente. El audio de stickers aún no está disponible porque WhatsApp lo guarda por separado.',
 			'stickers.empty_title' => 'No se encontraron stickers',

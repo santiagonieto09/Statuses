@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,9 @@ import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/document_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/ui/screens/documents_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/ui/theme/light_theme.dart';
+import 'package:statuses/ui/widgets/app_loading_state.dart';
 
 import '../../mocks.dart';
 
@@ -45,6 +49,121 @@ void main() {
     statusNotifier.dispose();
     await sourceDirectory.delete(recursive: true);
     await cacheDirectory.delete(recursive: true);
+  });
+
+  testWidgets('shows the shared loading state while documents load',
+      (tester) async {
+    final repository = _PendingDocumentRepository();
+    final pendingNotifier = DocumentNotifier(repository, enableWatching: false);
+    final pendingStatusNotifier = StatusNotifier(FakeStatusRepository());
+    addTearDown(pendingNotifier.dispose);
+    addTearDown(pendingStatusNotifier.dispose);
+
+    final load = pendingNotifier.loadDocuments();
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          theme: LightTheme.theme,
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<DocumentNotifier>.value(
+                value: pendingNotifier,
+              ),
+              ChangeNotifierProvider<StatusNotifier>.value(
+                value: pendingStatusNotifier,
+              ),
+            ],
+            child: const Scaffold(body: DocumentsScreen()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(AppLoadingState), findsOneWidget);
+    expect(
+      find.text(AppLocale.en.translations.documents.loading),
+      findsOneWidget,
+    );
+    final spinner = tester.widget<CircularProgressIndicator>(
+      find.byType(CircularProgressIndicator),
+    );
+    expect(spinner.color, isNull);
+    expect(LightTheme.theme.progressIndicatorTheme.color, AppColors.primary);
+
+    repository.complete();
+    await load;
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('deleting a document uses the global success notification',
+      (tester) async {
+    final repository = _InMemoryDocumentRepository([
+      DocumentEntry(
+        filePath: '${sourceDirectory.path}/report.pdf',
+        fileName: 'report.pdf',
+        extension: 'pdf',
+        fileSize: 9,
+        lastModified: DateTime(2026, 1, 1),
+        category: DocumentCategory.pdf,
+        mimeType: 'application/pdf',
+      ),
+    ]);
+    final deleteNotifier = DocumentNotifier(repository, enableWatching: false);
+    final deleteStatusNotifier = StatusNotifier(FakeStatusRepository());
+    addTearDown(deleteNotifier.dispose);
+    addTearDown(deleteStatusNotifier.dispose);
+    await deleteNotifier.loadDocuments();
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          theme: LightTheme.theme,
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<DocumentNotifier>.value(
+                value: deleteNotifier,
+              ),
+              ChangeNotifierProvider<StatusNotifier>.value(
+                value: deleteStatusNotifier,
+              ),
+            ],
+            child: const Scaffold(body: DocumentsScreen()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final card = find.ancestor(
+      of: find.text('report.pdf'),
+      matching: find.byType(Card),
+    );
+    await tester.tap(
+      find.descendant(of: card, matching: find.byIcon(Icons.more_vert)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppLocale.en.translations.saved.delete).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppLocale.en.translations.saved.delete).last);
+    await tester.pumpAndSettle();
+
+    expect(repository.deletedEntries, hasLength(1));
+    expect(
+      find.text(AppLocale.en.translations.documents.deleted),
+      findsOneWidget,
+    );
+    final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(snackBar.backgroundColor, AppColors.success);
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.byIcon(Icons.check_circle_rounded),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('filters documents and toggles the shared grid/list mode',
@@ -85,4 +204,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(statusNotifier.viewMode, ViewMode.list);
   });
+}
+
+class _InMemoryDocumentRepository extends DocumentRepository {
+  _InMemoryDocumentRepository(this.entries) : super(documentPaths: const []);
+
+  final List<DocumentEntry> entries;
+  final List<DocumentEntry> deletedEntries = [];
+
+  @override
+  Future<List<DocumentEntry>> loadDocuments({
+    bool forceRefresh = false,
+    void Function(List<DocumentEntry>)? onCached,
+  }) async =>
+      entries;
+
+  @override
+  Future<void> deleteDocument(DocumentEntry entry) async {
+    deletedEntries.add(entry);
+    entries.removeWhere((item) => item.filePath == entry.filePath);
+  }
+}
+
+class _PendingDocumentRepository extends DocumentRepository {
+  _PendingDocumentRepository() : super(documentPaths: const []);
+
+  final Completer<List<DocumentEntry>> _completion =
+      Completer<List<DocumentEntry>>();
+
+  @override
+  Future<List<DocumentEntry>> loadDocuments({
+    bool forceRefresh = false,
+    void Function(List<DocumentEntry>)? onCached,
+  }) =>
+      _completion.future;
+
+  void complete() => _completion.complete(const []);
 }

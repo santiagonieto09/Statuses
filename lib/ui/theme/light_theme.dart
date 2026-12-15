@@ -98,6 +98,10 @@ class LightTheme {
         ),
         behavior: SnackBarBehavior.floating,
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.primary,
+        linearTrackColor: AppColors.primaryLight,
+      ),
     );
   }
 }

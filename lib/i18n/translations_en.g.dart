@@ -149,6 +149,9 @@ class Translations$documents$en {
 	/// en: 'Refresh'
 	String get refresh => 'Refresh';
 
+	/// en: 'Loading documents…'
+	String get loading => 'Loading documents…';
+
 	/// en: 'No documents found'
 	String get empty_title => 'No documents found';
 
@@ -215,8 +218,8 @@ class Translations$stickers$en {
 	/// en: 'Oldest first'
 	String get oldest_first => 'Oldest first';
 
-	/// en: 'Scanning stickers…'
-	String get scanning => 'Scanning stickers…';
+	/// en: 'Loading stickers…'
+	String get loading => 'Loading stickers…';
 
 	/// en: 'Files checked: $count'
 	String scanned_count({required Object count}) => 'Files checked: ${count}';
@@ -721,6 +724,7 @@ extension on Translations {
 			'documents.category_archive' => 'Compressed files',
 			'documents.category_other' => 'Other',
 			'documents.refresh' => 'Refresh',
+			'documents.loading' => 'Loading documents…',
 			'documents.empty_title' => 'No documents found',
 			'documents.no_filtered_files' => 'No files in this category',
 			'documents.empty_subtitle' => 'Files from WhatsApp and WhatsApp Business document folders appear here.',
@@ -740,7 +744,7 @@ extension on Translations {
 			'stickers.sort_label' => 'Sort by date',
 			'stickers.newest_first' => 'Newest first',
 			'stickers.oldest_first' => 'Oldest first',
-			'stickers.scanning' => 'Scanning stickers…',
+			'stickers.loading' => 'Loading stickers…',
 			'stickers.scanned_count' => ({required Object count}) => 'Files checked: ${count}',
 			'stickers.audio_notice' => 'Animated WebP stickers play automatically. Sticker audio is not available yet because WhatsApp stores it separately.',
 			'stickers.empty_title' => 'No stickers found',

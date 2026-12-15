@@ -104,10 +104,7 @@ class _PermissionScreenState extends State<PermissionScreen>
       child: SizedBox(
         width: 32,
         height: 32,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5,
-          color: AppColors.accent(context),
-        ),
+        child: const CircularProgressIndicator(strokeWidth: 2.5),
       ),
     );
   }

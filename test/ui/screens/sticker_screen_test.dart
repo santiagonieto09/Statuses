@@ -13,6 +13,8 @@ import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/ui/screens/sticker_screen.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/theme/dark_theme.dart';
+import 'package:statuses/ui/theme/light_theme.dart';
+import 'package:statuses/ui/widgets/app_loading_state.dart';
 
 import '../../mocks.dart';
 
@@ -23,6 +25,33 @@ void main() {
 
   setUp(() {
     LocaleSettings.setLocaleSync(AppLocale.en);
+  });
+
+  testWidgets('shows the shared loading state on first access', (tester) async {
+    final repository = _PendingStickerRepository();
+    final notifier = StickerNotifier(repository, enableWatching: false);
+    final statusNotifier = StatusNotifier(FakeStatusRepository());
+    addTearDown(notifier.dispose);
+    addTearDown(statusNotifier.dispose);
+
+    final load = notifier.loadStickers();
+    await tester.pumpWidget(
+      _stickerScreenApp(notifier, statusNotifier, theme: LightTheme.theme),
+    );
+    await tester.pump();
+
+    expect(find.byType(AppLoadingState), findsOneWidget);
+    expect(
+        find.text(AppLocale.en.translations.stickers.loading), findsOneWidget);
+    final spinner = tester.widget<CircularProgressIndicator>(
+      find.byType(CircularProgressIndicator),
+    );
+    expect(spinner.color, isNull);
+    expect(LightTheme.theme.progressIndicatorTheme.color, AppColors.primary);
+
+    repository.complete();
+    await load;
+    await tester.pumpAndSettle();
   });
 
   testWidgets('shows partial stickers while the initial scan continues',
@@ -240,6 +269,22 @@ Widget _stickerScreenApp(
       ),
     ),
   );
+}
+
+class _PendingStickerRepository extends StickerRepository {
+  _PendingStickerRepository() : super(stickerPaths: const []);
+
+  final Completer<List<StickerFile>> _completion =
+      Completer<List<StickerFile>>();
+
+  @override
+  Future<List<StickerFile>> loadStickers({
+    StickerScanProgress? onProgress,
+    void Function(List<StickerFile>)? onCached,
+  }) =>
+      _completion.future;
+
+  void complete() => _completion.complete(const []);
 }
 
 class _ProgressStickerRepository extends StickerRepository {

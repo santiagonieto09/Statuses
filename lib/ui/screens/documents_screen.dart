@@ -11,7 +11,9 @@ import 'package:statuses/providers/document_notifier.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/ui/screens/status_detail_screen.dart';
+import 'package:statuses/ui/theme/app_snack_bar.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/ui/widgets/app_loading_state.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 class DocumentsScreen extends StatelessWidget {
@@ -43,7 +45,7 @@ class DocumentsScreen extends StatelessWidget {
     );
 
     if (!hasLoaded && isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return AppLoadingState(message: translations.documents.loading);
     }
     if (error != null && allDocuments.isEmpty) {
       return _buildError(context, translations);
@@ -279,7 +281,7 @@ class DocumentsScreen extends StatelessWidget {
       final message = error.code == 'NO_COMPATIBLE_APP'
           ? Translations.of(context).documents.no_compatible_app
           : Translations.of(context).documents.open_error;
-      _showMessage(context, message);
+      AppSnackBar.showError(context, message);
     }
   }
 
@@ -300,7 +302,10 @@ class DocumentsScreen extends StatelessWidget {
         notifier.clearState();
         await notifier.shareFile(entry.filePath, mimeType: entry.mimeType);
         if (context.mounted && notifier.error != null) {
-          _showMessage(context, Translations.of(context).documents.share_error);
+          AppSnackBar.showError(
+            context,
+            Translations.of(context).documents.share_error,
+          );
         }
         return;
       case _DocumentAction.info:
@@ -386,19 +391,19 @@ class DocumentsScreen extends StatelessWidget {
     try {
       await context.read<DocumentNotifier>().deleteDocument(entry);
       if (context.mounted) {
-        _showMessage(context, Translations.of(context).documents.deleted);
+        AppSnackBar.showSuccess(
+          context,
+          Translations.of(context).documents.deleted,
+        );
       }
     } on FileSystemException {
       if (context.mounted) {
-        _showMessage(context, Translations.of(context).documents.delete_error);
+        AppSnackBar.showError(
+          context,
+          Translations.of(context).documents.delete_error,
+        );
       }
     }
-  }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/data/services/video_thumbnail_service.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/ui/theme/app_snack_bar.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/utils/date_formatter.dart';
 import 'package:statuses/utils/file_utils.dart';
@@ -358,59 +359,18 @@ class _StatusDetailScreenState extends State<StatusDetailScreen> {
     final notifier = context.read<DownloadNotifier>();
     if (notifier.savedFilePaths.contains(_current.fileName)) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle_rounded,
-                    color: AppColors.onSuccess, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    t.detail.saved_badge,
-                    style: const TextStyle(color: AppColors.onSuccess),
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: AppColors.success,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppSnackBar.showSuccess(context, t.detail.saved_badge);
       }
       return;
     }
     await notifier.downloadStatus(_current);
     if (context.mounted) {
       final success = notifier.error == null;
-      final foreground = success ? AppColors.onSuccess : AppColors.onError;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(
-                success
-                    ? Icons.check_circle_rounded
-                    : Icons.error_rounded,
-                color: foreground,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  success
-                      ? t.detail.saved_successfully
-                      : notifier.error!,
-                  style: TextStyle(color: foreground),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: success ? AppColors.success : AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      if (success) {
+        AppSnackBar.showSuccess(context, t.detail.saved_successfully);
+      } else {
+        AppSnackBar.showError(context, notifier.error!);
+      }
     }
   }
 

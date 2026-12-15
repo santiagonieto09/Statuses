@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.12.1] - 2026-12-15
+
+### Performance
+- UI: evitar la medición y reconstrucción de las pestañas ocultas al abrir el teclado en Documentos
+- Guardados: escuchar solo los cambios de ancho de pantalla en lugar de todos los cambios de MediaQuery
+
+### Fixed
+- UI: conservar el estado, la selección y el desplazamiento de cada pestaña al navegar entre ellas
+
+---
+
 ## [1.12.0] - 2026-12-15
 
 ### Added

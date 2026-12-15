@@ -277,8 +277,8 @@ class DownloadNotifier extends ChangeNotifier {
     await _share(() => _service.shareStatus(status));
   }
 
-  Future<void> shareFile(String filePath) async {
-    await _share(() => _service.shareFile(filePath));
+  Future<void> shareFile(String filePath, {String? mimeType}) async {
+    await _share(() => _service.shareFile(filePath, mimeType: mimeType));
   }
 
   Future<void> _share(Future<void> Function() share) async {

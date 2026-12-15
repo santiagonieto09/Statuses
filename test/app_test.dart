@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/app.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
+import 'package:statuses/data/repositories/document_repository.dart';
 import 'package:statuses/data/services/permission_service.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/document_notifier.dart';
 import 'package:statuses/providers/locale_notifier.dart';
 import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
@@ -36,6 +38,10 @@ class _AppHarness {
   late final StickerNotifier stickerNotifier = StickerNotifier(
     StickerRepository(stickerPaths: const []),
   );
+  late final DocumentNotifier documentNotifier = DocumentNotifier(
+    DocumentRepository(documentPaths: const []),
+    enableWatching: false,
+  );
   late final DownloadNotifier downloadNotifier =
       DownloadNotifier(service: FakeDownloadService());
   late final NotificationNotifier notificationNotifier = NotificationNotifier(
@@ -50,6 +56,7 @@ class _AppHarness {
         ChangeNotifierProvider<LocaleNotifier>.value(value: localeNotifier),
         ChangeNotifierProvider<StatusNotifier>.value(value: statusNotifier),
         ChangeNotifierProvider<StickerNotifier>.value(value: stickerNotifier),
+        ChangeNotifierProvider<DocumentNotifier>.value(value: documentNotifier),
         ChangeNotifierProvider<DownloadNotifier>.value(value: downloadNotifier),
         ChangeNotifierProvider<NotificationNotifier>.value(
           value: notificationNotifier,
@@ -68,6 +75,7 @@ class _AppHarness {
     notificationNotifier.dispose();
     statusNotifier.dispose();
     stickerNotifier.dispose();
+    documentNotifier.dispose();
     localeNotifier.dispose();
   }
 }

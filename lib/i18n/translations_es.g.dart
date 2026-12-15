@@ -42,6 +42,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$app$es app = _Translations$app$es._(_root);
 	@override late final _Translations$filter$es filter = _Translations$filter$es._(_root);
 	@override late final _Translations$nav$es nav = _Translations$nav$es._(_root);
+	@override late final _Translations$documents$es documents = _Translations$documents$es._(_root);
 	@override late final _Translations$stickers$es stickers = _Translations$stickers$es._(_root);
 	@override late final _Translations$detail$es detail = _Translations$detail$es._(_root);
 	@override late final _Translations$saved$es saved = _Translations$saved$es._(_root);
@@ -84,7 +85,44 @@ class _Translations$nav$es extends Translations$nav$en {
 	@override String get statuses => 'Novedades';
 	@override String get saved => 'Guardados';
 	@override String get stickers => 'Stickers';
+	@override String get documents => 'Documentos';
 	@override String get more_options => 'Más opciones';
+}
+
+// Path: documents
+class _Translations$documents$es extends Translations$documents$en {
+	_Translations$documents$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get filter_all => 'Todos';
+	@override String get category_pdf => 'PDF';
+	@override String get category_text => 'Word y texto';
+	@override String get category_spreadsheet => 'Hojas de cálculo';
+	@override String get category_presentation => 'Presentaciones';
+	@override String get category_image => 'Imágenes';
+	@override String get category_video => 'Videos';
+	@override String get category_audio => 'Audio';
+	@override String get category_archive => 'Comprimidos';
+	@override String get category_other => 'Otros';
+	@override String get refresh => 'Actualizar';
+	@override String get empty_title => 'No se encontraron documentos';
+	@override String get no_filtered_files => 'No hay archivos en esta categoría';
+	@override String get empty_subtitle => 'Aquí aparecen los archivos de las carpetas de documentos de WhatsApp y WhatsApp Business.';
+	@override String get load_error => 'No se pudieron cargar los documentos. Verifica el acceso al almacenamiento e inténtalo de nuevo.';
+	@override String get file_actions => 'Acciones del archivo';
+	@override String get open => 'Abrir';
+	@override String get no_compatible_app => 'No hay una aplicación compatible instalada para abrir este archivo.';
+	@override String get open_error => 'No se pudo abrir el archivo.';
+	@override String get share_error => 'No se pudo compartir el archivo.';
+	@override String get info_title => 'Información del documento';
+	@override String get location => 'Ubicación';
+	@override String get unknown_format => 'Formato desconocido';
+	@override String get delete_title => '¿Eliminar documento?';
+	@override String get delete_message => 'El archivo se eliminará permanentemente. Esta acción no se puede deshacer.';
+	@override String get deleted => 'Documento eliminado.';
+	@override String get delete_error => 'No se pudo eliminar el documento. Verifica el acceso al almacenamiento.';
 }
 
 // Path: stickers
@@ -164,7 +202,7 @@ class _Translations$permission$es extends Translations$permission$en {
 
 	// Translations
 	@override String get title => 'Permitir acceso al almacenamiento';
-	@override String get description => 'Statuses necesita acceso al almacenamiento para localizar y mostrar los estados multimedia disponibles en tu dispositivo.';
+	@override String get description => 'Statuses necesita acceso al almacenamiento para localizar estados, stickers y documentos de WhatsApp. Tus archivos permanecen en el dispositivo.';
 	@override String get grant_access => 'Conceder acceso';
 	@override String get permanently_denied => 'El permiso fue denegado permanentemente.\nActívalo en Ajustes.';
 	@override String get open_settings => 'Abrir Ajustes';
@@ -250,11 +288,13 @@ class _Translations$help$es extends Translations$help$en {
 	@override String get title => 'Centro de ayuda';
 	@override String get how_to_use_title => 'Cómo usar';
 	@override String get grant_permissions_title => 'Conceder permisos';
-	@override String get grant_permissions_body => 'Al abrir la app por primera vez, se solicitará acceso al almacenamiento. Toca "Conceder acceso" para permitir la lectura de los estados de WhatsApp. Tus archivos permanecen en tu dispositivo.';
+	@override String get grant_permissions_body => 'Al abrir la app por primera vez, se solicitará acceso al almacenamiento. Toca "Conceder acceso" para leer estados, stickers y documentos de WhatsApp. Tus archivos permanecen en tu dispositivo.';
 	@override String get view_statuses_title => 'Ver historias';
 	@override String get view_statuses_body => 'Abre WhatsApp y visualiza algunas historias. Luego vuelve a Statuses y aparecerán automáticamente. Usa los filtros para mostrar todo, fotos o videos.';
 	@override String get stickers_title => 'Explorar stickers';
 	@override String get stickers_body => 'En Stickers puedes consultar WebP estáticos y animados de WhatsApp y WhatsApp Business, ordenarlos por fecha y actualizar la lista. El audio aún no está disponible porque WhatsApp lo guarda por separado y no se puede asociar de forma fiable desde estas carpetas.';
+	@override String get documents_title => 'Gestionar documentos';
+	@override String get documents_body => 'Documentos explora las carpetas de WhatsApp y WhatsApp Business, permite filtrar por tipo y cambiar entre cuadrícula y lista, además de abrir, compartir, consultar información o eliminar archivos. Las imágenes y videos usan el visor integrado.';
 	@override String get save_statuses_title => 'Guardar historias';
 	@override String get save_statuses_body => 'Toca una historia para abrirla en pantalla completa. Usa el botón de descarga o el menú para guardarla en tu dispositivo.';
 	@override String get share_content_title => 'Compartir contenido';
@@ -313,7 +353,35 @@ extension on TranslationsEs {
 			'nav.statuses' => 'Novedades',
 			'nav.saved' => 'Guardados',
 			'nav.stickers' => 'Stickers',
+			'nav.documents' => 'Documentos',
 			'nav.more_options' => 'Más opciones',
+			'documents.filter_all' => 'Todos',
+			'documents.category_pdf' => 'PDF',
+			'documents.category_text' => 'Word y texto',
+			'documents.category_spreadsheet' => 'Hojas de cálculo',
+			'documents.category_presentation' => 'Presentaciones',
+			'documents.category_image' => 'Imágenes',
+			'documents.category_video' => 'Videos',
+			'documents.category_audio' => 'Audio',
+			'documents.category_archive' => 'Comprimidos',
+			'documents.category_other' => 'Otros',
+			'documents.refresh' => 'Actualizar',
+			'documents.empty_title' => 'No se encontraron documentos',
+			'documents.no_filtered_files' => 'No hay archivos en esta categoría',
+			'documents.empty_subtitle' => 'Aquí aparecen los archivos de las carpetas de documentos de WhatsApp y WhatsApp Business.',
+			'documents.load_error' => 'No se pudieron cargar los documentos. Verifica el acceso al almacenamiento e inténtalo de nuevo.',
+			'documents.file_actions' => 'Acciones del archivo',
+			'documents.open' => 'Abrir',
+			'documents.no_compatible_app' => 'No hay una aplicación compatible instalada para abrir este archivo.',
+			'documents.open_error' => 'No se pudo abrir el archivo.',
+			'documents.share_error' => 'No se pudo compartir el archivo.',
+			'documents.info_title' => 'Información del documento',
+			'documents.location' => 'Ubicación',
+			'documents.unknown_format' => 'Formato desconocido',
+			'documents.delete_title' => '¿Eliminar documento?',
+			'documents.delete_message' => 'El archivo se eliminará permanentemente. Esta acción no se puede deshacer.',
+			'documents.deleted' => 'Documento eliminado.',
+			'documents.delete_error' => 'No se pudo eliminar el documento. Verifica el acceso al almacenamiento.',
 			'stickers.sort_label' => 'Ordenar por fecha',
 			'stickers.newest_first' => 'Más recientes',
 			'stickers.oldest_first' => 'Más antiguos',
@@ -357,7 +425,7 @@ extension on TranslationsEs {
 			'saved.select_all' => 'Seleccionar todo',
 			'saved.deselect_all' => 'Deseleccionar todo',
 			'permission.title' => 'Permitir acceso al almacenamiento',
-			'permission.description' => 'Statuses necesita acceso al almacenamiento para localizar y mostrar los estados multimedia disponibles en tu dispositivo.',
+			'permission.description' => 'Statuses necesita acceso al almacenamiento para localizar estados, stickers y documentos de WhatsApp. Tus archivos permanecen en el dispositivo.',
 			'permission.grant_access' => 'Conceder acceso',
 			'permission.permanently_denied' => 'El permiso fue denegado permanentemente.\nActívalo en Ajustes.',
 			'permission.open_settings' => 'Abrir Ajustes',
@@ -407,11 +475,13 @@ extension on TranslationsEs {
 			'help.title' => 'Centro de ayuda',
 			'help.how_to_use_title' => 'Cómo usar',
 			'help.grant_permissions_title' => 'Conceder permisos',
-			'help.grant_permissions_body' => 'Al abrir la app por primera vez, se solicitará acceso al almacenamiento. Toca "Conceder acceso" para permitir la lectura de los estados de WhatsApp. Tus archivos permanecen en tu dispositivo.',
+			'help.grant_permissions_body' => 'Al abrir la app por primera vez, se solicitará acceso al almacenamiento. Toca "Conceder acceso" para leer estados, stickers y documentos de WhatsApp. Tus archivos permanecen en tu dispositivo.',
 			'help.view_statuses_title' => 'Ver historias',
 			'help.view_statuses_body' => 'Abre WhatsApp y visualiza algunas historias. Luego vuelve a Statuses y aparecerán automáticamente. Usa los filtros para mostrar todo, fotos o videos.',
 			'help.stickers_title' => 'Explorar stickers',
 			'help.stickers_body' => 'En Stickers puedes consultar WebP estáticos y animados de WhatsApp y WhatsApp Business, ordenarlos por fecha y actualizar la lista. El audio aún no está disponible porque WhatsApp lo guarda por separado y no se puede asociar de forma fiable desde estas carpetas.',
+			'help.documents_title' => 'Gestionar documentos',
+			'help.documents_body' => 'Documentos explora las carpetas de WhatsApp y WhatsApp Business, permite filtrar por tipo y cambiar entre cuadrícula y lista, además de abrir, compartir, consultar información o eliminar archivos. Las imágenes y videos usan el visor integrado.',
 			'help.save_statuses_title' => 'Guardar historias',
 			'help.save_statuses_body' => 'Toca una historia para abrirla en pantalla completa. Usa el botón de descarga o el menú para guardarla en tu dispositivo.',
 			'help.share_content_title' => 'Compartir contenido',

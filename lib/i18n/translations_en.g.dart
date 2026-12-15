@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$app$en app = Translations$app$en.internal(_root);
 	late final Translations$filter$en filter = Translations$filter$en.internal(_root);
 	late final Translations$nav$en nav = Translations$nav$en.internal(_root);
+	late final Translations$documents$en documents = Translations$documents$en.internal(_root);
 	late final Translations$stickers$en stickers = Translations$stickers$en.internal(_root);
 	late final Translations$detail$en detail = Translations$detail$en.internal(_root);
 	late final Translations$saved$en saved = Translations$saved$en.internal(_root);
@@ -100,8 +101,101 @@ class Translations$nav$en {
 	/// en: 'Stickers'
 	String get stickers => 'Stickers';
 
+	/// en: 'Documents'
+	String get documents => 'Documents';
+
 	/// en: 'More options'
 	String get more_options => 'More options';
+}
+
+// Path: documents
+class Translations$documents$en {
+	Translations$documents$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All files'
+	String get filter_all => 'All files';
+
+	/// en: 'PDF'
+	String get category_pdf => 'PDF';
+
+	/// en: 'Word and text'
+	String get category_text => 'Word and text';
+
+	/// en: 'Spreadsheets'
+	String get category_spreadsheet => 'Spreadsheets';
+
+	/// en: 'Presentations'
+	String get category_presentation => 'Presentations';
+
+	/// en: 'Images'
+	String get category_image => 'Images';
+
+	/// en: 'Videos'
+	String get category_video => 'Videos';
+
+	/// en: 'Audio'
+	String get category_audio => 'Audio';
+
+	/// en: 'Compressed files'
+	String get category_archive => 'Compressed files';
+
+	/// en: 'Other'
+	String get category_other => 'Other';
+
+	/// en: 'Refresh'
+	String get refresh => 'Refresh';
+
+	/// en: 'No documents found'
+	String get empty_title => 'No documents found';
+
+	/// en: 'No files in this category'
+	String get no_filtered_files => 'No files in this category';
+
+	/// en: 'Files from WhatsApp and WhatsApp Business document folders appear here.'
+	String get empty_subtitle => 'Files from WhatsApp and WhatsApp Business document folders appear here.';
+
+	/// en: 'Documents could not be loaded. Check storage access and try again.'
+	String get load_error => 'Documents could not be loaded. Check storage access and try again.';
+
+	/// en: 'File actions'
+	String get file_actions => 'File actions';
+
+	/// en: 'Open'
+	String get open => 'Open';
+
+	/// en: 'No compatible app is installed to open this file.'
+	String get no_compatible_app => 'No compatible app is installed to open this file.';
+
+	/// en: 'The file could not be opened.'
+	String get open_error => 'The file could not be opened.';
+
+	/// en: 'The file could not be shared.'
+	String get share_error => 'The file could not be shared.';
+
+	/// en: 'Document information'
+	String get info_title => 'Document information';
+
+	/// en: 'Location'
+	String get location => 'Location';
+
+	/// en: 'Unknown format'
+	String get unknown_format => 'Unknown format';
+
+	/// en: 'Delete document?'
+	String get delete_title => 'Delete document?';
+
+	/// en: 'This file will be permanently deleted. This action cannot be undone.'
+	String get delete_message => 'This file will be permanently deleted. This action cannot be undone.';
+
+	/// en: 'Document deleted.'
+	String get deleted => 'Document deleted.';
+
+	/// en: 'The document could not be deleted. Check storage access.'
+	String get delete_error => 'The document could not be deleted. Check storage access.';
 }
 
 // Path: stickers
@@ -268,8 +362,8 @@ class Translations$permission$en {
 	/// en: 'Storage Access Required'
 	String get title => 'Storage Access Required';
 
-	/// en: 'Statuses needs access to your storage to read WhatsApp status media files. Your files remain on your device.'
-	String get description => 'Statuses needs access to your storage to read WhatsApp status media files. Your files remain on your device.';
+	/// en: 'Statuses needs storage access to read WhatsApp statuses, stickers, and documents. Your files remain on your device.'
+	String get description => 'Statuses needs storage access to read WhatsApp statuses, stickers, and documents. Your files remain on your device.';
 
 	/// en: 'Grant Access'
 	String get grant_access => 'Grant Access';
@@ -454,8 +548,8 @@ class Translations$help$en {
 	/// en: 'Grant permissions'
 	String get grant_permissions_title => 'Grant permissions';
 
-	/// en: 'On first launch, the app will ask for storage access. Tap "Grant Access" to allow reading WhatsApp status files. Your files stay on your device.'
-	String get grant_permissions_body => 'On first launch, the app will ask for storage access. Tap "Grant Access" to allow reading WhatsApp status files. Your files stay on your device.';
+	/// en: 'On first launch, the app will ask for storage access. Tap "Grant Access" to read WhatsApp statuses, stickers, and documents. Your files stay on your device.'
+	String get grant_permissions_body => 'On first launch, the app will ask for storage access. Tap "Grant Access" to read WhatsApp statuses, stickers, and documents. Your files stay on your device.';
 
 	/// en: 'View stories'
 	String get view_statuses_title => 'View stories';
@@ -468,6 +562,12 @@ class Translations$help$en {
 
 	/// en: 'The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.'
 	String get stickers_body => 'The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.';
+
+	/// en: 'Manage documents'
+	String get documents_title => 'Manage documents';
+
+	/// en: 'Documents scans WhatsApp and WhatsApp Business document folders, supports type filters and grid/list views, and lets you open, share, inspect, or delete files. Images and videos use the built-in viewer.'
+	String get documents_body => 'Documents scans WhatsApp and WhatsApp Business document folders, supports type filters and grid/list views, and lets you open, share, inspect, or delete files. Images and videos use the built-in viewer.';
 
 	/// en: 'Save stories'
 	String get save_statuses_title => 'Save stories';
@@ -608,7 +708,35 @@ extension on Translations {
 			'nav.statuses' => 'Updates',
 			'nav.saved' => 'Saved',
 			'nav.stickers' => 'Stickers',
+			'nav.documents' => 'Documents',
 			'nav.more_options' => 'More options',
+			'documents.filter_all' => 'All files',
+			'documents.category_pdf' => 'PDF',
+			'documents.category_text' => 'Word and text',
+			'documents.category_spreadsheet' => 'Spreadsheets',
+			'documents.category_presentation' => 'Presentations',
+			'documents.category_image' => 'Images',
+			'documents.category_video' => 'Videos',
+			'documents.category_audio' => 'Audio',
+			'documents.category_archive' => 'Compressed files',
+			'documents.category_other' => 'Other',
+			'documents.refresh' => 'Refresh',
+			'documents.empty_title' => 'No documents found',
+			'documents.no_filtered_files' => 'No files in this category',
+			'documents.empty_subtitle' => 'Files from WhatsApp and WhatsApp Business document folders appear here.',
+			'documents.load_error' => 'Documents could not be loaded. Check storage access and try again.',
+			'documents.file_actions' => 'File actions',
+			'documents.open' => 'Open',
+			'documents.no_compatible_app' => 'No compatible app is installed to open this file.',
+			'documents.open_error' => 'The file could not be opened.',
+			'documents.share_error' => 'The file could not be shared.',
+			'documents.info_title' => 'Document information',
+			'documents.location' => 'Location',
+			'documents.unknown_format' => 'Unknown format',
+			'documents.delete_title' => 'Delete document?',
+			'documents.delete_message' => 'This file will be permanently deleted. This action cannot be undone.',
+			'documents.deleted' => 'Document deleted.',
+			'documents.delete_error' => 'The document could not be deleted. Check storage access.',
 			'stickers.sort_label' => 'Sort by date',
 			'stickers.newest_first' => 'Newest first',
 			'stickers.oldest_first' => 'Oldest first',
@@ -652,7 +780,7 @@ extension on Translations {
 			'saved.select_all' => 'Select all',
 			'saved.deselect_all' => 'Deselect all',
 			'permission.title' => 'Storage Access Required',
-			'permission.description' => 'Statuses needs access to your storage to read WhatsApp status media files. Your files remain on your device.',
+			'permission.description' => 'Statuses needs storage access to read WhatsApp statuses, stickers, and documents. Your files remain on your device.',
 			'permission.grant_access' => 'Grant Access',
 			'permission.permanently_denied' => 'Permission was permanently denied.\nPlease enable it in Settings.',
 			'permission.open_settings' => 'Open Settings',
@@ -702,11 +830,13 @@ extension on Translations {
 			'help.title' => 'Help Center',
 			'help.how_to_use_title' => 'How to use',
 			'help.grant_permissions_title' => 'Grant permissions',
-			'help.grant_permissions_body' => 'On first launch, the app will ask for storage access. Tap "Grant Access" to allow reading WhatsApp status files. Your files stay on your device.',
+			'help.grant_permissions_body' => 'On first launch, the app will ask for storage access. Tap "Grant Access" to read WhatsApp statuses, stickers, and documents. Your files stay on your device.',
 			'help.view_statuses_title' => 'View stories',
 			'help.view_statuses_body' => 'Open WhatsApp and view some stories. Then come back to Statuses and they will appear automatically. Use the filter chips to show all, photos, or videos.',
 			'help.stickers_title' => 'Browse stickers',
 			'help.stickers_body' => 'The Stickers section displays static and animated WebP files from WhatsApp and WhatsApp Business, sorted by modification date, and refreshes the list automatically. Audio is not available yet because WhatsApp stores it separately and it cannot be reliably associated from these folders.',
+			'help.documents_title' => 'Manage documents',
+			'help.documents_body' => 'Documents scans WhatsApp and WhatsApp Business document folders, supports type filters and grid/list views, and lets you open, share, inspect, or delete files. Images and videos use the built-in viewer.',
 			'help.save_statuses_title' => 'Save stories',
 			'help.save_statuses_body' => 'Tap a story to open it in full screen. Use the Download button or the menu to save it to your device.',
 			'help.share_content_title' => 'Share content',

@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/document_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/ui/screens/saved_statuses_screen.dart';
 import 'package:statuses/ui/screens/status_grid_screen.dart';
 import 'package:statuses/ui/screens/status_list_screen.dart';
 import 'package:statuses/ui/screens/sticker_screen.dart';
+import 'package:statuses/ui/screens/documents_screen.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/filter_chips.dart';
 import 'package:statuses/i18n/translations.g.dart';
@@ -30,16 +32,24 @@ void _registerFrameTiming() {
     for (final t in timings) {
       final buildMs = t.buildDuration.inMicroseconds ~/ 1000;
       final rasterMs = t.rasterDuration.inMicroseconds ~/ 1000;
-      final totalMs = (t.buildDuration.inMicroseconds + t.rasterDuration.inMicroseconds) ~/ 1000;
+      final totalMs =
+          (t.buildDuration.inMicroseconds + t.rasterDuration.inMicroseconds) ~/
+              1000;
       _frameTimings.add(_FrameTiming(buildMs, rasterMs, totalMs));
 
       if (totalMs > 16) {
         var flag = '';
-        if (totalMs > 100) { flag = ' <<<< CRITICO'; }
-        else if (totalMs > 50) { flag = ' <<< ALTO'; }
-        else if (totalMs > 33) { flag = ' << MEDIO'; }
-        else if (totalMs > 16) { flag = ' < LEVE'; }
-        debugPrint('[FRAME] build=${buildMs}ms raster=${rasterMs}ms total=${totalMs}ms$flag');
+        if (totalMs > 100) {
+          flag = ' <<<< CRITICO';
+        } else if (totalMs > 50) {
+          flag = ' <<< ALTO';
+        } else if (totalMs > 33) {
+          flag = ' << MEDIO';
+        } else if (totalMs > 16) {
+          flag = ' < LEVE';
+        }
+        debugPrint(
+            '[FRAME] build=${buildMs}ms raster=${rasterMs}ms total=${totalMs}ms$flag');
       }
     }
   });
@@ -51,15 +61,19 @@ void printFrameSummary() {
   debugPrint('===== FRAME SUMMARY =====');
   debugPrint('Total frames capturados: ${_frameTimings.length}');
   debugPrint('Top 5 frames más lentos:');
-  for (var i = 0; i < (_frameTimings.length > 5 ? 5 : _frameTimings.length); i++) {
+  for (var i = 0;
+      i < (_frameTimings.length > 5 ? 5 : _frameTimings.length);
+      i++) {
     final f = _frameTimings[i];
-    debugPrint('  #${i + 1}: build=${f.build}ms raster=${f.raster}ms total=${f.total}ms');
+    debugPrint(
+        '  #${i + 1}: build=${f.build}ms raster=${f.raster}ms total=${f.total}ms');
   }
   final over16 = _frameTimings.where((f) => f.total > 16).length;
   final over33 = _frameTimings.where((f) => f.total > 33).length;
   final over50 = _frameTimings.where((f) => f.total > 50).length;
   final over100 = _frameTimings.where((f) => f.total > 100).length;
-  debugPrint('Frames >16ms: $over16  >33ms: $over33  >50ms: $over50  >100ms: $over100');
+  debugPrint(
+      'Frames >16ms: $over16  >33ms: $over33  >50ms: $over50  >100ms: $over100');
   debugPrint('=========================');
 }
 
@@ -130,7 +144,7 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ],
-        bottom: _currentIndex == 2
+        bottom: _currentIndex >= 2
             ? null
             : const PreferredSize(
                 preferredSize: Size.fromHeight(48),
@@ -145,18 +159,25 @@ class _AppShellState extends State<AppShell> {
           _StatusView(),
           SavedStatusesScreen(),
           StickerScreen(),
+          DocumentsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
           setState(() => _currentIndex = index);
-          if (index != 2) return;
-
-          final stickerNotifier = context.read<StickerNotifier>();
-          if (!stickerNotifier.hasLoadedStickers &&
-              !stickerNotifier.isLoading) {
-            unawaited(stickerNotifier.loadStickers());
+          if (index == 2) {
+            final stickerNotifier = context.read<StickerNotifier>();
+            if (!stickerNotifier.hasLoadedStickers &&
+                !stickerNotifier.isLoading) {
+              unawaited(stickerNotifier.loadStickers());
+            }
+          } else if (index == 3) {
+            final documentNotifier = context.read<DocumentNotifier>();
+            if (!documentNotifier.hasLoadedDocuments &&
+                !documentNotifier.isLoading) {
+              unawaited(documentNotifier.loadDocuments());
+            }
           }
         },
         destinations: [
@@ -191,12 +212,18 @@ class _AppShellState extends State<AppShell> {
             selectedIcon: const Icon(Icons.sticky_note_2),
             label: t.nav.stickers,
           ),
+          NavigationDestination(
+            icon: const Icon(Icons.folder_outlined),
+            selectedIcon: const Icon(Icons.folder_rounded),
+            label: t.nav.documents,
+          ),
         ],
       ),
     );
     buildSw.stop();
     if (buildSw.elapsedMilliseconds > 5) {
-      debugPrint('[PERF] AppShell.build: ${buildSw.elapsedMilliseconds}ms (statusCount=$statusCount)');
+      debugPrint(
+          '[PERF] AppShell.build: ${buildSw.elapsedMilliseconds}ms (statusCount=$statusCount)');
     }
     return result;
   }

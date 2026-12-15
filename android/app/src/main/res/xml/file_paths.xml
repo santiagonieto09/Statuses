@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <external-path name="statuses_downloads" path="Statuses/" />
+    <external-path name="whatsapp_media" path="Android/media/" />
+    <external-path name="legacy_whatsapp_media" path="WhatsApp/Media/" />
+    <external-path name="legacy_whatsapp_business_media" path="WhatsApp Business/Media/" />
     <external-cache-path name="cache" path="/" />
 </paths>

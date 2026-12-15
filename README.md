@@ -14,7 +14,7 @@
 
 </div>
 
-**Statuses** es una aplicación para Android desarrollada con Flutter. Permite explorar y guardar en el dispositivo estados multimedia y stickers que WhatsApp y WhatsApp Business ya almacenan localmente. [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/santiagonieto09/Statuses)
+**Statuses** es una aplicación para Android desarrollada con Flutter. Permite explorar estados multimedia, stickers y documentos que WhatsApp y WhatsApp Business ya almacenan localmente. [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/santiagonieto09/Statuses)
 
 ## Funcionalidades
 
@@ -36,6 +36,16 @@
 - Muestra el progreso de la primera lectura, que se ejecuta en un isolate, y actualiza archivos nuevos o modificados sin volver a procesar la colección completa.
 - **El audio de stickers no se reproduce actualmente.** WhatsApp lo almacena por separado y la aplicación no puede asociarlo de forma fiable al sticker desde estas carpetas.
 
+### Documentos
+
+- Explora recursivamente las carpetas de documentos de WhatsApp y WhatsApp Business, incluidas rutas antiguas compatibles.
+- Filtra PDF, documentos de texto, hojas de cálculo, presentaciones, imágenes, videos, audio, archivos comprimidos y otros formatos.
+- Cambia entre cuadrícula y lista usando la preferencia de vista compartida con Stickers.
+- Abre imágenes y videos en el visor integrado; los demás archivos se envían a una aplicación compatible instalada.
+- Comparte, elimina con confirmación y consulta nombre, formato, tamaño, ubicación y fecha.
+- Detecta firmas de archivo para clasificar los documentos correctamente, incluso si la extensión no coincide con el contenido.
+- Mantiene un índice local de metadatos y comprueba cambios periódicamente; no copia el contenido de documentos a la caché para explorarlos.
+
 ### Personalización y ayuda
 
 - Temas claro y oscuro.
@@ -53,6 +63,7 @@ Las ubicaciones examinadas incluyen:
 | --- | --- | --- |
 | Estados | `Android/media/com.whatsapp/WhatsApp/Media/.Statuses` | `Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses` |
 | Stickers | `Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Stickers` | `Android/media/com.whatsapp.w4b/WhatsApp Business/Media/WhatsApp Stickers` |
+| Documentos | `Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents` | `Android/media/com.whatsapp.w4b/WhatsApp Business/Media/WhatsApp Documents` |
 
 También se contemplan rutas antiguas de estados y variantes de capitalización. El acceso depende de la versión de Android y de los permisos concedidos:
 
@@ -62,7 +73,7 @@ También se contemplan rutas antiguas de estados y variantes de capitalización.
 | Android 11 o posterior (API 30+) | Acceso a todos los archivos para leer las carpetas multimedia de otras aplicaciones |
 | Android 13 o posterior (API 33+) | Permiso de notificaciones, si se habilitan las notificaciones |
 
-Si no se encuentran las carpetas de estados mediante el acceso directo, la aplicación puede solicitar acceso a una carpeta mediante el Storage Access Framework (SAF).
+Si no se encuentran las carpetas de estados mediante el acceso directo, la aplicación puede solicitar acceso a una carpeta mediante el Storage Access Framework (SAF). La sección Documentos utiliza el acceso al almacenamiento que la aplicación ya requiere para leer estas rutas; no añade permisos antiguos ni solicita acceso a carpetas distintas de las indicadas.
 
 Los estados guardados por la aplicación se almacenan en el directorio privado de soporte de la aplicación, dentro de `Statuses/`.
 

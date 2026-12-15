@@ -6,9 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:statuses/app.dart';
 import 'package:statuses/data/repositories/status_repository.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
+import 'package:statuses/data/repositories/document_repository.dart';
 import 'package:statuses/data/services/permission_service.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/document_notifier.dart';
 import 'package:statuses/providers/locale_notifier.dart';
 import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
@@ -27,7 +29,8 @@ void main() async {
         WidgetsFlutterBinding.ensureInitialized();
       });
       final initTime = _appStartSw.elapsedMilliseconds;
-      debugPrint('[PERF] WidgetsFlutterBinding.ensureInitialized: ${initTime}ms');
+      debugPrint(
+          '[PERF] WidgetsFlutterBinding.ensureInitialized: ${initTime}ms');
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
@@ -60,14 +63,16 @@ void main() async {
                   ChangeNotifierProvider(create: (_) {
                     final sw = Stopwatch()..start();
                     final r = ThemeNotifier.fromPreferences(prefs);
-                    debugPrint('[PERF] ThemeNotifier created: ${sw.elapsedMilliseconds}ms');
+                    debugPrint(
+                        '[PERF] ThemeNotifier created: ${sw.elapsedMilliseconds}ms');
                     return r;
                   }),
                   ChangeNotifierProvider(
                     create: (_) {
                       final sw = Stopwatch()..start();
                       final r = LocaleNotifier(initialLocale: initialLocale);
-                      debugPrint('[PERF] LocaleNotifier created: ${sw.elapsedMilliseconds}ms');
+                      debugPrint(
+                          '[PERF] LocaleNotifier created: ${sw.elapsedMilliseconds}ms');
                       return r;
                     },
                   ),
@@ -75,7 +80,8 @@ void main() async {
                     create: (_) {
                       final sw = Stopwatch()..start();
                       final r = StatusNotifier(StatusRepository());
-                      debugPrint('[PERF] StatusNotifier created: ${sw.elapsedMilliseconds}ms');
+                      debugPrint(
+                          '[PERF] StatusNotifier created: ${sw.elapsedMilliseconds}ms');
                       return r;
                     },
                   ),
@@ -83,11 +89,15 @@ void main() async {
                     create: (_) => StickerNotifier(StickerRepository()),
                   ),
                   ChangeNotifierProvider(
+                    create: (_) => DocumentNotifier(DocumentRepository()),
+                  ),
+                  ChangeNotifierProvider(
                     create: (ctx) {
                       final sw = Stopwatch()..start();
                       final notifier = DownloadNotifier();
                       notifier.attachStatusNotifier(ctx.read<StatusNotifier>());
-                      debugPrint('[PERF] DownloadNotifier created: ${sw.elapsedMilliseconds}ms');
+                      debugPrint(
+                          '[PERF] DownloadNotifier created: ${sw.elapsedMilliseconds}ms');
                       return notifier;
                     },
                   ),
@@ -95,8 +105,10 @@ void main() async {
                     lazy: false,
                     create: (ctx) {
                       final sw = Stopwatch()..start();
-                      final r = NotificationNotifier(ctx.read<StatusNotifier>());
-                      debugPrint('[PERF] NotificationNotifier created: ${sw.elapsedMilliseconds}ms');
+                      final r =
+                          NotificationNotifier(ctx.read<StatusNotifier>());
+                      debugPrint(
+                          '[PERF] NotificationNotifier created: ${sw.elapsedMilliseconds}ms');
                       return r;
                     },
                   ),

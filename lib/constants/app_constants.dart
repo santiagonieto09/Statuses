@@ -23,6 +23,13 @@ class AppConstants {
     '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/WhatsApp Stickers',
   ];
 
+  static const List<String> whatsappDocumentPaths = [
+    '/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents',
+    '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/WhatsApp Documents',
+    '/storage/emulated/0/WhatsApp/Media/WhatsApp Documents',
+    '/storage/emulated/0/WhatsApp Business/Media/WhatsApp Documents',
+  ];
+
   static const String savedDirName = 'Statuses';
 
   static const Duration pollInterval = Duration(seconds: 30);

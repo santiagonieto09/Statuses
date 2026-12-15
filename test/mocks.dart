@@ -96,7 +96,7 @@ class FakeDownloadService extends DownloadService {
   }
 
   @override
-  Future<void> shareFile(String filePath) async {
+  Future<void> shareFile(String filePath, {String? mimeType}) async {
     if (shareError != null) throw shareError!;
     sharedFilePaths.add(filePath);
   }

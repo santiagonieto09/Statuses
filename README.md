@@ -39,6 +39,7 @@
 ### Documentos
 
 - Explora recursivamente las carpetas de documentos de WhatsApp y WhatsApp Business, incluidas rutas antiguas compatibles.
+- Busca archivos por nombre sin distinguir mayúsculas y minúsculas; la búsqueda usa nombres normalizados y resultados cacheados para mantenerse fluida con miles de archivos.
 - Filtra PDF, documentos de texto, hojas de cálculo, presentaciones, imágenes, videos, audio, archivos comprimidos y otros formatos.
 - Cambia entre cuadrícula y lista usando la preferencia de vista compartida con Stickers.
 - Abre imágenes y videos en el visor integrado; los demás archivos se envían a una aplicación compatible instalada.
@@ -48,7 +49,7 @@
 
 ### Personalización y ayuda
 
-- Temas claro y oscuro.
+- Temas claro y oscuro, con diseño global para la barra de búsqueda reutilizable.
 - Interfaz en español e inglés.
 - Pantallas adaptables a distintas orientaciones y tamaños.
 - Centro de ayuda integrado.
@@ -124,7 +125,7 @@ Los textos fuente se encuentran en `lib/i18n/en.i18n.json` y `lib/i18n/es.i18n.j
 
 ## Pruebas y análisis de calidad
 
-La suite `test/` cubre pantallas y widgets, repositorios, servicios, notifiers, permisos y utilidades. También incluye pruebas de estrés para colecciones grandes de archivos, entre ellas escaneos de stickers.
+La suite `test/` cubre pantallas y widgets, repositorios, servicios, notifiers, permisos y utilidades. También incluye pruebas de estrés para colecciones grandes de archivos, entre ellas escaneos de stickers y búsquedas sobre 5.000 documentos.
 
 El workflow `.github/workflows/sonarqube.yml` ejecuta `flutter analyze`, las pruebas con cobertura y el análisis de SonarQube Cloud en pushes a `main` y pull requests elegibles. Los badges al inicio enlazan a las métricas de SonarQube Cloud del proyecto.
 

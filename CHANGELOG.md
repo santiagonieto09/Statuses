@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.11.0] - 2026-12-15
+
+### Added
+- Stickers: sección independiente para explorar stickers WebP estáticos y animados de WhatsApp y WhatsApp Business
+- Stickers: orden por fecha de modificación, deduplicación y progreso durante el escaneo inicial
+- Stickers: actualización incremental de archivos nuevos, modificados o eliminados, sin volver a escanear toda la colección
+- Tests: pruebas de carga para colecciones de hasta 6.000 stickers
+
+### Changed
+- Notificaciones: agrupar los estados nuevos detectados durante un minuto e informar su cantidad en una sola notificación
+- UI: mover Ajustes al menú de tres puntos y adaptar los desplegables y el aviso de guardado automático al tema oscuro
+- Theme: actualizar el fondo principal del modo oscuro a `#0B1014`, manteniendo los colores del modo claro
+
+### Security
+- Descargas: guardar los estados en el directorio privado de soporte de la aplicación en lugar del almacenamiento externo compartido
+
+### Fixed
+- Notificaciones: usar el icono de la aplicación en las notificaciones de Android
+- SonarQube: reducir la complejidad de los escaneos y proteger el acceso al almacenamiento externo
+
+---
+
 ## [1.10.0] - 2026-12-07
 
 ### Added

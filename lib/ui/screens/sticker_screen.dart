@@ -2,11 +2,15 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/i18n/translations.g.dart';
-import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/status_notifier.dart';
+import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:statuses/utils/date_formatter.dart';
+import 'package:statuses/utils/file_utils.dart';
 
 class StickerScreen extends StatelessWidget {
   const StickerScreen({super.key});
@@ -26,6 +30,9 @@ class StickerScreen extends StatelessWidget {
     final error = context.select<StickerNotifier, String?>(
       (notifier) => notifier.errorMessage,
     );
+    final viewMode = context.select<StatusNotifier, ViewMode>(
+      (notifier) => notifier.viewMode,
+    );
     if (isLoading && stickers.isEmpty) {
       return _buildLoadingState(t, scannedFileCount);
     }
@@ -41,6 +48,7 @@ class StickerScreen extends StatelessWidget {
       t,
       stickers,
       sortOrder,
+      viewMode,
       isLoading,
       scannedFileCount,
       error,
@@ -78,6 +86,7 @@ class StickerScreen extends StatelessWidget {
     Translations translations,
     List<StickerFile> stickers,
     StickerSortOrder sortOrder,
+    ViewMode viewMode,
     bool isLoading,
     int scannedFileCount,
     String? error,
@@ -92,7 +101,12 @@ class StickerScreen extends StatelessWidget {
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<StickerNotifier>().refresh(),
-            child: _buildStickerCollection(context, translations, stickers),
+            child: _buildStickerCollection(
+              context,
+              translations,
+              stickers,
+              viewMode,
+            ),
           ),
         ),
       ],
@@ -195,8 +209,13 @@ class StickerScreen extends StatelessWidget {
     BuildContext context,
     Translations translations,
     List<StickerFile> stickers,
+    ViewMode viewMode,
   ) {
     if (stickers.isEmpty) return _buildEmptyCollection(context, translations);
+    if (viewMode == ViewMode.list) {
+      return _buildStickerList(context, stickers, translations);
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isLandscape = constraints.maxWidth > constraints.maxHeight;
@@ -213,15 +232,88 @@ class StickerScreen extends StatelessWidget {
             final sticker = stickers[index];
             return _StickerCard(
               sticker: sticker,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => StickerDetailScreen(sticker: sticker),
-                ),
-              ),
+              onTap: () => _openSticker(context, sticker),
             );
           },
         );
       },
+    );
+  }
+
+  Widget _buildStickerList(
+    BuildContext context,
+    List<StickerFile> stickers,
+    Translations translations,
+  ) {
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      itemCount: stickers.length,
+      itemBuilder: (context, index) {
+        final sticker = stickers[index];
+        return ListTile(
+          onTap: () => _openSticker(context, sticker),
+          leading: ClipRRect(
+            borderRadius: BorderRadius.circular(AppShapes.smallRadius),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Image.file(
+                File(sticker.filePath),
+                fit: BoxFit.contain,
+                cacheWidth: AppConstants.listThumbnailSize.toInt(),
+                cacheHeight: AppConstants.listThumbnailSize.toInt(),
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.surfaceDark
+                      : AppColors.placeholderLight,
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.mutedText(context),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          title: Text(
+            sticker.fileNameWithoutExtension,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
+          subtitle: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  DateFormatter.formatRelative(
+                      sticker.lastModified, translations),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                FileUtils.formatFileSize(sticker.fileSize),
+                style: TextStyle(color: AppColors.mutedText(context)),
+              ),
+            ],
+          ),
+          trailing: sticker.isAnimated
+              ? Icon(
+                  Icons.play_circle_outline,
+                  color: AppColors.accent(context),
+                )
+              : null,
+        );
+      },
+    );
+  }
+
+  void _openSticker(BuildContext context, StickerFile sticker) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StickerDetailScreen(sticker: sticker),
+      ),
     );
   }
 

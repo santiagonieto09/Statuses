@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
+import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/ui/screens/sticker_screen.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
@@ -15,6 +17,10 @@ import 'package:statuses/ui/theme/dark_theme.dart';
 import '../../mocks.dart';
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('en', null);
+  });
+
   setUp(() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
@@ -31,19 +37,12 @@ void main() {
     );
     final repository = _ProgressStickerRepository(sticker);
     final notifier = StickerNotifier(repository, enableWatching: false);
+    final statusNotifier = StatusNotifier(FakeStatusRepository());
     final load = notifier.loadStickers();
+    addTearDown(notifier.dispose);
+    addTearDown(statusNotifier.dispose);
 
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: const Locale('en'),
-          home: ChangeNotifierProvider.value(
-            value: notifier,
-            child: const Scaffold(body: StickerScreen()),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_stickerScreenApp(notifier, statusNotifier));
     await tester.pump();
 
     expect(find.byType(GridView), findsOneWidget);
@@ -57,7 +56,6 @@ void main() {
     repository.complete();
     await load;
     await tester.pump();
-    notifier.dispose();
   });
 
   testWidgets('builds a large sticker collection lazily', (tester) async {
@@ -76,22 +74,12 @@ void main() {
       _StaticStickerRepository(stickers),
       enableWatching: false,
     );
+    final statusNotifier = StatusNotifier(FakeStatusRepository());
     addTearDown(notifier.dispose);
+    addTearDown(statusNotifier.dispose);
     await notifier.loadStickers();
 
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: const Locale('en'),
-          home: Scaffold(
-            body: ChangeNotifierProvider.value(
-              value: notifier,
-              child: const StickerScreen(),
-            ),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_stickerScreenApp(notifier, statusNotifier));
     await tester.pump();
 
     expect(find.byType(GridView), findsOneWidget);
@@ -104,26 +92,61 @@ void main() {
       _StaticStickerRepository(const []),
       enableWatching: false,
     );
+    final statusNotifier = StatusNotifier(FakeStatusRepository());
     addTearDown(notifier.dispose);
+    addTearDown(statusNotifier.dispose);
     await notifier.loadStickers();
 
     await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: const Locale('en'),
-          theme: DarkTheme.theme,
-          home: ChangeNotifierProvider.value(
-            value: notifier,
-            child: const Scaffold(body: StickerScreen()),
-          ),
-        ),
-      ),
+      _stickerScreenApp(notifier, statusNotifier, theme: DarkTheme.theme),
     );
 
     final dropdown = tester.widget<DropdownButton<StickerSortOrder>>(
       find.byType(DropdownButton<StickerSortOrder>),
     );
     expect(dropdown.dropdownColor, AppColors.darkPopupMenu);
+  });
+
+  testWidgets('list view mode displays stickers as a list', (tester) async {
+    final stickers = [
+      StickerFile(
+        filePath: '/missing/static.webp',
+        fileName: 'static.webp',
+        fileSize: 1024,
+        lastModified: DateTime(2024),
+        isAnimated: false,
+        contentHash: 'static-hash',
+      ),
+      StickerFile(
+        filePath: '/missing/animated.webp',
+        fileName: 'animated.webp',
+        fileSize: 2048,
+        lastModified: DateTime(2025),
+        isAnimated: true,
+        contentHash: 'animated-hash',
+      ),
+    ];
+    final stickerNotifier = StickerNotifier(
+      _StaticStickerRepository(stickers),
+      enableWatching: false,
+    );
+    final statusNotifier = StatusNotifier(FakeStatusRepository())
+      ..setViewMode(ViewMode.list);
+    addTearDown(stickerNotifier.dispose);
+    addTearDown(statusNotifier.dispose);
+    await stickerNotifier.loadStickers();
+
+    await tester.pumpWidget(_stickerScreenApp(stickerNotifier, statusNotifier));
+
+    expect(find.byType(GridView), findsNothing);
+    expect(find.byType(ListTile), findsNWidgets(2));
+    expect(find.text('static'), findsOneWidget);
+    expect(find.text('animated'), findsOneWidget);
+    expect(find.byIcon(Icons.play_circle_outline), findsOneWidget);
+
+    await tester.tap(find.text('static'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StickerDetailScreen), findsOneWidget);
   });
 
   testWidgets('sticker detail centers and shares the selected sticker',
@@ -197,6 +220,26 @@ void main() {
     expect(service.sharedFilePaths, [sticker.filePath]);
     expect(tester.takeException(), isNull);
   });
+}
+
+Widget _stickerScreenApp(
+  StickerNotifier stickerNotifier,
+  StatusNotifier statusNotifier, {
+  ThemeData? theme,
+}) {
+  return TranslationProvider(
+    child: MaterialApp(
+      locale: const Locale('en'),
+      theme: theme,
+      home: MultiProvider(
+        providers: [
+          ChangeNotifierProvider<StickerNotifier>.value(value: stickerNotifier),
+          ChangeNotifierProvider<StatusNotifier>.value(value: statusNotifier),
+        ],
+        child: const Scaffold(body: StickerScreen()),
+      ),
+    ),
+  );
 }
 
 class _ProgressStickerRepository extends StickerRepository {

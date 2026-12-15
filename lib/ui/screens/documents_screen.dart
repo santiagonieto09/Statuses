@@ -14,6 +14,7 @@ import 'package:statuses/ui/screens/status_detail_screen.dart';
 import 'package:statuses/ui/theme/app_snack_bar.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/app_loading_state.dart';
+import 'package:statuses/ui/widgets/app_search_bar.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 class DocumentsScreen extends StatelessWidget {
@@ -30,6 +31,9 @@ class DocumentsScreen extends StatelessWidget {
     );
     final filter = context.select<DocumentNotifier, DocumentCategory?>(
       (notifier) => notifier.filter,
+    );
+    final searchQuery = context.select<DocumentNotifier, String>(
+      (notifier) => notifier.searchQuery,
     );
     final isLoading = context.select<DocumentNotifier, bool>(
       (notifier) => notifier.isLoading,
@@ -50,8 +54,18 @@ class DocumentsScreen extends StatelessWidget {
     if (error != null && allDocuments.isEmpty) {
       return _buildError(context, translations);
     }
+    final hasSearchQuery = searchQuery.trim().isNotEmpty;
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: AppSearchBar(
+            hintText: translations.documents.search_hint,
+            clearButtonTooltip: translations.documents.clear_search,
+            value: searchQuery,
+            onChanged: context.read<DocumentNotifier>().setSearchQuery,
+          ),
+        ),
         _buildToolbar(context, translations, filter, viewMode),
         if (isLoading) const LinearProgressIndicator(minHeight: 2),
         if (error != null) _buildInlineError(context, translations),
@@ -59,7 +73,12 @@ class DocumentsScreen extends StatelessWidget {
           child: RefreshIndicator(
             onRefresh: () => context.read<DocumentNotifier>().refresh(),
             child: documents.isEmpty
-                ? _buildEmpty(context, translations, filter)
+                ? _buildEmpty(
+                    context,
+                    translations,
+                    filter,
+                    hasSearchQuery,
+                  )
                 : viewMode == ViewMode.grid
                     ? _buildGrid(context, documents, translations)
                     : _buildList(context, documents, translations),
@@ -183,7 +202,16 @@ class DocumentsScreen extends StatelessWidget {
     BuildContext context,
     Translations translations,
     DocumentCategory? filter,
+    bool hasSearchQuery,
   ) {
+    final title = hasSearchQuery
+        ? translations.documents.no_search_results
+        : filter == null
+            ? translations.documents.empty_title
+            : translations.documents.no_filtered_files;
+    final subtitle = hasSearchQuery
+        ? translations.documents.search_empty_subtitle
+        : translations.documents.empty_subtitle;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
@@ -198,14 +226,12 @@ class DocumentsScreen extends StatelessWidget {
                   const Icon(Icons.folder_open_outlined, size: 48),
                   const SizedBox(height: 12),
                   Text(
-                    filter == null
-                        ? translations.documents.empty_title
-                        : translations.documents.no_filtered_files,
+                    title,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    translations.documents.empty_subtitle,
+                    subtitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),

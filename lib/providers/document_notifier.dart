@@ -14,9 +14,12 @@ class DocumentNotifier extends ChangeNotifier {
   final DocumentRepository _repository;
   final bool _enableWatching;
   List<DocumentEntry> _documents = const [];
+  List<String> _normalizedFileNames = const [];
   List<DocumentEntry> _filteredDocuments = const [];
   final Map<DocumentCategory, List<DocumentEntry>> _filteredCache = {};
   DocumentCategory? _filter;
+  String _searchQuery = '';
+  String _normalizedSearchQuery = '';
   bool _isLoading = false;
   bool _hasLoadedDocuments = false;
   bool _isDisposed = false;
@@ -28,6 +31,7 @@ class DocumentNotifier extends ChangeNotifier {
   List<DocumentEntry> get documents => _documents;
   List<DocumentEntry> get filteredDocuments => _filteredDocuments;
   DocumentCategory? get filter => _filter;
+  String get searchQuery => _searchQuery;
   bool get isLoading => _isLoading;
   bool get hasLoadedDocuments => _hasLoadedDocuments;
   String? get errorMessage => _errorMessage;
@@ -79,7 +83,18 @@ class DocumentNotifier extends ChangeNotifier {
   void setFilter(DocumentCategory? category) {
     if (_filter == category) return;
     _filter = category;
-    _filteredDocuments = category == null ? _documents : _filteredFor(category);
+    _recomputeFilteredDocuments();
+    _notifyIfMounted();
+  }
+
+  void setSearchQuery(String query) {
+    if (_searchQuery == query) return;
+    _searchQuery = query;
+    final normalized = query.trim().toLowerCase();
+    if (normalized != _normalizedSearchQuery) {
+      _normalizedSearchQuery = normalized;
+      _recomputeFilteredDocuments();
+    }
     _notifyIfMounted();
   }
 
@@ -95,9 +110,29 @@ class DocumentNotifier extends ChangeNotifier {
 
   void _applyDocuments(Iterable<DocumentEntry> entries) {
     _documents = List<DocumentEntry>.unmodifiable(entries);
+    _normalizedFileNames = List<String>.unmodifiable(
+      _documents.map((entry) => entry.fileName.toLowerCase()),
+    );
     _filteredCache.clear();
+    _recomputeFilteredDocuments();
+  }
+
+  void _recomputeFilteredDocuments() {
     final filter = _filter;
-    _filteredDocuments = filter == null ? _documents : _filteredFor(filter);
+    final query = _normalizedSearchQuery;
+    if (query.isEmpty) {
+      _filteredDocuments = filter == null ? _documents : _filteredFor(filter);
+      return;
+    }
+    final matches = <DocumentEntry>[];
+    for (var index = 0; index < _documents.length; index++) {
+      final entry = _documents[index];
+      if (filter != null && entry.category != filter) continue;
+      if (_normalizedFileNames[index].contains(query)) {
+        matches.add(entry);
+      }
+    }
+    _filteredDocuments = List<DocumentEntry>.unmodifiable(matches);
   }
 
   List<DocumentEntry> _filteredFor(DocumentCategory category) {

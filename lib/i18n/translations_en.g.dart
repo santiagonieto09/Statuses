@@ -149,6 +149,12 @@ class Translations$documents$en {
 	/// en: 'Refresh'
 	String get refresh => 'Refresh';
 
+	/// en: 'Search documents'
+	String get search_hint => 'Search documents';
+
+	/// en: 'Clear search'
+	String get clear_search => 'Clear search';
+
 	/// en: 'Loading documents…'
 	String get loading => 'Loading documents…';
 
@@ -157,6 +163,12 @@ class Translations$documents$en {
 
 	/// en: 'No files in this category'
 	String get no_filtered_files => 'No files in this category';
+
+	/// en: 'No files match your search'
+	String get no_search_results => 'No files match your search';
+
+	/// en: 'Try another name or clear the search.'
+	String get search_empty_subtitle => 'Try another name or clear the search.';
 
 	/// en: 'Files from WhatsApp and WhatsApp Business document folders appear here.'
 	String get empty_subtitle => 'Files from WhatsApp and WhatsApp Business document folders appear here.';
@@ -724,9 +736,13 @@ extension on Translations {
 			'documents.category_archive' => 'Compressed files',
 			'documents.category_other' => 'Other',
 			'documents.refresh' => 'Refresh',
+			'documents.search_hint' => 'Search documents',
+			'documents.clear_search' => 'Clear search',
 			'documents.loading' => 'Loading documents…',
 			'documents.empty_title' => 'No documents found',
 			'documents.no_filtered_files' => 'No files in this category',
+			'documents.no_search_results' => 'No files match your search',
+			'documents.search_empty_subtitle' => 'Try another name or clear the search.',
 			'documents.empty_subtitle' => 'Files from WhatsApp and WhatsApp Business document folders appear here.',
 			'documents.load_error' => 'Documents could not be loaded. Check storage access and try again.',
 			'documents.file_actions' => 'File actions',

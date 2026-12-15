@@ -14,6 +14,7 @@ import 'package:statuses/ui/screens/documents_screen.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/theme/light_theme.dart';
 import 'package:statuses/ui/widgets/app_loading_state.dart';
+import 'package:statuses/ui/widgets/app_search_bar.dart';
 
 import '../../mocks.dart';
 
@@ -203,6 +204,109 @@ void main() {
         .tap(find.byTooltip(AppLocale.en.translations.settings.view_mode_list));
     await tester.pumpAndSettle();
     expect(statusNotifier.viewMode, ViewMode.list);
+  });
+
+  testWidgets('searches documents ignoring case and clears the query',
+      (tester) async {
+    final t = AppLocale.en.translations;
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<DocumentNotifier>.value(
+                value: documentNotifier,
+              ),
+              ChangeNotifierProvider<StatusNotifier>.value(
+                value: statusNotifier,
+              ),
+            ],
+            child: const Scaffold(body: DocumentsScreen()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSearchBar), findsOneWidget);
+    expect(tester.widget<SearchBar>(find.byType(SearchBar)).hintText,
+        t.documents.search_hint);
+
+    await tester.enterText(find.byType(SearchBar), 'REPORT');
+    await tester.pump();
+    expect(find.text('report.pdf'), findsOneWidget);
+    expect(find.text('notes.txt'), findsNothing);
+    expect(documentNotifier.searchQuery, 'REPORT');
+    expect(find.byTooltip(t.documents.clear_search), findsOneWidget);
+
+    await tester.enterText(find.byType(SearchBar), 'notes');
+    await tester.pump();
+    expect(find.text('report.pdf'), findsNothing);
+    expect(find.text('notes.txt'), findsOneWidget);
+
+    await tester.enterText(find.byType(SearchBar), 'missing');
+    await tester.pump();
+    expect(find.text(t.documents.no_search_results), findsOneWidget);
+    expect(find.text(t.documents.search_empty_subtitle), findsOneWidget);
+
+    await tester.tap(find.byTooltip(t.documents.clear_search));
+    await tester.pump();
+    expect(find.text('report.pdf'), findsOneWidget);
+    expect(find.text('notes.txt'), findsOneWidget);
+    expect(documentNotifier.searchQuery, isEmpty);
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
+  });
+
+  testWidgets('combines search with category filter in list mode',
+      (tester) async {
+    final t = AppLocale.en.translations;
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<DocumentNotifier>.value(
+                value: documentNotifier,
+              ),
+              ChangeNotifierProvider<StatusNotifier>.value(
+                value: statusNotifier,
+              ),
+            ],
+            child: const Scaffold(body: DocumentsScreen()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButton<DocumentCategory?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.documents.category_pdf).last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(SearchBar), 'notes');
+    await tester.pump();
+    expect(find.text(t.documents.no_search_results), findsOneWidget);
+
+    await tester.enterText(find.byType(SearchBar), 'REPORT');
+    await tester.pump();
+    expect(find.text('report.pdf'), findsOneWidget);
+    expect(find.text('notes.txt'), findsNothing);
+
+    await tester.tap(find.byTooltip(t.settings.view_mode_list));
+    await tester.pumpAndSettle();
+    expect(statusNotifier.viewMode, ViewMode.list);
+    expect(find.text('report.pdf'), findsOneWidget);
+    expect(find.text('notes.txt'), findsNothing);
+
+    await tester.tap(find.byTooltip(t.documents.clear_search));
+    await tester.pump();
+    await tester.tap(find.byType(DropdownButton<DocumentCategory?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.documents.category_audio).last);
+    await tester.pumpAndSettle();
+    expect(find.text(t.documents.no_filtered_files), findsOneWidget);
   });
 }
 

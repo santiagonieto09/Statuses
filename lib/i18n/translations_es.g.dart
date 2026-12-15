@@ -107,9 +107,13 @@ class _Translations$documents$es extends Translations$documents$en {
 	@override String get category_archive => 'Comprimidos';
 	@override String get category_other => 'Otros';
 	@override String get refresh => 'Actualizar';
+	@override String get search_hint => 'Buscar documentos';
+	@override String get clear_search => 'Limpiar búsqueda';
 	@override String get loading => 'Cargando documentos…';
 	@override String get empty_title => 'No se encontraron documentos';
 	@override String get no_filtered_files => 'No hay archivos en esta categoría';
+	@override String get no_search_results => 'No se encontraron archivos para tu búsqueda';
+	@override String get search_empty_subtitle => 'Prueba con otro nombre o limpia la búsqueda.';
 	@override String get empty_subtitle => 'Aquí aparecen los archivos de las carpetas de documentos de WhatsApp y WhatsApp Business.';
 	@override String get load_error => 'No se pudieron cargar los documentos. Verifica el acceso al almacenamiento e inténtalo de nuevo.';
 	@override String get file_actions => 'Acciones del archivo';
@@ -367,9 +371,13 @@ extension on TranslationsEs {
 			'documents.category_archive' => 'Comprimidos',
 			'documents.category_other' => 'Otros',
 			'documents.refresh' => 'Actualizar',
+			'documents.search_hint' => 'Buscar documentos',
+			'documents.clear_search' => 'Limpiar búsqueda',
 			'documents.loading' => 'Cargando documentos…',
 			'documents.empty_title' => 'No se encontraron documentos',
 			'documents.no_filtered_files' => 'No hay archivos en esta categoría',
+			'documents.no_search_results' => 'No se encontraron archivos para tu búsqueda',
+			'documents.search_empty_subtitle' => 'Prueba con otro nombre o limpia la búsqueda.',
 			'documents.empty_subtitle' => 'Aquí aparecen los archivos de las carpetas de documentos de WhatsApp y WhatsApp Business.',
 			'documents.load_error' => 'No se pudieron cargar los documentos. Verifica el acceso al almacenamiento e inténtalo de nuevo.',
 			'documents.file_actions' => 'Acciones del archivo',

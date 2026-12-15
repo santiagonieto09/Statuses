@@ -6,6 +6,7 @@ import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/notification_notifier.dart';
 import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/language_selector.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -214,12 +215,16 @@ class _AutoSaveTileState extends State<_AutoSaveTile> {
   Future<bool?> _showWarningDialog(BuildContext context) async {
     final t = Translations.of(context);
     final notifier = context.read<DownloadNotifier>();
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     bool dontShowAgain = false;
     return showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: theme.brightness == Brightness.dark
+              ? AppColors.darkPopupMenu
+              : null,
           title: Text(
             t.settings.auto_save_warning_title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(

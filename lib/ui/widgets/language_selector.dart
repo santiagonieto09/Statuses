@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/locale_notifier.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 
 class LanguageSelector extends StatelessWidget {
   final bool compact;
@@ -12,6 +13,9 @@ class LanguageSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     final localeNotifier = context.watch<LocaleNotifier>();
+    final dropdownColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.darkPopupMenu
+        : null;
     if (compact) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -22,6 +26,7 @@ class LanguageSelector extends StatelessWidget {
             const SizedBox(width: 4),
             DropdownButton<AppLocale>(
               value: localeNotifier.locale,
+              dropdownColor: dropdownColor,
               underline: const SizedBox(),
               isDense: true,
               style: Theme.of(context).textTheme.bodyMedium,
@@ -44,6 +49,7 @@ class LanguageSelector extends StatelessWidget {
       title: Text(t.settings.language),
       trailing: DropdownButton<AppLocale>(
         value: localeNotifier.locale,
+        dropdownColor: dropdownColor,
         underline: const SizedBox(),
         items: const [
           DropdownMenuItem(value: AppLocale.en, child: Text('English')),

@@ -11,6 +11,7 @@ import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 import 'package:statuses/ui/screens/help_screen.dart';
 import 'package:statuses/ui/screens/settings_screen.dart';
+import 'package:statuses/ui/theme/app_theme.dart';
 
 import '../../mocks.dart';
 
@@ -35,7 +36,7 @@ class _Harness {
     service: notificationService,
   );
 
-  Widget build() {
+  Widget build({ThemeData? theme}) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<ThemeNotifier>.value(value: themeNotifier),
@@ -48,6 +49,7 @@ class _Harness {
       ],
       child: TranslationProvider(
         child: MaterialApp(
+          theme: theme,
           locale: const Locale('en'),
           routes: {
             '/help': (_) => const HelpScreen(),
@@ -176,10 +178,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(t.settings.auto_save_warning_title), findsOneWidget);
+    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).backgroundColor,
+        isNull);
     await tester.tap(find.text(t.saved.cancel));
     await tester.pumpAndSettle();
 
     expect(harness.downloadNotifier.autoSaveEnabled, isFalse);
+  });
+
+  testWidgets('el aviso de autoguardado usa el color de ajustes en oscuro',
+      (tester) async {
+    await tester.pumpWidget(harness.build(theme: ThemeData.dark()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.widgetWithText(SwitchListTile, t.settings.auto_save),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<AlertDialog>(find.byType(AlertDialog)).backgroundColor,
+      AppColors.darkPopupMenu,
+    );
+  });
+
+  testWidgets(
+      'el desplegable del idioma usa el color de ajustes solo en oscuro',
+      (tester) async {
+    await tester.pumpWidget(harness.build(theme: ThemeData.light()));
+    await tester.pumpAndSettle();
+
+    var dropdown = tester.widget<DropdownButton<AppLocale>>(
+      find.byType(DropdownButton<AppLocale>),
+    );
+    expect(dropdown.dropdownColor, isNull);
+
+    await tester.pumpWidget(harness.build(theme: ThemeData.dark()));
+    await tester.pumpAndSettle();
+
+    dropdown = tester.widget<DropdownButton<AppLocale>>(
+      find.byType(DropdownButton<AppLocale>),
+    );
+    expect(dropdown.dropdownColor, AppColors.darkPopupMenu);
   });
 
   testWidgets('confirmar el aviso activa el autoguardado', (tester) async {

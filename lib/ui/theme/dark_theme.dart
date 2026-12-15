@@ -108,6 +108,37 @@ class DarkTheme {
         color: AppColors.primary,
         linearTrackColor: AppColors.darkAccentSoft,
       ),
+      searchBarTheme: SearchBarThemeData(
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: const WidgetStatePropertyAll(AppColors.darkSurfaceLow),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+        side: WidgetStateProperty.resolveWith((states) {
+          return BorderSide(
+            color: states.contains(WidgetState.focused)
+                ? AppColors.darkAccent
+                : AppColors.darkOutline,
+          );
+        }),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(AppShapes.buttonRadius),
+            ),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 8),
+        ),
+        constraints: const BoxConstraints(minHeight: 48),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(color: AppColors.darkOnSurface, fontSize: 16),
+        ),
+        hintStyle: const WidgetStatePropertyAll(
+          TextStyle(color: AppColors.darkSecondaryText, fontSize: 16),
+        ),
+        textCapitalization: TextCapitalization.none,
+      ),
     );
   }
 }

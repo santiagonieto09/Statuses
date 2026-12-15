@@ -102,6 +102,37 @@ class LightTheme {
         color: AppColors.primary,
         linearTrackColor: AppColors.primaryLight,
       ),
+      searchBarTheme: SearchBarThemeData(
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceLight),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+        side: WidgetStateProperty.resolveWith((states) {
+          return BorderSide(
+            color: states.contains(WidgetState.focused)
+                ? AppColors.primary
+                : AppColors.outlineLight,
+          );
+        }),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(AppShapes.buttonRadius),
+            ),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 8),
+        ),
+        constraints: const BoxConstraints(minHeight: 48),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(color: AppColors.textPrimaryLight, fontSize: 16),
+        ),
+        hintStyle: const WidgetStatePropertyAll(
+          TextStyle(color: AppColors.secondaryText, fontSize: 16),
+        ),
+        textCapitalization: TextCapitalization.none,
+      ),
     );
   }
 }

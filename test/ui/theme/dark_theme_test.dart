@@ -47,6 +47,31 @@ void main() {
         AppColors.darkAccentSoft,
       );
     });
+
+    test('la barra de búsqueda usa la superficie oscura y borde global', () {
+      final searchBar = theme.searchBarTheme;
+      expect(searchBar.backgroundColor?.resolve(<WidgetState>{}),
+          AppColors.darkSurfaceLow);
+      expect(searchBar.side?.resolve(<WidgetState>{}),
+          const BorderSide(color: AppColors.darkOutline));
+      expect(searchBar.side?.resolve({WidgetState.focused}),
+          const BorderSide(color: AppColors.darkAccent));
+      expect(searchBar.textStyle?.resolve(<WidgetState>{})?.color,
+          AppColors.darkOnSurface);
+      expect(searchBar.hintStyle?.resolve(<WidgetState>{})?.color,
+          AppColors.darkSecondaryText);
+      expect(
+        searchBar.shape?.resolve(<WidgetState>{}),
+        const RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.all(Radius.circular(AppShapes.buttonRadius)),
+        ),
+      );
+      expect(searchBar.constraints, const BoxConstraints(minHeight: 48));
+      expect(searchBar.padding?.resolve(<WidgetState>{}),
+          const EdgeInsets.symmetric(horizontal: 8));
+      expect(searchBar.textCapitalization, TextCapitalization.none);
+    });
   });
 
   group('LightTheme', () {
@@ -85,6 +110,21 @@ void main() {
         theme.progressIndicatorTheme.linearTrackColor,
         AppColors.primaryLight,
       );
+    });
+
+    test('la barra de búsqueda usa la superficie clara y borde global', () {
+      final searchBar = theme.searchBarTheme;
+      expect(searchBar.backgroundColor?.resolve(<WidgetState>{}),
+          AppColors.surfaceLight);
+      expect(searchBar.side?.resolve(<WidgetState>{}),
+          const BorderSide(color: AppColors.outlineLight));
+      expect(searchBar.side?.resolve({WidgetState.focused}),
+          const BorderSide(color: AppColors.primary));
+      expect(searchBar.textStyle?.resolve(<WidgetState>{})?.color,
+          AppColors.textPrimaryLight);
+      expect(searchBar.hintStyle?.resolve(<WidgetState>{})?.color,
+          AppColors.secondaryText);
+      expect(searchBar.constraints, const BoxConstraints(minHeight: 48));
     });
   });
 

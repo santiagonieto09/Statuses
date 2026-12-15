@@ -11,7 +11,10 @@ import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
 import 'package:statuses/data/repositories/document_repository.dart';
+import 'package:statuses/data/models/status_file.dart';
+import 'package:statuses/utils/file_utils.dart';
 import 'package:statuses/ui/screens/app_shell.dart';
+import 'package:statuses/ui/widgets/status_thumbnail_card.dart';
 import '../../mocks.dart';
 
 Widget createTestApp({StickerRepository? stickerRepository}) {
@@ -67,6 +70,68 @@ Widget _createTestAppWithDocuments(DocumentNotifier notifier) {
           ),
           ChangeNotifierProvider(
             create: (_) => DownloadNotifier(service: FakeDownloadService()),
+          ),
+        ],
+        child: const AppShell(),
+      ),
+    ),
+  );
+}
+
+class _StaticDownloadNotifier extends DownloadNotifier {
+  _StaticDownloadNotifier(this._savedStatuses)
+      : super(service: FakeDownloadService());
+
+  final List<StatusFile> _savedStatuses;
+
+  @override
+  List<StatusFile> get savedStatuses => _savedStatuses;
+
+  @override
+  int get savedCount => _savedStatuses.length;
+
+  @override
+  bool get isSavedLoading => false;
+
+  @override
+  bool get hasSaved => _savedStatuses.isNotEmpty;
+
+  @override
+  Set<String> get savedFilePaths =>
+      _savedStatuses.map((status) => status.fileName).toSet();
+
+  @override
+  Future<void> loadSavedStatuses() async {}
+}
+
+Widget _createTestAppWithStatusData({
+  required List<StatusFile> statuses,
+  required List<StatusFile> saved,
+}) {
+  final statusRepository = FakeStatusRepository()..setStatuses(statuses);
+  return TranslationProvider(
+    child: MaterialApp(
+      locale: const Locale('en'),
+      home: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeNotifier()),
+          ChangeNotifierProvider(
+            create: (_) => StatusNotifier(statusRepository),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => StickerNotifier(
+              StickerRepository(stickerPaths: const []),
+              enableWatching: false,
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => DocumentNotifier(
+              DocumentRepository(documentPaths: const []),
+              enableWatching: false,
+            ),
+          ),
+          ChangeNotifierProvider<DownloadNotifier>(
+            create: (_) => _StaticDownloadNotifier(saved),
           ),
         ],
         child: const AppShell(),
@@ -157,6 +222,64 @@ void main() {
     await tester.tap(find.text(t.nav.stickers));
     await tester.pumpAndSettle();
     expect(repository.loadCount, 1);
+  });
+
+  testWidgets('opening the keyboard in Documents does not rebuild hidden tabs',
+      (tester) async {
+    final t = AppLocale.en.translations;
+    final statuses = List.generate(
+      9,
+      (index) => createTestStatus(
+        filePath: '/status/status_$index.xyz',
+        fileName: 'status_$index.xyz',
+        extension: '.xyz',
+        mediaType: MediaType.unknown,
+      ),
+    );
+    final saved = List.generate(
+      3,
+      (index) => createTestStatus(
+        filePath: '/saved/saved_$index.xyz',
+        fileName: 'saved_$index.xyz',
+        extension: '.xyz',
+        mediaType: MediaType.unknown,
+      ),
+    );
+
+    await tester.pumpWidget(
+      _createTestAppWithStatusData(statuses: statuses, saved: saved),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(StatusThumbnailCard), findsWidgets);
+
+    await tester.tap(find.text(t.nav.saved));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.nav.documents));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(SearchBar));
+    await tester.pumpAndSettle();
+
+    var hiddenCardRebuilds = 0;
+    debugOnRebuildDirtyWidget = (element, builtOnce) {
+      if (element.widget is StatusThumbnailCard) {
+        hiddenCardRebuilds++;
+      }
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    addTearDown(tester.view.resetViewInsets);
+
+    for (final inset in [60.0, 180.0, 300.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(hiddenCardRebuilds, 0);
+
+    await tester.tap(find.text(t.nav.statuses));
+    await tester.pumpAndSettle();
+    expect(find.byType(StatusThumbnailCard), findsWidgets);
   });
 
   testWidgets('settings are available from the overflow menu', (tester) async {

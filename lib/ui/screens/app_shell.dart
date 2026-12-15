@@ -86,10 +86,12 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
+  late final PageController _pageController;
 
   @override
   void initState() {
     super.initState();
+    _pageController = PageController();
     _registerFrameTiming();
     debugPrint('[PERF] AppShell.initState');
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -97,13 +99,35 @@ class _AppShellState extends State<AppShell> {
       context.read<StatusNotifier>().loadStatuses().catchError((Object error) {
         debugPrint('Failed to load statuses: $error');
       });
+      unawaited(context.read<DownloadNotifier>().loadSavedStatuses());
     });
   }
 
   @override
   void dispose() {
+    _pageController.dispose();
     printFrameSummary();
     super.dispose();
+  }
+
+  void _onDestinationSelected(int index) {
+    if (index != _currentIndex) {
+      setState(() => _currentIndex = index);
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(index);
+      }
+    }
+    if (index == 2) {
+      final stickerNotifier = context.read<StickerNotifier>();
+      if (!stickerNotifier.hasLoadedStickers && !stickerNotifier.isLoading) {
+        unawaited(stickerNotifier.loadStickers());
+      }
+    } else if (index == 3) {
+      final documentNotifier = context.read<DocumentNotifier>();
+      if (!documentNotifier.hasLoadedDocuments && !documentNotifier.isLoading) {
+        unawaited(documentNotifier.loadDocuments());
+      }
+    }
   }
 
   @override
@@ -153,33 +177,19 @@ class _AppShellState extends State<AppShell> {
                 ),
               ),
       ),
-      body: IndexedStack(
-        index: _currentIndex,
+      body: PageView(
+        controller: _pageController,
+        physics: const NeverScrollableScrollPhysics(),
         children: const [
-          _StatusView(),
-          SavedStatusesScreen(),
-          StickerScreen(),
-          DocumentsScreen(),
+          _KeepAliveTab(child: _StatusView()),
+          _KeepAliveTab(child: SavedStatusesScreen(loadOnInit: false)),
+          _KeepAliveTab(child: StickerScreen()),
+          _KeepAliveTab(child: DocumentsScreen()),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
-          if (index == 2) {
-            final stickerNotifier = context.read<StickerNotifier>();
-            if (!stickerNotifier.hasLoadedStickers &&
-                !stickerNotifier.isLoading) {
-              unawaited(stickerNotifier.loadStickers());
-            }
-          } else if (index == 3) {
-            final documentNotifier = context.read<DocumentNotifier>();
-            if (!documentNotifier.hasLoadedDocuments &&
-                !documentNotifier.isLoading) {
-              unawaited(documentNotifier.loadDocuments());
-            }
-          }
-        },
+        onDestinationSelected: _onDestinationSelected,
         destinations: [
           NavigationDestination(
             icon: Badge(
@@ -295,6 +305,27 @@ class _StatusRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_StatusRingPainter oldDelegate) =>
       oldDelegate.isActive != isActive || oldDelegate.color != color;
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  const _KeepAliveTab({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
 }
 
 class _StatusView extends StatelessWidget {

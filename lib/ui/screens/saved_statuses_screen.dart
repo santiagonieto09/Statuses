@@ -13,7 +13,12 @@ import 'package:statuses/ui/widgets/status_thumbnail_card.dart';
 import 'package:statuses/utils/file_utils.dart';
 
 class SavedStatusesScreen extends StatefulWidget {
-  const SavedStatusesScreen({super.key});
+  const SavedStatusesScreen({
+    super.key,
+    this.loadOnInit = true,
+  });
+
+  final bool loadOnInit;
 
   @override
   State<SavedStatusesScreen> createState() => _SavedStatusesScreenState();
@@ -31,9 +36,11 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<DownloadNotifier>().loadSavedStatuses();
-    });
+    if (widget.loadOnInit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<DownloadNotifier>().loadSavedStatuses();
+      });
+    }
   }
 
   void _onLongPress(String path) {
@@ -323,7 +330,7 @@ class _SavedStatusesScreenState extends State<SavedStatusesScreen>
   }
 
   int _crossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     return width > 600
         ? AppConstants.gridCrossAxisCountLandscape
         : AppConstants.gridCrossAxisCount;

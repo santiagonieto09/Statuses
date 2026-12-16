@@ -58,3 +58,9 @@ sonar-project.properties
 coverage/
 # Widget Preview related
 .widget_preview/
+
+# Android signing secrets
+key.properties
+*.jks
+*.keystore
+*.p12

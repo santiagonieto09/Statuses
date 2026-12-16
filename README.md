@@ -111,9 +111,14 @@ flutter build apk --debug
 
 # Generar un APK de release
 flutter build apk --release
+
+# Generar un Android App Bundle de release
+flutter build appbundle --release
 ```
 
-El APK se genera en `build/app/outputs/flutter-apk/`. La configuración de release de este repositorio usa la clave de depuración; configúrala con una clave de release antes de distribuir una compilación.
+El APK se genera en `build/app/outputs/flutter-apk/` y el bundle en `build/app/outputs/bundle/release/`. La compilación de release se firma con el keystore y las credenciales definidas en `android/key.properties` y `android/app/upload-keystore.jks`, ambos excluidos de Git.
+
+El workflow `.github/workflows/release.yml` se ejecuta al empujar un tag `v*` (o manualmente con `workflow_dispatch`): analiza el código, ejecuta las pruebas, compila el APK y el AAB firmados, sube los artefactos y crea una GitHub Release. Requiere los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` y `ANDROID_KEY_ALIAS`.
 
 Para regenerar las traducciones después de modificar sus archivos fuente:
 

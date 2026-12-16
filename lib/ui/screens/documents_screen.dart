@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -100,25 +101,58 @@ class DocumentsScreen extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: DropdownButton<DocumentCategory?>(
-              value: filter,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              dropdownColor: Theme.of(context).brightness == Brightness.dark
-                  ? AppColors.darkPopupMenu
-                  : null,
-              onChanged: notifier.setFilter,
-              items: [
-                DropdownMenuItem(
-                  value: null,
-                  child: Text(translations.documents.filter_all),
-                ),
-                for (final category in DocumentCategory.values)
-                  DropdownMenuItem(
-                    value: category,
-                    child: Text(_categoryLabel(translations, category)),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final menuWidth = math.min(
+                  _filterMenuWidth(context, translations),
+                  constraints.maxWidth,
+                );
+                return Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SizedBox(
+                    width: menuWidth,
+                    height: 48,
+                    child: PopupMenuButton<_DocumentFilter>(
+                      key: const ValueKey('documents_filter_button'),
+                      position: PopupMenuPosition.under,
+                      offset: const Offset(0, 8),
+                      constraints: BoxConstraints.tightFor(width: menuWidth),
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.darkPopupMenu
+                          : null,
+                      onSelected: (option) =>
+                          notifier.setFilter(option.category),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: const _DocumentFilter(null),
+                          child: Text(translations.documents.filter_all),
+                        ),
+                        for (final category in DocumentCategory.values)
+                          PopupMenuItem(
+                            value: _DocumentFilter(category),
+                            child: Text(
+                              _categoryLabel(translations, category),
+                            ),
+                          ),
+                      ],
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              filter == null
+                                  ? translations.documents.filter_all
+                                  : _categoryLabel(translations, filter),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const Icon(Icons.arrow_drop_down),
+                        ],
+                      ),
+                    ),
                   ),
-              ],
+                );
+              },
             ),
           ),
           IconButton(
@@ -589,6 +623,41 @@ class _InfoRow extends StatelessWidget {
 }
 
 enum _DocumentAction { open, share, info, delete }
+
+class _DocumentFilter {
+  const _DocumentFilter(this.category);
+
+  final DocumentCategory? category;
+}
+
+double _filterMenuWidth(BuildContext context, Translations translations) {
+  final theme = Theme.of(context);
+  final popupTheme = PopupMenuTheme.of(context);
+  final labelStyle = theme.useMaterial3
+      ? popupTheme.labelTextStyle?.resolve(const <WidgetState>{}) ??
+          theme.textTheme.labelLarge
+      : popupTheme.textStyle ?? theme.textTheme.titleMedium;
+  final horizontalPadding = theme.useMaterial3 ? 24.0 : 32.0;
+  final textScaler = MediaQuery.textScalerOf(context);
+  final textDirection = Directionality.of(context);
+  var maxItemWidth = 0.0;
+  for (final label in [
+    translations.documents.filter_all,
+    for (final category in DocumentCategory.values)
+      _categoryLabel(translations, category),
+  ]) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: labelStyle),
+      textDirection: textDirection,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    maxItemWidth = math.max(maxItemWidth, painter.width + horizontalPadding);
+    painter.dispose();
+  }
+  final steppedWidth = (maxItemWidth / 56.0).ceil() * 56.0;
+  return steppedWidth.clamp(112.0, 280.0);
+}
 
 final Map<String?, DateFormat> _dateFormatCache = {};
 final Map<String?, DateFormat> _dateTimeFormatCache = {};

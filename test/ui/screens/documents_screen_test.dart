@@ -169,10 +169,13 @@ void main() {
 
   testWidgets('filters documents and toggles the shared grid/list mode',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       TranslationProvider(
         child: MaterialApp(
           locale: const Locale('en'),
+          theme: LightTheme.theme,
           home: MultiProvider(
             providers: [
               ChangeNotifierProvider<DocumentNotifier>.value(
@@ -191,14 +194,31 @@ void main() {
     expect(find.text('report.pdf'), findsOneWidget);
     expect(find.text('notes.txt'), findsOneWidget);
 
-    await tester.tap(find.byType(DropdownButton<DocumentCategory?>));
+    final filterButton = find.byKey(const ValueKey('documents_filter_button'));
+    final buttonRect = tester.getRect(filterButton);
+    await tester.tap(filterButton);
     await tester.pumpAndSettle();
+    final menuItem =
+        find.byWidgetPredicate((widget) => widget is PopupMenuItem);
+    expect(tester.getSize(menuItem.first).width, buttonRect.width);
+    final allFilesOption =
+        find.text(AppLocale.en.translations.documents.filter_all).last;
+    final menuItemRect = tester.getRect(allFilesOption);
+    expect(menuItemRect.top, greaterThanOrEqualTo(buttonRect.bottom + 8));
     await tester
         .tap(find.text(AppLocale.en.translations.documents.category_pdf).last);
     await tester.pumpAndSettle();
 
     expect(find.text('report.pdf'), findsOneWidget);
     expect(find.text('notes.txt'), findsNothing);
+
+    await tester.tap(filterButton);
+    await tester.pumpAndSettle();
+    await tester
+        .tap(find.text(AppLocale.en.translations.documents.filter_all).last);
+    await tester.pumpAndSettle();
+    expect(find.text('report.pdf'), findsOneWidget);
+    expect(find.text('notes.txt'), findsOneWidget);
 
     await tester
         .tap(find.byTooltip(AppLocale.en.translations.settings.view_mode_list));
@@ -264,6 +284,7 @@ void main() {
       TranslationProvider(
         child: MaterialApp(
           locale: const Locale('en'),
+          theme: ThemeData(useMaterial3: false),
           home: MultiProvider(
             providers: [
               ChangeNotifierProvider<DocumentNotifier>.value(
@@ -280,8 +301,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DropdownButton<DocumentCategory?>));
+    final filterButton = find.byKey(const ValueKey('documents_filter_button'));
+    final filterButtonWidth = tester.getSize(filterButton).width;
+    await tester.tap(filterButton);
     await tester.pumpAndSettle();
+    expect(
+      tester
+          .getSize(
+            find.byWidgetPredicate((widget) => widget is PopupMenuItem).first,
+          )
+          .width,
+      filterButtonWidth,
+    );
     await tester.tap(find.text(t.documents.category_pdf).last);
     await tester.pumpAndSettle();
 
@@ -302,7 +333,7 @@ void main() {
 
     await tester.tap(find.byTooltip(t.documents.clear_search));
     await tester.pump();
-    await tester.tap(find.byType(DropdownButton<DocumentCategory?>));
+    await tester.tap(find.byKey(const ValueKey('documents_filter_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(t.documents.category_audio).last);
     await tester.pumpAndSettle();

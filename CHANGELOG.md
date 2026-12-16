@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.3] - 2026-12-15
+
+### Fixed
+- Documentos: desplegar el menú de filtro de tipos debajo del botón con margen, igual que el menú de Ajustes
+
+---
+
 ## [1.12.2] - 2026-12-15
 
 ### Fixed

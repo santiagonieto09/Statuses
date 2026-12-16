@@ -1,7 +1,7 @@
 name: statuses
 description: "View and manage WhatsApp status media files"
 publish_to: "none"
-version: 1.12.2+5
+version: 1.12.3+6
 
 environment:
   sdk: ^3.6.2

@@ -215,4 +215,42 @@ void main() {
 
     expect(find.byType(PermissionScreen), findsOneWidget);
   });
+
+  testWidgets(
+      'volver de Ajustes no reactiva el teclado en Novedades tras ocultar Documentos',
+      (tester) async {
+    harness = _AppHarness();
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(t.nav.documents));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SearchBar));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(find.byTooltip(t.nav.more_options));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.settings.title));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // El teclado puede ocultarse sin que el campo de búsqueda pierda el foco.
+    tester.testTextInput.hide();
+    await tester.pump();
+
+    await tester.tap(find.text(t.nav.statuses));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    await tester.tap(find.byTooltip(t.nav.more_options));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.settings.title));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }

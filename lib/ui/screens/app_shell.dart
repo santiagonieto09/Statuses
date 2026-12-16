@@ -180,11 +180,23 @@ class _AppShellState extends State<AppShell> {
       body: PageView(
         controller: _pageController,
         physics: const NeverScrollableScrollPhysics(),
-        children: const [
-          _KeepAliveTab(child: _StatusView()),
-          _KeepAliveTab(child: SavedStatusesScreen(loadOnInit: false)),
-          _KeepAliveTab(child: StickerScreen()),
-          _KeepAliveTab(child: DocumentsScreen()),
+        children: [
+          _KeepAliveTab(
+            isActive: _currentIndex == 0,
+            child: const _StatusView(),
+          ),
+          _KeepAliveTab(
+            isActive: _currentIndex == 1,
+            child: const SavedStatusesScreen(loadOnInit: false),
+          ),
+          _KeepAliveTab(
+            isActive: _currentIndex == 2,
+            child: const StickerScreen(),
+          ),
+          _KeepAliveTab(
+            isActive: _currentIndex == 3,
+            child: const DocumentsScreen(),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -308,8 +320,12 @@ class _StatusRingPainter extends CustomPainter {
 }
 
 class _KeepAliveTab extends StatefulWidget {
-  const _KeepAliveTab({required this.child});
+  const _KeepAliveTab({
+    required this.isActive,
+    required this.child,
+  });
 
+  final bool isActive;
   final Widget child;
 
   @override
@@ -324,7 +340,9 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return widget.child;
+    // Las pestañas ocultas siguen montadas por keep-alive, por lo que deben
+    // quedar fuera del árbol de foco igual que con IndexedStack.
+    return ExcludeFocus(excluding: !widget.isActive, child: widget.child);
   }
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.2] - 2026-12-15
+
+### Fixed
+- UI: quitar el foco de las pestañas ocultas al cambiar de sección para evitar que el teclado reaparezca al volver de Ajustes
+
+---
+
 ## [1.12.1] - 2026-12-15
 
 ### Performance

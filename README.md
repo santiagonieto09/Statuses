@@ -132,3 +132,7 @@ El workflow `.github/workflows/sonarqube.yml` ejecuta `flutter analyze`, las pru
 ## Aviso legal
 
 Statuses es un proyecto independiente y no está afiliado, respaldado ni conectado con WhatsApp o Meta Platforms, Inc. WhatsApp es una marca de Meta. Usa y comparte únicamente archivos a los que tengas derecho de acceso y uso.
+
+## Licencia
+
+Este proyecto se distribuye bajo la [licencia MIT](LICENSE).

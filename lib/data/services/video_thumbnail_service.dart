@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:ui' as ui;
-import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
@@ -17,14 +16,8 @@ class VideoThumbnailService {
   final Map<String, Future<String?>> _pending = {};
   final Map<String, double?> _aspectCache = {};
 
-  int _cacheHits = 0;
-  int _generated = 0;
-  int _errors = 0;
-  int _diskHits = 0;
-
   Future<String?> getThumbnail(String videoPath) async {
     if (_memoryCache.containsKey(videoPath)) {
-      _cacheHits++;
       return _memoryCache[videoPath];
     }
     if (_pending.containsKey(videoPath)) {
@@ -66,10 +59,7 @@ class VideoThumbnailService {
           : null;
       _aspectCache[videoPath] = ratio;
       return ratio;
-    } catch (e) {
-      debugPrint(
-        'VideoThumbnailService: no se pudo leer el aspecto de $thumbPath: $e',
-      );
+    } catch (_) {
       _aspectCache[videoPath] = null;
       return null;
     } finally {
@@ -82,15 +72,14 @@ class VideoThumbnailService {
     int index = 0;
     void processNext() {
       if (index >= videoPaths.length) {
-        printStats();
         return;
       }
       final path = videoPaths[index++];
       getThumbnail(path).then((_) => processNext());
     }
-    final count = concurrency < videoPaths.length
-        ? concurrency
-        : videoPaths.length;
+
+    final count =
+        concurrency < videoPaths.length ? concurrency : videoPaths.length;
     for (int i = 0; i < count; i++) {
       processNext();
     }
@@ -108,57 +97,27 @@ class VideoThumbnailService {
       if (thumbFile.existsSync()) {
         final bytes = await thumbFile.readAsBytes();
         if (bytes.isNotEmpty) {
-          _diskHits++;
           _memoryCache[videoPath] = thumbFile.path;
-          debugPrint('[PERF] VideoThumbnailService: miniatura en disco para $videoPath');
           return thumbFile.path;
         }
       }
 
-      final sw = Stopwatch()..start();
       final bytes = await VideoThumbnail.thumbnailData(
         video: videoPath,
         imageFormat: ImageFormat.JPEG,
         maxWidth: 300,
         quality: 75,
       );
-      sw.stop();
 
       if (bytes.isEmpty) {
-        _errors++;
-        debugPrint('[PERF] VideoThumbnailService: sin datos para $videoPath');
         return null;
       }
 
       await thumbFile.writeAsBytes(bytes);
-      _generated++;
       _memoryCache[videoPath] = thumbFile.path;
-      debugPrint(
-        '[PERF] VideoThumbnailService: generada miniatura para $videoPath '
-        'en ${sw.elapsedMilliseconds}ms',
-      );
       return thumbFile.path;
-    } catch (e, st) {
-      _errors++;
-      debugPrint('VideoThumbnailService: error para $videoPath: $e\n$st');
+    } catch (_) {
       return null;
     }
-  }
-
-  void printStats() {
-    debugPrint(
-      'VideoThumbnailService stats: '
-      'cacheHits=$_cacheHits, '
-      'diskHits=$_diskHits, '
-      'generated=$_generated, '
-      'errors=$_errors',
-    );
-  }
-
-  void resetStats() {
-    _cacheHits = 0;
-    _diskHits = 0;
-    _generated = 0;
-    _errors = 0;
   }
 }

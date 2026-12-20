@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/utils/file_utils.dart';
@@ -42,19 +41,19 @@ class FileWatcherService {
       try {
         final sub = dir
             .watch(
-              events: FileSystemEvent.create |
-                  FileSystemEvent.modify |
-                  FileSystemEvent.delete,
-            )
+          events: FileSystemEvent.create |
+              FileSystemEvent.modify |
+              FileSystemEvent.delete,
+        )
             .listen(
-              (_) => _onNativeEvent(),
-              onError: (Object e) =>
-                  debugPrint('FileWatcher: native watcher error en $path: $e'),
-            );
+          (_) => _onNativeEvent(),
+          onError: (Object _) {
+            // El polling de respaldo detecta los cambios.
+          },
+        );
         _watchSubs.add(sub);
-      } catch (e) {
-        debugPrint(
-            'FileWatcher: no se pudo iniciar watcher nativo en $path: $e');
+      } catch (_) {
+        // El polling de respaldo detecta los cambios.
       }
     }
   }
@@ -68,9 +67,7 @@ class FileWatcherService {
     _pollTimer = Timer.periodic(
       AppConstants.pollInterval,
       (_) async {
-        final sw = Stopwatch()..start();
         final changedFiles = await _quickCheck();
-        debugPrint('FileWatcherService (poll): ${sw.elapsedMilliseconds}ms');
         if (changedFiles != null) {
           _lastSnapshot = changedFiles;
           _controller.add(changedFiles);
@@ -111,8 +108,8 @@ class FileWatcherService {
               lastModified: await entity.lastModified(),
             ),
           );
-        } catch (e) {
-          debugPrint('FileWatcher: error al leer ${entity.path}: $e');
+        } catch (_) {
+          // Omitir archivos cuyo estado no se puede leer.
         }
       }
     }

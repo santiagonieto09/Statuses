@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer' as developer;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,29 +16,16 @@ import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/sticker_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 
-final Stopwatch _appStartSw = Stopwatch()..start();
-
 void main() async {
-  final mainTask = developer.TimelineTask();
-  mainTask.start('AppStartup');
-
   runZonedGuarded(
     () {
-      developer.Timeline.timeSync('ensureInitialized', () {
-        WidgetsFlutterBinding.ensureInitialized();
-      });
-      final initTime = _appStartSw.elapsedMilliseconds;
-      debugPrint(
-          '[PERF] WidgetsFlutterBinding.ensureInitialized: ${initTime}ms');
+      WidgetsFlutterBinding.ensureInitialized();
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
       };
 
       SharedPreferences.getInstance().then((prefs) async {
-        final prefsTime = _appStartSw.elapsedMilliseconds;
-        debugPrint('[PERF] SharedPreferences.getInstance: ${prefsTime}ms');
-
         final initialPermissionState =
             await PermissionService().checkStoragePermission();
 
@@ -51,83 +37,52 @@ void main() async {
               )
             : AppLocale.es;
 
-        developer.Timeline.timeSync('locale_set', () {
-          LocaleSettings.setLocaleSync(initialLocale);
-        });
+        LocaleSettings.setLocaleSync(initialLocale);
 
-        developer.Timeline.timeSync('runApp', () {
-          runApp(
-            TranslationProvider(
-              child: MultiProvider(
-                providers: [
-                  ChangeNotifierProvider(create: (_) {
-                    final sw = Stopwatch()..start();
-                    final r = ThemeNotifier.fromPreferences(prefs);
-                    debugPrint(
-                        '[PERF] ThemeNotifier created: ${sw.elapsedMilliseconds}ms');
-                    return r;
-                  }),
-                  ChangeNotifierProvider(
-                    create: (_) {
-                      final sw = Stopwatch()..start();
-                      final r = LocaleNotifier(initialLocale: initialLocale);
-                      debugPrint(
-                          '[PERF] LocaleNotifier created: ${sw.elapsedMilliseconds}ms');
-                      return r;
-                    },
-                  ),
-                  ChangeNotifierProvider(
-                    create: (_) {
-                      final sw = Stopwatch()..start();
-                      final r = StatusNotifier(StatusRepository());
-                      debugPrint(
-                          '[PERF] StatusNotifier created: ${sw.elapsedMilliseconds}ms');
-                      return r;
-                    },
-                  ),
-                  ChangeNotifierProvider(
-                    create: (_) => StickerNotifier(StickerRepository()),
-                  ),
-                  ChangeNotifierProvider(
-                    create: (_) => DocumentNotifier(DocumentRepository()),
-                  ),
-                  ChangeNotifierProvider(
-                    create: (ctx) {
-                      final sw = Stopwatch()..start();
-                      final notifier = DownloadNotifier();
-                      notifier.attachStatusNotifier(ctx.read<StatusNotifier>());
-                      debugPrint(
-                          '[PERF] DownloadNotifier created: ${sw.elapsedMilliseconds}ms');
-                      return notifier;
-                    },
-                  ),
-                  ChangeNotifierProvider(
-                    lazy: false,
-                    create: (ctx) {
-                      final sw = Stopwatch()..start();
-                      final r =
-                          NotificationNotifier(ctx.read<StatusNotifier>());
-                      debugPrint(
-                          '[PERF] NotificationNotifier created: ${sw.elapsedMilliseconds}ms');
-                      return r;
-                    },
-                  ),
-                ],
-                child: StatusesApp(
-                  initialPermissionState: initialPermissionState,
+        runApp(
+          TranslationProvider(
+            child: MultiProvider(
+              providers: [
+                ChangeNotifierProvider(
+                  create: (_) => ThemeNotifier.fromPreferences(prefs),
                 ),
+                ChangeNotifierProvider(
+                  create: (_) => LocaleNotifier(initialLocale: initialLocale),
+                ),
+                ChangeNotifierProvider(
+                  create: (_) => StatusNotifier(StatusRepository()),
+                ),
+                ChangeNotifierProvider(
+                  create: (_) => StickerNotifier(StickerRepository()),
+                ),
+                ChangeNotifierProvider(
+                  create: (_) => DocumentNotifier(DocumentRepository()),
+                ),
+                ChangeNotifierProvider(
+                  create: (ctx) {
+                    final notifier = DownloadNotifier();
+                    notifier.attachStatusNotifier(ctx.read<StatusNotifier>());
+                    return notifier;
+                  },
+                ),
+                ChangeNotifierProvider(
+                  lazy: false,
+                  create: (ctx) =>
+                      NotificationNotifier(ctx.read<StatusNotifier>()),
+                ),
+              ],
+              child: StatusesApp(
+                initialPermissionState: initialPermissionState,
               ),
             ),
-          );
-        });
-
-        final runAppTime = _appStartSw.elapsedMilliseconds;
-        debugPrint('[PERF] main -> runApp completado en ${runAppTime}ms');
-        mainTask.finish();
+          ),
+        );
       });
     },
     (error, stack) {
-      debugPrint('Error no capturado: $error\n$stack');
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stack),
+      );
     },
   );
 }

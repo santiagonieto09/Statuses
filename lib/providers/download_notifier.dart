@@ -221,8 +221,8 @@ class DownloadNotifier extends ChangeNotifier {
       }
       _processedSourcePaths.add(status.filePath);
       await _updateStorageInfo();
-    } catch (e) {
-      debugPrint('Auto-save falló para ${status.fileName}: $e');
+    } catch (_) {
+      // El autoguardado es best-effort; el estado se refleja al recargar.
     } finally {
       _processingPaths.remove(status.filePath);
     }

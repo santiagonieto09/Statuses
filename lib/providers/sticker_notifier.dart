@@ -51,9 +51,8 @@ class StickerNotifier extends ChangeNotifier {
     if (!_enableWatching || _watchSubscription != null || _isDisposed) return;
     _watchSubscription = _watcher.changes.listen(
       _handlePathChanges,
-      onError: (Object error, StackTrace stackTrace) {
+      onError: (Object error, StackTrace _) {
         _errorMessage = error.toString();
-        debugPrint('Sticker watcher failed: $error\n$stackTrace');
         if (!_isDisposed) notifyListeners();
       },
     );
@@ -82,8 +81,8 @@ class StickerNotifier extends ChangeNotifier {
         ),
       );
       shouldNotify = _applyScanResult(nextStickers) || shouldNotify;
-    } catch (error, stackTrace) {
-      shouldNotify = _recordScanError(error, stackTrace) || shouldNotify;
+    } catch (error) {
+      shouldNotify = _recordScanError(error) || shouldNotify;
     } finally {
       _finishScan(shouldNotify);
     }
@@ -136,11 +135,10 @@ class StickerNotifier extends ChangeNotifier {
     return shouldNotify;
   }
 
-  bool _recordScanError(Object error, StackTrace stackTrace) {
+  bool _recordScanError(Object error) {
     final message = error.toString();
     final shouldNotify = _errorMessage != message;
     _errorMessage = message;
-    debugPrint('Failed to scan stickers: $error\n$stackTrace');
     return shouldNotify;
   }
 
@@ -210,9 +208,8 @@ class StickerNotifier extends ChangeNotifier {
           if (!_isDisposed) notifyListeners();
         }
       }
-    } catch (error, stackTrace) {
+    } catch (error) {
       _errorMessage = error.toString();
-      debugPrint('Failed to update changed stickers: $error\n$stackTrace');
       if (!_isDisposed) notifyListeners();
     } finally {
       _isProcessingPathChanges = false;

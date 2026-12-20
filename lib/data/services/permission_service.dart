@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/foundation.dart';
 
 enum PermissionState { granted, denied, permanentlyDenied }
 
@@ -22,16 +21,13 @@ Future<int> _fetchAndroidSdkVersion() async {
   final prefs = await SharedPreferences.getInstance();
   _cachedSdkVersion = prefs.getInt('cached_android_sdk_version');
   if (_cachedSdkVersion != null) {
-    debugPrint('[PERF] androidSdkVersion (SharedPreferences): SDK $_cachedSdkVersion');
     return _cachedSdkVersion!;
   }
 
-  final sw = Stopwatch()..start();
   _deviceInfo ??= DeviceInfoPlugin();
   final androidInfo = await _deviceInfo!.androidInfo;
   _cachedSdkVersion = androidInfo.version.sdkInt;
   unawaited(prefs.setInt('cached_android_sdk_version', _cachedSdkVersion!));
-  debugPrint('[PERF] androidSdkVersion (DeviceInfoPlugin, cached): ${sw.elapsedMilliseconds}ms -> SDK $_cachedSdkVersion');
   return _cachedSdkVersion!;
 }
 
@@ -47,18 +43,14 @@ class PermissionService {
       final sdk = await androidSdkVersion;
 
       if (sdk >= 30) {
-        final sw = Stopwatch()..start();
         final manage = await ph.Permission.manageExternalStorage.request();
-        debugPrint('[PERF] Permission.manageExternalStorage.request: ${sw.elapsedMilliseconds}ms');
         if (manage.isGranted) return PermissionState.granted;
         if (manage.isPermanentlyDenied) {
           return PermissionState.permanentlyDenied;
         }
         return PermissionState.denied;
       } else {
-        final sw = Stopwatch()..start();
         final status = await ph.Permission.storage.request();
-        debugPrint('[PERF] Permission.storage.request: ${sw.elapsedMilliseconds}ms');
         return _checkPermissionState(status);
       }
     }
@@ -70,14 +62,10 @@ class PermissionService {
       final sdk = await androidSdkVersion;
 
       if (sdk >= 30) {
-        final sw = Stopwatch()..start();
         final status = await ph.Permission.manageExternalStorage.status;
-        debugPrint('[PERF] Permission.manageExternalStorage.status: ${sw.elapsedMilliseconds}ms');
         return _checkPermissionState(status);
       } else {
-        final sw = Stopwatch()..start();
         final status = await ph.Permission.storage.status;
-        debugPrint('[PERF] Permission.storage.status: ${sw.elapsedMilliseconds}ms');
         return _checkPermissionState(status);
       }
     }

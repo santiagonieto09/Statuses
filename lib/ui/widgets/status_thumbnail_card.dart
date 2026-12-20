@@ -28,7 +28,6 @@ class StatusThumbnailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buildSw = Stopwatch()..start();
     final isSaved = showSavedIndicator
         ? context.select<DownloadNotifier, bool>(
             (n) => n.savedFilePaths.contains(status.fileName),
@@ -63,7 +62,8 @@ class StatusThumbnailCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.accent(context),
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.mediaText, width: 1.5),
+                      border:
+                          Border.all(color: AppColors.mediaText, width: 1.5),
                     ),
                     child: Icon(Icons.check_rounded,
                         color: AppColors.onAccent(context), size: 12),
@@ -78,7 +78,8 @@ class StatusThumbnailCard extends StatelessWidget {
               ),
               Container(
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.accent(context), width: 2.5),
+                  border:
+                      Border.all(color: AppColors.accent(context), width: 2.5),
                   borderRadius: BorderRadius.circular(AppShapes.smallRadius),
                 ),
               ),
@@ -102,10 +103,6 @@ class StatusThumbnailCard extends StatelessWidget {
         ),
       ),
     );
-    buildSw.stop();
-    if (buildSw.elapsedMicroseconds > 300) {
-      debugPrint('[PERF] StatusThumbnailCard.build (${status.mediaType.name}): ${buildSw.elapsedMicroseconds}us');
-    }
     return result;
   }
 
@@ -184,7 +181,8 @@ class StatusThumbnailCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.play_arrow_rounded, color: AppColors.mediaText, size: 14),
+          const Icon(Icons.play_arrow_rounded,
+              color: AppColors.mediaText, size: 14),
           const SizedBox(width: 2),
           Text(
             t.detail.video_badge,
@@ -218,7 +216,6 @@ class StatusListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buildSw = Stopwatch()..start();
     final isSaved = showSavedIndicator
         ? context.select<DownloadNotifier, bool>(
             (n) => n.savedFilePaths.contains(status.fileName),
@@ -303,10 +300,6 @@ class StatusListItem extends StatelessWidget {
       ),
       trailing: _buildTrailingIcon(context),
     );
-    buildSw.stop();
-    if (buildSw.elapsedMicroseconds > 300) {
-      debugPrint('[PERF] StatusListItem.build (${status.mediaType.name}): ${buildSw.elapsedMicroseconds}us');
-    }
     return result;
   }
 
@@ -374,8 +367,7 @@ class StatusListItem extends StatelessWidget {
 
   Widget? _buildTrailingIcon(BuildContext context) {
     if (status.mediaType == MediaType.video) {
-      return Icon(Icons.play_circle_outline,
-          color: AppColors.accent(context));
+      return Icon(Icons.play_circle_outline, color: AppColors.accent(context));
     }
     return null;
   }

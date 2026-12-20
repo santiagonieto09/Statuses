@@ -34,12 +34,10 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _animation;
-  int _buildCount = 0;
 
   @override
   void initState() {
     super.initState();
-    final sw = Stopwatch()..start();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -47,11 +45,6 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
     _animation = Tween<double>(begin: -2.0, end: 2.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
     );
-    sw.stop();
-    if (sw.elapsedMicroseconds > 200) {
-      debugPrint(
-          '[PERF] ShimmerLoading initState: ${sw.elapsedMicroseconds}us');
-    }
   }
 
   @override
@@ -62,12 +55,9 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
 
   @override
   Widget build(BuildContext context) {
-    _buildCount++;
-    final buildSw = Stopwatch()..start();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark
-        ? AppColors.skeletonDarkBase
-        : AppColors.skeletonLightBase;
+    final baseColor =
+        isDark ? AppColors.skeletonDarkBase : AppColors.skeletonLightBase;
     final shimmerColor = isDark
         ? AppColors.skeletonDarkHighlight
         : AppColors.skeletonLightHighlight;
@@ -101,11 +91,6 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
       child: content,
     );
 
-    buildSw.stop();
-    if (buildSw.elapsedMilliseconds > 3) {
-      debugPrint(
-          '[PERF] ShimmerLoading.build #$_buildCount: ${buildSw.elapsedMilliseconds}ms');
-    }
     return shimmerWidget;
   }
 

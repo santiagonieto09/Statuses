@@ -65,8 +65,7 @@ void main() {
     final video = '${tempDir.path}/disco.mp4';
     final dir = Directory('${tempDir.path}/video_thumbnails')
       ..createSync(recursive: true);
-    final existing = File('${dir.path}/disco.jpg')
-      ..writeAsBytesSync(pngBytes);
+    final existing = File('${dir.path}/disco.jpg')..writeAsBytesSync(pngBytes);
 
     final path = await service.getThumbnail(video);
 
@@ -110,9 +109,8 @@ void main() {
     expect(ratio, isNull);
   });
 
-  test('precache procesa la lista y publica estadísticas', () async {
+  test('precache genera las miniaturas de la lista', () async {
     final service = VideoThumbnailService.instance;
-    service.resetStats();
 
     service.precache([
       '${tempDir.path}/p1.mp4',
@@ -120,6 +118,14 @@ void main() {
     ], concurrency: 2);
 
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    service.printStats();
+
+    expect(
+      File('${tempDir.path}/video_thumbnails/p1.jpg').existsSync(),
+      isTrue,
+    );
+    expect(
+      File('${tempDir.path}/video_thumbnails/p2.jpg').existsSync(),
+      isTrue,
+    );
   });
 }

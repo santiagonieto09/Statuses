@@ -15,68 +15,6 @@ import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/filter_chips.dart';
 import 'package:statuses/i18n/translations.g.dart';
 
-final List<_FrameTiming> _frameTimings = [];
-bool _timingCallbackRegistered = false;
-
-class _FrameTiming {
-  final int build;
-  final int raster;
-  final int total;
-  _FrameTiming(this.build, this.raster, this.total);
-}
-
-void _registerFrameTiming() {
-  if (_timingCallbackRegistered) return;
-  _timingCallbackRegistered = true;
-  WidgetsBinding.instance.addTimingsCallback((timings) {
-    for (final t in timings) {
-      final buildMs = t.buildDuration.inMicroseconds ~/ 1000;
-      final rasterMs = t.rasterDuration.inMicroseconds ~/ 1000;
-      final totalMs =
-          (t.buildDuration.inMicroseconds + t.rasterDuration.inMicroseconds) ~/
-              1000;
-      _frameTimings.add(_FrameTiming(buildMs, rasterMs, totalMs));
-
-      if (totalMs > 16) {
-        var flag = '';
-        if (totalMs > 100) {
-          flag = ' <<<< CRITICO';
-        } else if (totalMs > 50) {
-          flag = ' <<< ALTO';
-        } else if (totalMs > 33) {
-          flag = ' << MEDIO';
-        } else if (totalMs > 16) {
-          flag = ' < LEVE';
-        }
-        debugPrint(
-            '[FRAME] build=${buildMs}ms raster=${rasterMs}ms total=${totalMs}ms$flag');
-      }
-    }
-  });
-}
-
-void printFrameSummary() {
-  if (_frameTimings.isEmpty) return;
-  _frameTimings.sort((a, b) => b.total.compareTo(a.total));
-  debugPrint('===== FRAME SUMMARY =====');
-  debugPrint('Total frames capturados: ${_frameTimings.length}');
-  debugPrint('Top 5 frames más lentos:');
-  for (var i = 0;
-      i < (_frameTimings.length > 5 ? 5 : _frameTimings.length);
-      i++) {
-    final f = _frameTimings[i];
-    debugPrint(
-        '  #${i + 1}: build=${f.build}ms raster=${f.raster}ms total=${f.total}ms');
-  }
-  final over16 = _frameTimings.where((f) => f.total > 16).length;
-  final over33 = _frameTimings.where((f) => f.total > 33).length;
-  final over50 = _frameTimings.where((f) => f.total > 50).length;
-  final over100 = _frameTimings.where((f) => f.total > 100).length;
-  debugPrint(
-      'Frames >16ms: $over16  >33ms: $over33  >50ms: $over50  >100ms: $over100');
-  debugPrint('=========================');
-}
-
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -92,13 +30,8 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _pageController = PageController();
-    _registerFrameTiming();
-    debugPrint('[PERF] AppShell.initState');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      debugPrint('[PERF] AppShell postFrameCallback: ejecutando loadStatuses');
-      context.read<StatusNotifier>().loadStatuses().catchError((Object error) {
-        debugPrint('Failed to load statuses: $error');
-      });
+      context.read<StatusNotifier>().loadStatuses().catchError((Object _) {});
       unawaited(context.read<DownloadNotifier>().loadSavedStatuses());
     });
   }
@@ -106,7 +39,6 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     _pageController.dispose();
-    printFrameSummary();
     super.dispose();
   }
 
@@ -132,7 +64,6 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final buildSw = Stopwatch()..start();
     final t = Translations.of(context);
     final statusCount = context.select<StatusNotifier, int>(
       (n) => n.statusCount,
@@ -242,11 +173,6 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
     );
-    buildSw.stop();
-    if (buildSw.elapsedMilliseconds > 5) {
-      debugPrint(
-          '[PERF] AppShell.build: ${buildSw.elapsedMilliseconds}ms (statusCount=$statusCount)');
-    }
     return result;
   }
 }
@@ -351,7 +277,6 @@ class _StatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buildSw = Stopwatch()..start();
     final viewMode = context.select<StatusNotifier, ViewMode>(
       (n) => n.viewMode,
     );
@@ -363,10 +288,6 @@ class _StatusView extends StatelessWidget {
           ? StatusGridScreen(needsSafFallback: needsSaf)
           : StatusListScreen(needsSafFallback: needsSaf),
     );
-    buildSw.stop();
-    if (buildSw.elapsedMilliseconds > 2) {
-      debugPrint('[PERF] _StatusView.build: ${buildSw.elapsedMilliseconds}ms');
-    }
     return result;
   }
 }

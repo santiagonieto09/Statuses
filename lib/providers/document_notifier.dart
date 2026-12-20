@@ -60,8 +60,7 @@ class DocumentNotifier extends ChangeNotifier {
       _isLoading = false;
       _notifyIfMounted();
       _startWatcher();
-    } catch (error, stackTrace) {
-      debugPrint('[DOCUMENTS] Scan failed: $error\n$stackTrace');
+    } catch (error) {
       if (_isDisposed) return;
       _isLoading = false;
       _errorMessage = error.toString();
@@ -164,8 +163,7 @@ class DocumentNotifier extends ChangeNotifier {
       _lastRepositorySnapshot = updated;
       _applyDocuments(updated);
       _notifyIfMounted();
-    } catch (error, stackTrace) {
-      debugPrint('[DOCUMENTS] Background refresh failed: $error\n$stackTrace');
+    } catch (error) {
       if (_isDisposed) return;
       _errorMessage = error.toString();
       _notifyIfMounted();

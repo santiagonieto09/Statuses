@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'package:flutter/foundation.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/data/services/metadata_index_cache.dart';
@@ -29,18 +28,13 @@ class StatusRepository {
   static const _cacheTtl = Duration(seconds: 2);
 
   Future<List<String>> _discoverDirectories() async {
-    final sw = Stopwatch()..start();
     final results = await Future.wait(
       _statusPaths.map((path) async {
         final exists = await Directory(path).exists();
         return (path: path, exists: exists);
       }),
     );
-    final dirs = results.where((r) => r.exists).map((r) => r.path).toList();
-    debugPrint(
-        '[PERF] StatusRepository._discoverDirectories: ${sw.elapsedMilliseconds}ms, '
-        '${dirs.length} dirs encontrados de ${_statusPaths.length}');
-    return dirs;
+    return results.where((r) => r.exists).map((r) => r.path).toList();
   }
 
   Future<List<StatusFile>?> loadCachedStatuses() async {
@@ -66,7 +60,6 @@ class StatusRepository {
 
     final entries = cache['entries'];
     if (entries is! List) {
-      debugPrint('[CACHE] Invalid statuses index: entries are missing.');
       return null;
     }
 
@@ -82,8 +75,7 @@ class StatusRepository {
       _metadataCache = statuses;
       _cacheTime = null;
       return statuses;
-    } on FormatException catch (error) {
-      debugPrint('[CACHE] Invalid statuses index entries: $error');
+    } on FormatException {
       return null;
     }
   }
@@ -92,8 +84,6 @@ class StatusRepository {
     bool forceRefresh = false,
     CachedStatusCallback? onCached,
   }) async {
-    final sw = Stopwatch()..start();
-
     if (!forceRefresh && _metadataCache != null && _cacheTime != null) {
       if (DateTime.now().difference(_cacheTime!) < _cacheTtl) {
         return _metadataCache!;
@@ -115,8 +105,6 @@ class StatusRepository {
     if (dirs.isNotEmpty) {
       final directorySnapshot = await _readDirectorySnapshot(dirs);
       final result = await Isolate.run(() => _loadFromDirectoriesSync(dirs));
-      debugPrint(
-          '[PERF] StatusRepository.loadStatuses: ${sw.elapsedMilliseconds}ms (direct, ${result.length} files)');
       _metadataCache = result;
       _cacheTime = DateTime.now();
       await _writeCache(
@@ -130,16 +118,12 @@ class StatusRepository {
     final safUri = await _safService.getGrantedUri();
     if (safUri != null) {
       final result = await _safService.loadStatuses(safUri);
-      debugPrint(
-          '[PERF] StatusRepository.loadStatuses: ${sw.elapsedMilliseconds}ms (SAF, ${result.length} files)');
       _metadataCache = result;
       _cacheTime = DateTime.now();
       await _writeCache(result, sourcePaths: const [], safUri: safUri);
       return result;
     }
 
-    debugPrint(
-        '[PERF] StatusRepository.loadStatuses: ${sw.elapsedMilliseconds}ms (no directories found)');
     return [];
   }
 
@@ -167,9 +151,7 @@ class StatusRepository {
         final stat = await Directory(path).stat();
         if (stat.type != FileSystemEntityType.directory) return null;
         snapshot[path] = stat.modified.millisecondsSinceEpoch;
-      } on FileSystemException catch (error) {
-        debugPrint(
-            '[CACHE] Could not inspect status directory "$path": $error');
+      } on FileSystemException {
         return null;
       }
     }
@@ -242,50 +224,32 @@ class StatusRepository {
 }
 
 List<StatusFile> _loadFromDirectoriesSync(List<String> dirs) {
-  final totalSw = Stopwatch()..start();
   final seenNames = <String>{};
   final statusFiles = <StatusFile>[];
-  int statCount = 0;
   for (final dirPath in dirs) {
-    statCount += _loadStatusDirectory(dirPath, seenNames, statusFiles);
+    _loadStatusDirectory(dirPath, seenNames, statusFiles);
   }
 
   statusFiles.sort((a, b) => b.lastModified.compareTo(a.lastModified));
-  final total = totalSw.elapsedMilliseconds;
-  debugPrint('[PERF] StatusRepository._loadFromDirectories: '
-      'total=$total ms, '
-      'statSync=$statCount archivos, '
-      'media=${statusFiles.isNotEmpty ? (total / statusFiles.length).toStringAsFixed(1) : "0"}ms/archivo');
   return statusFiles;
 }
 
-int _loadStatusDirectory(
+void _loadStatusDirectory(
   String dirPath,
   Set<String> seenNames,
   List<StatusFile> statusFiles,
 ) {
-  final dirSw = Stopwatch()..start();
-  var filesInDir = 0;
-
   try {
     final entities = Directory(dirPath).listSync(followLinks: false);
-    final listTime = dirSw.elapsedMilliseconds;
     for (final entity in entities) {
       if (entity is! File) continue;
       final status = _statusFromFile(entity, seenNames);
       if (status == null) continue;
       statusFiles.add(status);
-      filesInDir++;
     }
-
-    debugPrint('[PERF] StatusRepository._loadFromDirectories: dir=$dirPath '
-        'listSync=${listTime}ms, files=$filesInDir');
-  } catch (error) {
-    debugPrint(
-      '[PERF] StatusRepository._loadFromDirectories: error en $dirPath: $error',
-    );
+  } catch (_) {
+    // Ignorar directorios que no se pueden leer.
   }
-  return filesInDir;
 }
 
 StatusFile? _statusFromFile(File file, Set<String> seenNames) {

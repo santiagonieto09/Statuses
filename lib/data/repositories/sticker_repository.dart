@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/sticker_file.dart';
 import 'package:statuses/data/services/metadata_index_cache.dart';
@@ -46,7 +45,6 @@ class StickerRepository {
 
     final entries = cache['entries'];
     if (entries is! List) {
-      debugPrint('[CACHE] Invalid stickers index: entries are missing.');
       return null;
     }
 
@@ -77,8 +75,7 @@ class StickerRepository {
       _directoryModifiedAt = directories;
       _hasCachedIndex = true;
       return _uniqueStickerFiles(files);
-    } on FormatException catch (error) {
-      debugPrint('[CACHE] Invalid stickers index entries: $error');
+    } on FormatException {
       _fileIndex = {};
       return null;
     }
@@ -221,10 +218,8 @@ class StickerRepository {
             final stat = await directory.stat();
             _directoryModifiedAt[_filePathKey(directory.path)] =
                 stat.modified.millisecondsSinceEpoch;
-          } on FileSystemException catch (error) {
-            debugPrint(
-              '[CACHE] Could not update sticker directory snapshot: $error',
-            );
+          } on FileSystemException {
+            // Omitir directorios cuyo snapshot no se puede actualizar.
           }
         }
         if (_stickerPaths.any(

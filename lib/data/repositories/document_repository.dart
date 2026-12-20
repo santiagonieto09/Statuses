@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:flutter/foundation.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/models/document_entry.dart';
 import 'package:statuses/data/services/document_classifier.dart';
@@ -109,8 +108,7 @@ class DocumentRepository {
       _sortedEntriesCache = null;
       _hasCachedIndex = true;
       return _sortedEntries();
-    } on FormatException catch (error) {
-      debugPrint('[CACHE] Invalid document index: $error');
+    } on FormatException {
       _entries = {};
       _directoryModifiedAt = {};
       _sortedEntriesCache = null;
@@ -169,9 +167,8 @@ class DocumentRepository {
           final stat = await directory.stat();
           _directoryModifiedAt[_pathKey(directory.path)] =
               stat.modified.millisecondsSinceEpoch;
-        } on FileSystemException catch (error) {
-          debugPrint(
-              '[CACHE] Could not update document directory snapshot: $error');
+        } on FileSystemException {
+          // Omitir directorios cuyo snapshot no se puede actualizar.
         }
       }
       if (_documentPaths.any(
@@ -261,12 +258,12 @@ _DocumentScanResult _scanDocumentPaths(
               ? cached
               : DocumentClassifier.inspectFile(entity, stat: stat);
           entries[key] = entry;
-        } on FileSystemException catch (error) {
-          debugPrint('[DOCUMENTS] Could not inspect ${entity.path}: $error');
+        } on FileSystemException {
+          // Omitir archivos que no se pueden inspeccionar.
         }
       }
-    } on FileSystemException catch (error) {
-      debugPrint('[DOCUMENTS] Could not scan $path: $error');
+    } on FileSystemException {
+      // Omitir directorios que no se pueden recorrer.
     }
   }
 
@@ -280,9 +277,8 @@ void _recordDirectory(Directory directory, Map<String, int> snapshots) {
       snapshots[_pathKey(directory.path)] =
           stat.modified.millisecondsSinceEpoch;
     }
-  } on FileSystemException catch (error) {
-    debugPrint(
-        '[DOCUMENTS] Could not read directory ${directory.path}: $error');
+  } on FileSystemException {
+    // Omitir directorios cuyo snapshot no se puede leer.
   }
 }
 

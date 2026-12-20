@@ -1,4 +1,3 @@
-import 'dart:developer' as developer;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:statuses/data/models/status_file.dart';
@@ -7,8 +6,6 @@ import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/ui/screens/status_detail_screen.dart';
 import 'package:statuses/ui/widgets/empty_state.dart';
 import 'package:statuses/ui/widgets/status_thumbnail_card.dart';
-
-final _gridBuildSw = Stopwatch();
 
 class StatusGridScreen extends StatelessWidget {
   final bool needsSafFallback;
@@ -42,17 +39,6 @@ class StatusGridScreen extends StatelessWidget {
     final statuses = context.select<StatusNotifier, List<StatusFile>>(
       (n) => n.filteredStatuses,
     );
-    final gridTask = developer.TimelineTask();
-    gridTask.start('StatusGridScreen.build');
-    if (!_gridBuildSw.isRunning) {
-      _gridBuildSw.start();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _gridBuildSw.stop();
-        debugPrint('[PERF] StatusGridScreen.build: ${_gridBuildSw.elapsedMilliseconds}ms para ${statuses.length} items');
-        gridTask.finish();
-        _gridBuildSw.reset();
-      });
-    }
     return RefreshIndicator(
       onRefresh: () => context.read<StatusNotifier>().refresh(),
       child: LayoutBuilder(

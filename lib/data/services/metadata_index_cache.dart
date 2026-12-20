@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -19,19 +18,18 @@ class MetadataIndexCache {
       final file = await _cacheFile(name);
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is Map<String, dynamic>) return decoded;
-      debugPrint('[CACHE] Ignoring invalid metadata index: ${file.path}');
     } on PathNotFoundException {
       return null;
-    } on FormatException catch (error) {
-      debugPrint('[CACHE] Invalid metadata index "$name": $error');
-    } on FileSystemException catch (error) {
-      debugPrint('[CACHE] Could not read metadata index "$name": $error');
-    } on MissingPlatformDirectoryException catch (error) {
-      debugPrint('[CACHE] Support directory unavailable: $error');
-    } on MissingPluginException catch (error) {
-      debugPrint('[CACHE] Support directory plugin unavailable: $error');
-    } on PlatformException catch (error) {
-      debugPrint('[CACHE] Could not resolve support directory: $error');
+    } on FormatException {
+      return null;
+    } on FileSystemException {
+      return null;
+    } on MissingPlatformDirectoryException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
     }
     return null;
   }
@@ -45,14 +43,14 @@ class MetadataIndexCache {
       );
       await temporary.writeAsString(jsonEncode(data), flush: true);
       await temporary.rename(file.path);
-    } on FileSystemException catch (error) {
-      debugPrint('[CACHE] Could not write metadata index "$name": $error');
-    } on MissingPlatformDirectoryException catch (error) {
-      debugPrint('[CACHE] Support directory unavailable: $error');
-    } on MissingPluginException catch (error) {
-      debugPrint('[CACHE] Support directory plugin unavailable: $error');
-    } on PlatformException catch (error) {
-      debugPrint('[CACHE] Could not resolve support directory: $error');
+    } on FileSystemException {
+      return;
+    } on MissingPlatformDirectoryException {
+      return;
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
     }
   }
 

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:statuses/constants/app_constants.dart';
 
 class StickerWatcherService {
@@ -60,7 +59,6 @@ class StickerWatcherService {
             .listen(
           _handleEvent,
           onError: (Object error, StackTrace stackTrace) {
-            debugPrint('StickerWatcher: error in $path: $error');
             if (!_controller.isClosed) {
               _controller.addError(error, stackTrace);
             }
@@ -69,7 +67,6 @@ class StickerWatcherService {
       );
     } on FileSystemException catch (error, stackTrace) {
       _watchedDirectories.remove(normalizedPath);
-      debugPrint('StickerWatcher: could not watch $path: $error');
       if (!_controller.isClosed) _controller.addError(error, stackTrace);
     }
   }

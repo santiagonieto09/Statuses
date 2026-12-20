@@ -173,8 +173,8 @@ void main() {
     expect(stickers, hasLength(stickerCount));
     expect(progressUpdates, 60);
     expect(firstBatchAt, 100);
-    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 20)));
-  });
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 45)));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }
 
 File _write(

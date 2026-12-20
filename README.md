@@ -118,7 +118,18 @@ flutter build appbundle --release
 
 El APK se genera en `build/app/outputs/flutter-apk/` y el bundle en `build/app/outputs/bundle/release/`. La compilación de release se firma con el keystore y las credenciales definidas en `android/key.properties` y `android/app/upload-keystore.jks`, ambos excluidos de Git.
 
-El workflow `.github/workflows/release.yml` se ejecuta al empujar un tag `v*` (o manualmente con `workflow_dispatch`): analiza el código, ejecuta las pruebas, compila el APK y el AAB firmados, sube los artefactos y crea una GitHub Release. Requiere los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` y `ANDROID_KEY_ALIAS`.
+El workflow `.github/workflows/release.yml` se ejecuta al empujar un tag `v*` (o manualmente con `workflow_dispatch`): analiza el código, ejecuta las pruebas con `--concurrency=1`, compila el APK y el AAB firmados con Java 21, sube los artefactos y crea una GitHub Release. Requiere los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` y `ANDROID_KEY_ALIAS`.
+
+Para probar el workflow sin publicar una release, ejecútalo manualmente desde **Actions** → **Release** → **Run workflow** sobre `main`. El run compila y sube los artefactos `app-release.apk` y `app-release.aab`, pero no crea la GitHub Release.
+
+Para publicar una release, el tag debe coincidir con la versión de `pubspec.yaml` (por ejemplo `v1.12.3` para `1.12.3+6`):
+
+```bash
+git tag -a v1.12.3 -m "Statuses 1.12.3"
+git push origin v1.12.3
+```
+
+Al empujar el tag, el workflow crea la GitHub Release y adjunta el APK y el AAB.
 
 Para regenerar las traducciones después de modificar sus archivos fuente:
 

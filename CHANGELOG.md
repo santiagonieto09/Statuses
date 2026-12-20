@@ -1,6 +1,13 @@
 # Changelog
 
-## [1.12.3] - 2026-12-15
+## [1.12.3] - 2026-12-20
+
+### Added
+- Ajustes: botón «Invitar amigos» en la sección Acerca de para abrir la última release en GitHub y descargar el APK
+
+### Changed
+- Eliminados los logs de depuración y la instrumentación de rendimiento de la app y de las pruebas
+- Eliminados los logs de las pruebas de estrés y benchmark
 
 ### Fixed
 - Documentos: desplegar el menú de filtro de tipos debajo del botón con margen, igual que el menú de Ajustes

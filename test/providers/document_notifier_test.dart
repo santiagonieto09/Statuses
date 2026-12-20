@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/data/models/document_entry.dart';
 import 'package:statuses/data/repositories/document_repository.dart';
@@ -151,10 +150,6 @@ void main() {
         );
       }
       stopwatch.stop();
-      debugPrint(
-        'DOCUMENT SEARCH: 20 búsquedas sobre 5000 archivos en '
-        '${stopwatch.elapsedMilliseconds}ms',
-      );
 
       expect(stopwatch.elapsedMilliseconds, lessThan(1000));
       final snapshot = notifier.filteredDocuments;

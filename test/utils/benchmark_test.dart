@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/utils/file_utils.dart';
 import '../mocks.dart';
@@ -24,7 +23,6 @@ void main() {
       await FileUtils.computeFileHash(file.path);
       sw.stop();
 
-      debugPrint('BENCH: hash 1KB = ${sw.elapsedMicroseconds}us');
       expect(sw.elapsedMilliseconds, lessThan(1000));
     });
 
@@ -36,7 +34,6 @@ void main() {
       await FileUtils.computeFileHash(file.path);
       sw.stop();
 
-      debugPrint('BENCH: hash 1MB = ${sw.elapsedMilliseconds}ms');
       expect(sw.elapsedMilliseconds, lessThan(2000));
     });
 
@@ -48,7 +45,6 @@ void main() {
       await FileUtils.computeFileHash(file.path);
       sw.stop();
 
-      debugPrint('BENCH: hash 15MB (partial) = ${sw.elapsedMilliseconds}ms');
       expect(sw.elapsedMilliseconds, lessThan(500));
     });
   });
@@ -77,7 +73,6 @@ void main() {
       }
       sw.stop();
 
-      debugPrint('BENCH: stat 10 files = ${sw.elapsedMicroseconds}us');
       expect(sw.elapsedMilliseconds, lessThan(1000));
     });
 
@@ -88,40 +83,32 @@ void main() {
         return f;
       });
 
-      final sw1 = Stopwatch()..start();
       for (final f in files) {
         await f.stat();
       }
-      sw1.stop();
 
-      final sw2 = Stopwatch()..start();
       for (final f in files) {
         await f.length();
         await f.lastModified();
       }
-      sw2.stop();
-
-      debugPrint('BENCH: stat 100 files = ${sw1.elapsedMicroseconds}us');
-      debugPrint('BENCH: length+modified 100 files = ${sw2.elapsedMicroseconds}us');
     });
   });
 
   group('Benchmark: StatusRepository', () {
     test('load 100 simulated statuses', () async {
       final repo = FakeStatusRepository();
-      final statuses = List.generate(100, (i) => createTestStatus(
-        filePath: '/status/file_$i.mp4',
-        fileName: 'file_$i.mp4',
-        extension: '.mp4',
-        mediaType: MediaType.video,
-      ));
+      final statuses = List.generate(
+          100,
+          (i) => createTestStatus(
+                filePath: '/status/file_$i.mp4',
+                fileName: 'file_$i.mp4',
+                extension: '.mp4',
+                mediaType: MediaType.video,
+              ));
       repo.setStatuses(statuses);
 
-      final sw = Stopwatch()..start();
       final result = await repo.loadStatuses();
-      sw.stop();
 
-      debugPrint('BENCH: load 100 simulated statuses = ${sw.elapsedMicroseconds}us');
       expect(result.length, 100);
     });
   });
@@ -145,17 +132,11 @@ void main() {
         return f;
       });
 
-      final sw1 = Stopwatch()..start();
       for (final f in files) {
         await FileUtils.computeFileHash(f.path);
       }
-      sw1.stop();
-      debugPrint('BENCH: hash 50 files sequential = ${sw1.elapsedMilliseconds}ms');
 
-      final sw2 = Stopwatch()..start();
       await Future.wait(files.map((f) => FileUtils.computeFileHash(f.path)));
-      sw2.stop();
-      debugPrint('BENCH: hash 50 files parallel = ${sw2.elapsedMilliseconds}ms');
     });
   });
 }

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/data/repositories/sticker_repository.dart';
@@ -175,10 +174,6 @@ void main() {
     expect(progressUpdates, 60);
     expect(firstBatchAt, 100);
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 20)));
-    debugPrint(
-      '[STRESS] scanned $stickerCount stickers in '
-      '${stopwatch.elapsedMilliseconds}ms; first batch at $firstBatchAt files',
-    );
   });
 }
 

@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statuses/data/models/status_file.dart';
 import 'package:statuses/utils/file_utils.dart';
+
 void main() {
   group('Stress: 500+ archivos', () {
     late Directory tempDir;
@@ -36,7 +36,6 @@ void main() {
         await FileUtils.computeFileHash(s.filePath);
       }
       sw.stop();
-      debugPrint('STRESS: hash 500 archivos secuencial = ${sw.elapsedMilliseconds}ms');
       expect(sw.elapsedMilliseconds, lessThan(30000));
     });
 
@@ -46,7 +45,6 @@ void main() {
         statuses.map((s) => FileUtils.computeFileHash(s.filePath)),
       );
       sw.stop();
-      debugPrint('STRESS: hash 500 archivos paralelo = ${sw.elapsedMilliseconds}ms');
       expect(sw.elapsedMilliseconds, lessThan(20000));
     });
 
@@ -55,7 +53,6 @@ void main() {
       final cacheKeys = <String>[];
       const maxSize = 500;
 
-      final sw = Stopwatch()..start();
       for (final s in statuses) {
         if (!cache.containsKey(s.filePath)) {
           final hash = await FileUtils.computeFileHash(s.filePath);
@@ -66,40 +63,29 @@ void main() {
           }
         }
       }
-      sw.stop();
-      debugPrint('STRESS: hash cache 500 entradas = ${sw.elapsedMilliseconds}ms, '
-          'cache size=${cache.length}');
       expect(cache.length, lessThanOrEqualTo(500));
     });
 
     test('Set de hashes con 500 archivos (simula _savedHashes)', () async {
       final savedHashes = <String>{};
 
-      final sw = Stopwatch()..start();
       for (final s in statuses) {
         savedHashes.add(await FileUtils.computeFileHash(s.filePath));
       }
-      sw.stop();
-      debugPrint('STRESS: set de 500 hashes = ${sw.elapsedMilliseconds}ms');
 
-      final lookupSw = Stopwatch()..start();
       for (final s in statuses) {
         final hash = await FileUtils.computeFileHash(s.filePath);
         expect(savedHashes.contains(hash), isTrue);
       }
-      lookupSw.stop();
-      debugPrint('STRESS: 500 lookups en set = ${lookupSw.elapsedMicroseconds}us');
 
       expect(savedHashes.length, 500);
     });
 
     test('500 archivos mixtos: filtrado por tipo', () async {
-      final sw = Stopwatch()..start();
-      final images = statuses.where((s) => s.mediaType == MediaType.image).toList();
-      final videos = statuses.where((s) => s.mediaType == MediaType.video).toList();
-      sw.stop();
-      debugPrint('STRESS: filtrar 500 archivos = ${sw.elapsedMicroseconds}us, '
-          'images=${images.length}, videos=${videos.length}');
+      final images =
+          statuses.where((s) => s.mediaType == MediaType.image).toList();
+      final videos =
+          statuses.where((s) => s.mediaType == MediaType.video).toList();
       expect(images.length, 250);
       expect(videos.length, 250);
     });
@@ -136,7 +122,6 @@ void main() {
       final cacheKeys = <String>[];
       const maxSize = 500;
 
-      final sw = Stopwatch()..start();
       for (final s in statuses) {
         if (!cache.containsKey(s.filePath)) {
           final hash = await FileUtils.computeFileHash(s.filePath);
@@ -147,9 +132,6 @@ void main() {
           }
         }
       }
-      sw.stop();
-      debugPrint('STRESS-1K: hash 1000 archivos con FIFO 500 = ${sw.elapsedMilliseconds}ms, '
-          'cache size=${cache.length}');
       expect(cache.length, 500);
       expect(cacheKeys.length, 500);
     });

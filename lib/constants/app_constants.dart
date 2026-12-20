@@ -32,6 +32,9 @@ class AppConstants {
 
   static const String savedDirName = 'Statuses';
 
+  static const String releasesUrl =
+      'https://github.com/santiagonieto09/Statuses/releases/latest';
+
   static const Duration pollInterval = Duration(seconds: 30);
 
   static const int gridCrossAxisCount = 3;

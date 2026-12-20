@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/notification_notifier.dart';
@@ -8,6 +9,7 @@ import 'package:statuses/providers/status_notifier.dart';
 import 'package:statuses/providers/theme_notifier.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
 import 'package:statuses/ui/widgets/language_selector.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -49,10 +51,37 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text(t.settings.app_description),
             ),
             _VersionTile(),
+            ListTile(
+              leading: const Icon(Icons.group_add_rounded),
+              title: Text(t.settings.invite_friends),
+              subtitle: Text(t.settings.invite_friends_subtitle),
+              trailing: const Icon(Icons.open_in_new_rounded),
+              onTap: () => _openReleases(context),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _openReleases(BuildContext context) async {
+    final t = Translations.of(context);
+    var failed = false;
+    try {
+      final launched = await launchUrl(
+        Uri.parse(AppConstants.releasesUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      failed = !launched;
+    } catch (_) {
+      failed = true;
+    }
+    if (!failed || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(t.settings.invite_friends_error)),
+      );
   }
 }
 
@@ -146,7 +175,9 @@ class _VersionTileState extends State<_VersionTile> {
   void initState() {
     super.initState();
     PackageInfo.fromPlatform().then((info) {
-      if (mounted) setState(() => _version = '${info.version}+${info.buildNumber}');
+      if (mounted) {
+        setState(() => _version = '${info.version}+${info.buildNumber}');
+      }
     });
   }
 

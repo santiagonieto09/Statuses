@@ -272,6 +272,9 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String auto_save_storage({required Object usage}) => 'Espacio utilizado: ${usage}';
 	@override String get help => 'Ayuda';
 	@override String get help_center => 'Centro de ayuda';
+	@override String get invite_friends => 'Invitar amigos';
+	@override String get invite_friends_subtitle => 'Descarga la última versión desde GitHub';
+	@override String get invite_friends_error => 'No se pudo abrir el enlace de descarga.';
 	@override String get about => 'Acerca de';
 	@override String get app_name => 'Statuses';
 	@override String get app_description => 'Visualiza y gestiona archivos multimedia de historias de WhatsApp';
@@ -473,6 +476,9 @@ extension on TranslationsEs {
 			'settings.auto_save_storage' => ({required Object usage}) => 'Espacio utilizado: ${usage}',
 			'settings.help' => 'Ayuda',
 			'settings.help_center' => 'Centro de ayuda',
+			'settings.invite_friends' => 'Invitar amigos',
+			'settings.invite_friends_subtitle' => 'Descarga la última versión desde GitHub',
+			'settings.invite_friends_error' => 'No se pudo abrir el enlace de descarga.',
 			'settings.about' => 'Acerca de',
 			'settings.app_name' => 'Statuses',
 			'settings.app_description' => 'Visualiza y gestiona archivos multimedia de historias de WhatsApp',

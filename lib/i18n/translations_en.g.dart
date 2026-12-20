@@ -518,6 +518,15 @@ class Translations$settings$en {
 	/// en: 'Help Center'
 	String get help_center => 'Help Center';
 
+	/// en: 'Invite friends'
+	String get invite_friends => 'Invite friends';
+
+	/// en: 'Download the latest version from GitHub'
+	String get invite_friends_subtitle => 'Download the latest version from GitHub';
+
+	/// en: 'Could not open the download link.'
+	String get invite_friends_error => 'Could not open the download link.';
+
 	/// en: 'About'
 	String get about => 'About';
 
@@ -838,6 +847,9 @@ extension on Translations {
 			'settings.auto_save_storage' => ({required Object usage}) => 'Storage used: ${usage}',
 			'settings.help' => 'Help',
 			'settings.help_center' => 'Help Center',
+			'settings.invite_friends' => 'Invite friends',
+			'settings.invite_friends_subtitle' => 'Download the latest version from GitHub',
+			'settings.invite_friends_error' => 'Could not open the download link.',
 			'settings.about' => 'About',
 			'settings.app_name' => 'Statuses',
 			'settings.app_description' => 'View and manage WhatsApp story media files',

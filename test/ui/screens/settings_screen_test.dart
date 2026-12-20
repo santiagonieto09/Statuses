@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:statuses/constants/app_constants.dart';
 import 'package:statuses/i18n/translations.g.dart';
 import 'package:statuses/providers/download_notifier.dart';
 import 'package:statuses/providers/locale_notifier.dart';
@@ -12,8 +13,28 @@ import 'package:statuses/providers/theme_notifier.dart';
 import 'package:statuses/ui/screens/help_screen.dart';
 import 'package:statuses/ui/screens/settings_screen.dart';
 import 'package:statuses/ui/theme/app_theme.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../mocks.dart';
+
+class _FakeUrlLauncher extends UrlLauncherPlatform {
+  _FakeUrlLauncher({this.shouldLaunch = true});
+
+  final bool shouldLaunch;
+  String? launchedUrl;
+  LaunchOptions? launchedOptions;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    launchedUrl = url;
+    launchedOptions = options;
+    return shouldLaunch;
+  }
+}
 
 class _Harness {
   _Harness()
@@ -281,6 +302,62 @@ void main() {
 
     expect(find.text(t.settings.auto_save_warning_title), findsNothing);
     expect(harness.downloadNotifier.autoSaveEnabled, isFalse);
+  });
+
+  testWidgets('invitar amigos abre la sección de releases en el navegador',
+      (tester) async {
+    final previousLauncher = UrlLauncherPlatform.instance;
+    final launcher = _FakeUrlLauncher();
+    UrlLauncherPlatform.instance = launcher;
+    addTearDown(() => UrlLauncherPlatform.instance = previousLauncher);
+
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    final inviteTile = find.text(t.settings.invite_friends);
+    await tester.scrollUntilVisible(
+      inviteTile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, t.settings.invite_friends),
+        matching: find.byIcon(Icons.group_add_rounded),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(inviteTile);
+    await tester.pumpAndSettle();
+
+    expect(launcher.launchedUrl, AppConstants.releasesUrl);
+    expect(
+      launcher.launchedOptions?.mode,
+      PreferredLaunchMode.externalApplication,
+    );
+  });
+
+  testWidgets('muestra un aviso si no se puede abrir el enlace de descarga',
+      (tester) async {
+    final previousLauncher = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = _FakeUrlLauncher(shouldLaunch: false);
+    addTearDown(() => UrlLauncherPlatform.instance = previousLauncher);
+
+    await tester.pumpWidget(harness.build());
+    await tester.pumpAndSettle();
+
+    final inviteTile = find.text(t.settings.invite_friends);
+    await tester.scrollUntilVisible(
+      inviteTile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(inviteTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.settings.invite_friends_error), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('en pantallas anchas limita el ancho del contenido',
